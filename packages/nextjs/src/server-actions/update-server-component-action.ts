@@ -35,9 +35,12 @@ export type ComponentUpdateModel = {
    */
   rendering?: ComponentRendering;
   /**
-   * The data needed for generated component to be rendered on the server. Required if update event is coming for a generated component in variant generation mode.
+   * Reference to generated component data held in the Sitecore Edge authoring cache.
    */
-  generatedComponentData?: GeneratedComponentData;
+  cache?: {
+    id: string;
+    token: string;
+  };
 };
 
 export type ComponentPreviewModel = {
@@ -49,6 +52,7 @@ export type ComponentPreviewModel = {
    * The data needed for generated component to be rendered on the server
    */
   generatedComponentData?: GeneratedComponentData;
+  rendering?: Pick<ComponentRendering, 'fields' | 'params'>;
   /**
    * Error message in case fetching generated component data from secured cache endpoint fails.
    */
@@ -63,62 +67,84 @@ export type PreviewEventModel = {
   /**
    * The preview component event arguments in variant generation mode.
    */
-  args: ServerComponentPreviewEventArgs;
+  args?: ServerComponentPreviewEventArgs;
+};
+
+type ComponentRenderState = {
+  uid: string;
+  rendering?: Pick<ComponentRendering, 'fields' | 'params'>;
+  generatedComponentData?: GeneratedComponentData;
+  error?: string;
+};
+
+const getServerEdgeUrl = (): string | undefined =>
+  process.env.SITECORE_EDGE_URL || process.env.NEXT_PUBLIC_SITECORE_EDGE_URL;
+
+const createComponentRenderState = async (
+  uid: string,
+  rendering: ComponentRendering | null | undefined,
+  cache?: ComponentUpdateModel['cache'],
+  reportMissingCache = false
+): Promise<ComponentRenderState> => {
+  const state: ComponentRenderState = {
+    uid,
+    rendering: rendering ? { fields: rendering.fields, params: rendering.params } : undefined,
+  };
+
+  if (!cache?.id || !cache.token) {
+    if (reportMissingCache) {
+      state.error = 'No preview event arguments provided';
+    }
+    return state;
+  }
+
+  try {
+    state.generatedComponentData = await fetchGeneratedComponentFromCache(
+      cache.id,
+      cache.token,
+      getServerEdgeUrl()
+    );
+  } catch (error) {
+    debug.editing(
+      `Error fetching generated component data from cache for Component: ${uid}`,
+      error
+    );
+    state.error = error instanceof Error ? error.message : String(error);
+  }
+
+  return state;
 };
 
 /**
- * Server action to update global cache with the provided component updates received from Design Library.
- * Stores the given {@link ComponentUpdateModel} in the global cache using a key based on the component UID.
- * This enables rendering dynamic updates of server components inside Design Library
+ * Server action to apply component updates from Design Library. Generated component data is fetched on the server.
  * @param {ComponentUpdateModel} updatedComponent - The component update model containing the UID and optional updated or preview component data.
  * @returns A Promise that resolves when the cache has been updated.
  */
 export async function updateComponentAction(updatedComponent: ComponentUpdateModel): Promise<void> {
   await assertEditingSecretAuthorized();
-  debug.editing(`Updating server component cache for Update Component: ${updatedComponent.uid}`);
-  setCache(`${COMPONENT_UPDATE_CACHE_KEY_PREFIX}${updatedComponent.uid}`, updatedComponent);
+  const { uid, rendering, cache } = updatedComponent;
+  debug.editing(`Updating server component cache for Update Component: ${uid}`);
+  const state = await createComponentRenderState(uid, rendering, cache);
+  setCache(`${COMPONENT_UPDATE_CACHE_KEY_PREFIX}${uid}`, state);
 }
 
 /**
- * Server action to update global cache with the generated component data in variant generation mode
- * The generated component data is retrieved from a secured cache endpoint via the provided event arguments.
- * This enables rendering dynamic updates of server components inside Design Library
+ * Server action to preview generated component data fetched from the secured Sitecore Edge cache.
  * @param {PreviewEventModel} previewEvent - The preview event model containing the UID and the preview event arguments with cache information to fetch the generated component data.
- * @param {string} [edgeUrl] - Optional Edge URL to fetch the generated component data.
+ * @param {ComponentRendering} rendering - The component rendering data to use when rendering server side.
  * @returns A Promise that resolves when the cache has been updated.
  */
 export async function previewComponentAction(
   previewEvent: PreviewEventModel,
-  edgeUrl?: string
+  rendering: ComponentRendering | null
 ): Promise<void> {
   await assertEditingSecretAuthorized();
   debug.editing(`Updating server component cache for Preview Component: ${previewEvent.uid}`);
 
-  const updatedComponent: ComponentPreviewModel = {
-    uid: previewEvent.uid,
-    generatedComponentData: undefined,
-    error: undefined,
-  };
-
-  if (previewEvent.args) {
-    // we've received a component preview event from the Design Library, so we need to fetch the generated component data from secured endpoint
-    try {
-      updatedComponent.generatedComponentData = await fetchGeneratedComponentFromCache(
-        previewEvent.args.message.cache.id,
-        previewEvent.args.message.cache.token,
-        edgeUrl
-      );
-    } catch (error) {
-      debug.editing(
-        `Error fetching generated component data from cache for Component: ${previewEvent.uid}`,
-        error
-      );
-      updatedComponent.error = error instanceof Error ? error.message : String(error);
-    }
-  } else {
+  const cache = previewEvent.args?.message?.cache;
+  if (!cache) {
     debug.editing(`No preview event arguments provided for Component: ${previewEvent.uid}`);
-    updatedComponent.error = 'No preview event arguments provided';
   }
-
-  setCache(`${COMPONENT_PREVIEW_CACHE_KEY_PREFIX}${updatedComponent.uid}`, updatedComponent);
+  const state = await createComponentRenderState(previewEvent.uid, rendering, cache, true);
+  setCache(`${COMPONENT_PREVIEW_CACHE_KEY_PREFIX}${previewEvent.uid}`, state);
 }

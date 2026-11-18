@@ -597,7 +597,7 @@ describe('<DesignLibraryServer />', () => {
 
         expect(DesignLibraryVariantGenerationEventsStub).to.have.been.calledOnce;
         const propsPassed = DesignLibraryVariantGenerationEventsStub.getCall(0).args[0];
-        expect(propsPassed.generatedComponentData).to.deep.equal(generatedComponentData);
+        expect(propsPassed.generatedStyles).to.equal(generatedComponentData.styles.content);
       });
 
       it('should call createComponentInstance with import map and preview data', async () => {});

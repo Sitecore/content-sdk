@@ -1,5 +1,5 @@
 'use client';
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef } from 'react';
 import * as dlHelpers from '@sitecore-content-sdk/core/editing';
 import * as codegen from '@sitecore-content-sdk/core/codegen';
 import {
@@ -8,7 +8,6 @@ import {
   PreviewComponentAction,
   UpdateComponentAction,
 } from './models';
-import { useSitecore } from '../../enhancers/withSitecore';
 
 let {
   getDesignLibraryComponentPropsEvent,
@@ -79,11 +78,11 @@ export const DesignLibraryVariantGenerationEvents = ({
   component,
   importMap,
   componentInitError,
-  generatedComponentData,
+  generatedStyles,
   updateComponentAction = emptyUpdateComponentAction,
   previewComponentAction = emptyPreviewComponentAction,
 }: DesignLibraryVariantGenerationEventsProps) => {
-  const { api } = useSitecore();
+  const lastPreviewCacheRef = useRef<{ id: string; token: string } | undefined>(undefined);
 
   useEffect(() => {
     if (!component?.uid) return;
@@ -94,17 +93,21 @@ export const DesignLibraryVariantGenerationEvents = ({
       updateComponentAction({
         uid: rendering.uid!,
         rendering,
-        generatedComponentData,
+        cache: lastPreviewCacheRef.current,
       });
     });
 
     const unsubPreview = addServerComponentPreviewHandler((eventArgs) => {
+      const cache = eventArgs?.message?.cache;
+      if (cache?.id && cache?.token) {
+        lastPreviewCacheRef.current = { id: cache.id, token: cache.token };
+      }
       previewComponentAction(
         {
           uid: component.uid!,
           args: eventArgs,
         },
-        api?.edge?.edgeUrl
+        component
       );
     });
 
@@ -122,9 +125,9 @@ export const DesignLibraryVariantGenerationEvents = ({
       );
       postToDesignLibrary(propsEvent);
 
-      if (generatedComponentData?.styles?.content) {
+      if (generatedStyles) {
         // the generated component has custom styles, so add the css in style element and add it to document head
-        addStyleElement(generatedComponentData.styles.content);
+        addStyleElement(generatedStyles);
       }
     }
 
@@ -137,10 +140,9 @@ export const DesignLibraryVariantGenerationEvents = ({
     designLibraryStatus,
     importMap,
     componentInitError,
-    generatedComponentData,
+    generatedStyles,
     updateComponentAction,
     previewComponentAction,
-    api?.edge?.edgeUrl,
   ]);
 
   return <></>;

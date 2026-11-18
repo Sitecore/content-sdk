@@ -37,6 +37,7 @@ describe('Server Component Actions', () => {
 
     originalEnv = process.env;
     process.env = { ...originalEnv, SITECORE_EDGE_URL: 'https://edge.sitecorecloud.io' };
+    delete process.env.NEXT_PUBLIC_SITECORE_EDGE_URL;
 
     const module = proxyquire('./update-server-component-action', {
       '@sitecore-content-sdk/core/utils': {
@@ -86,7 +87,13 @@ describe('Server Component Actions', () => {
       expect(setCacheStub).to.have.been.calledOnce;
       expect(setCacheStub).to.have.been.calledWith(
         `${COMPONENT_UPDATE_CACHE_KEY_PREFIX}test-uid-123`,
-        componentUpdate
+        {
+          uid: 'test-uid-123',
+          rendering: {
+            fields: componentUpdate.rendering!.fields,
+            params: componentUpdate.rendering!.params,
+          },
+        }
       );
       expect(debugEditingStub).to.have.been.calledWith(
         'Updating server component cache for Update Component: test-uid-123'
@@ -94,7 +101,7 @@ describe('Server Component Actions', () => {
       expect(fetchGeneratedComponentFromCacheStub).to.not.have.been.called;
     });
 
-    it('should set cache with generated component data', async () => {
+    it('should ignore generated component data supplied by the client', async () => {
       const generatedComponentData: GeneratedComponentData = {
         uid: 'test-uid-456',
         code: {
@@ -112,22 +119,63 @@ describe('Server Component Actions', () => {
         imports: [],
       };
 
-      const componentUpdate: ComponentUpdateModel = {
+      const componentUpdate = {
         uid: 'test-uid-456',
         generatedComponentData,
+        rendering: {
+          uid: 'test-uid-456',
+          fields: { heading: { value: 'Updated Heading' } },
+          params: { variant: 'primary' },
+        },
       };
 
-      await updateComponentAction(componentUpdate);
+      await updateComponentAction(componentUpdate as unknown as ComponentUpdateModel);
 
       expect(setCacheStub).to.have.been.calledOnce;
       expect(setCacheStub).to.have.been.calledWith(
         `${COMPONENT_UPDATE_CACHE_KEY_PREFIX}test-uid-456`,
-        componentUpdate
+        {
+          uid: 'test-uid-456',
+          rendering: {
+            fields: componentUpdate.rendering.fields,
+            params: componentUpdate.rendering.params,
+          },
+        }
       );
       expect(debugEditingStub).to.have.been.calledWith(
         'Updating server component cache for Update Component: test-uid-456'
       );
       expect(fetchGeneratedComponentFromCacheStub).to.not.have.been.called;
+    });
+
+    it('should fetch generated component data using the server Edge URL', async () => {
+      const generatedComponentData: GeneratedComponentData = {
+        uid: 'test-uid-457',
+        code: { type: 'function', content: 'server fetched component' },
+        styles: {
+          type: 'style-element',
+          content: '.server { color: blue; }',
+          styleImport: { name: 'styles', content: {} },
+        },
+        imports: [],
+      };
+      fetchGeneratedComponentFromCacheStub.resolves(generatedComponentData);
+      process.env.SITECORE_EDGE_URL = 'https://trusted-edge.example.com';
+
+      await (updateComponentAction as any)(
+        { uid: 'test-uid-457', cache: { id: 'cache-id', token: 'cache-token' } },
+        'https://attacker.example.com'
+      );
+
+      expect(fetchGeneratedComponentFromCacheStub).to.have.been.calledOnceWith(
+        'cache-id',
+        'cache-token',
+        'https://trusted-edge.example.com'
+      );
+      expect(setCacheStub).to.have.been.calledWith(
+        `${COMPONENT_UPDATE_CACHE_KEY_PREFIX}test-uid-457`,
+        { uid: 'test-uid-457', rendering: undefined, generatedComponentData }
+      );
     });
 
     it('should not update cache when editing secret is invalid', async () => {
@@ -203,13 +251,13 @@ describe('Server Component Actions', () => {
         args,
       };
 
-      await previewComponentAction(previewEvent);
+      await previewComponentAction(previewEvent, null);
 
       expect(fetchGeneratedComponentFromCacheStub).to.have.been.calledOnce;
       expect(fetchGeneratedComponentFromCacheStub).to.have.been.calledWith(
         'cache-id-123',
         'cache-token-456',
-        undefined
+        'https://edge.sitecorecloud.io'
       );
 
       expect(setCacheStub).to.have.been.calledOnce;
@@ -217,6 +265,7 @@ describe('Server Component Actions', () => {
         `${COMPONENT_PREVIEW_CACHE_KEY_PREFIX}test-uid-789`,
         {
           uid: 'test-uid-789',
+          rendering: undefined,
           generatedComponentData: fetchedGeneratedComponentData,
           error: undefined,
         }
@@ -233,7 +282,7 @@ describe('Server Component Actions', () => {
         args: undefined as any, // simulating no preview event arguments provided
       };
 
-      await previewComponentAction(previewEvent);
+      await previewComponentAction(previewEvent, null);
 
       expect(fetchGeneratedComponentFromCacheStub).to.not.have.been.called;
       expect(setCacheStub).to.have.been.calledOnce;
@@ -241,7 +290,7 @@ describe('Server Component Actions', () => {
         `${COMPONENT_PREVIEW_CACHE_KEY_PREFIX}test-uid-no-preview`,
         {
           uid: 'test-uid-no-preview',
-          generatedComponentData: undefined,
+          rendering: undefined,
           error: 'No preview event arguments provided',
         }
       );
@@ -254,7 +303,7 @@ describe('Server Component Actions', () => {
       );
     });
 
-    it('should use custom edgeUrl when provided', async () => {
+    it('should ignore a client Edge URL and use the server Edge URL', async () => {
       const customEdgeUrl = 'https://custom-edge.example.com';
 
       const args: ServerComponentPreviewEventArgs = {
@@ -291,7 +340,12 @@ describe('Server Component Actions', () => {
         args,
       };
 
-      await previewComponentAction(previewEvent, customEdgeUrl);
+      process.env.SITECORE_EDGE_URL = customEdgeUrl;
+      await (previewComponentAction as any)(
+        previewEvent,
+        null,
+        'https://attacker.example.com'
+      );
 
       expect(fetchGeneratedComponentFromCacheStub).to.have.been.calledWith(
         'cache-id-env',
@@ -335,7 +389,8 @@ describe('Server Component Actions', () => {
         args,
       };
 
-      await previewComponentAction(previewEvent);
+      delete process.env.SITECORE_EDGE_URL;
+      await previewComponentAction(previewEvent, null);
 
       expect(fetchGeneratedComponentFromCacheStub).to.have.been.calledWith(
         'cache-id-no-env',
@@ -365,7 +420,7 @@ describe('Server Component Actions', () => {
         args,
       };
 
-      await previewComponentAction(previewEvent);
+      await previewComponentAction(previewEvent, null);
 
       expect(fetchGeneratedComponentFromCacheStub).to.have.been.calledOnce;
       expect(setCacheStub).to.have.been.calledOnce;
@@ -373,7 +428,7 @@ describe('Server Component Actions', () => {
         `${COMPONENT_PREVIEW_CACHE_KEY_PREFIX}test-uid-error`,
         {
           uid: 'test-uid-error',
-          generatedComponentData: undefined,
+          rendering: undefined,
           error: fetchError.message,
         }
       );
@@ -406,14 +461,14 @@ describe('Server Component Actions', () => {
         args,
       };
 
-      await previewComponentAction(previewEvent);
+      await previewComponentAction(previewEvent, null);
 
       expect(setCacheStub).to.have.been.calledOnce;
       expect(setCacheStub).to.have.been.calledWith(
         `${COMPONENT_PREVIEW_CACHE_KEY_PREFIX}test-uid-string-error`,
         {
           uid: 'test-uid-string-error',
-          generatedComponentData: undefined,
+          rendering: undefined,
           error: errorMessage,
         }
       );

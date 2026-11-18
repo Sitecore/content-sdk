@@ -348,7 +348,7 @@ describe('<DesignLibraryClientEvents />', () => {
       expect(updateComponentActionSpy).to.have.been.calledWith({
         uid: rendering.uid,
         rendering,
-        generatedComponentData: undefined,
+        cache: undefined,
       });
     });
 
@@ -438,7 +438,7 @@ describe('<DesignLibraryClientEvents />', () => {
       });
     });
 
-    it('should call previewComponentAction with edge url if available when preview component event is received edge', async () => {
+    it('should pass rendering to previewComponentAction when a preview event is received', async () => {
       renderWithSitecore(
         {
           designLibraryStatus: DesignLibraryStatus.READY,
@@ -467,7 +467,7 @@ describe('<DesignLibraryClientEvents />', () => {
           uid: testEditedComponent.uid,
           args: componentPreviewServerEvent,
         },
-        'https://test-edge-url.com'
+        testEditedComponent
       );
     });
 
@@ -479,7 +479,7 @@ describe('<DesignLibraryClientEvents />', () => {
           designLibraryStatus: DesignLibraryStatus.READY,
           component: testEditedComponent,
           importMap: importMap,
-          generatedComponentData: previewComponentData,
+          generatedStyles: previewComponentData.styles.content,
         },
         modeLibraryMetadata_Gen,
         true

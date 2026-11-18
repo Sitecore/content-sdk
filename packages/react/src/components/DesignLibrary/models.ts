@@ -47,6 +47,19 @@ export type ComponentUpdateModel = {
    * The data needed for generated component to be rendered on the server. Required if update event is coming for a generated component in variant generation mode.
    */
   generatedComponentData?: GeneratedComponentData;
+  /**
+   * Error returned when generated component data could not be fetched.
+   */
+  error?: string;
+};
+
+export type ComponentUpdateActionModel = {
+  uid: string;
+  rendering?: ComponentRendering;
+  cache?: {
+    id: string;
+    token: string;
+  };
 };
 
 export type ComponentPreviewModel = {
@@ -58,6 +71,7 @@ export type ComponentPreviewModel = {
    * The data needed for generated component to be rendered on the server
    */
   generatedComponentData?: GeneratedComponentData;
+  rendering?: Pick<ComponentRendering, 'fields' | 'params'>;
   /**
    * Error message in case fetching generated component data from secured cache endpoint fails.
    */
@@ -78,14 +92,14 @@ export type PreviewEventModel = {
 /**
  * Server action invoked when Design Studio sends a component update.
  */
-export type UpdateComponentAction = (updatedComponent: ComponentUpdateModel) => Promise<void>;
+export type UpdateComponentAction = (updatedComponent: ComponentUpdateActionModel) => Promise<void>;
 
 /**
  * Server action invoked when Design Studio sends a generated-component preview.
  */
 export type PreviewComponentAction = (
   previewEvent: PreviewEventModel,
-  edgeUrl?: string
+  rendering: ComponentRendering | null
 ) => Promise<void>;
 
 /**
@@ -154,7 +168,7 @@ export type DesignLibraryVariantGenerationEventsProps = DesignLibraryPreviewEven
   /**
    * The generated component data received from design library.
    */
-  generatedComponentData?: GeneratedComponentData;
+  generatedStyles?: string;
 };
 
 export type ServerComponentInitError = {

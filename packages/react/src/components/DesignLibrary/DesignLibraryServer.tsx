@@ -162,6 +162,12 @@ export const DesignLibraryServerVariantGeneration = async ({
     if (updateData?.rendering) {
       updateComponent(componentToUpdate, updateData.rendering.fields, updateData.rendering.params);
     }
+    if (updateData?.error && !componentInitError) {
+      componentInitError = getComponentInitError(
+        codegen.DesignLibraryPreviewError.GeneratedComponentFetch,
+        updateData.error
+      );
+    }
 
     // generate the component instance if we are dealing with an AI-generated component
     if (updateData?.generatedComponentData && !componentInitError && importMap) {
@@ -184,6 +190,9 @@ export const DesignLibraryServerVariantGeneration = async ({
     // we have a preview update, get it and clean the cache
     designLibraryStatus = DesignLibraryStatus.RENDERED;
     const previewData = getCacheAndClean<ComponentPreviewModel>(componentPreviewKey);
+    if (previewData?.rendering) {
+      updateComponent(componentToUpdate, previewData.rendering.fields, previewData.rendering.params);
+    }
     if (previewData?.error) {
       componentInitError = getComponentInitError(
         codegen.DesignLibraryPreviewError.GeneratedComponentFetch,
@@ -236,7 +245,7 @@ export const DesignLibraryServerVariantGeneration = async ({
         // pass a new object since we have mutated the original which leads to old reference passed to the client
         component={{ ...componentToUpdate }}
         componentInitError={componentInitError}
-        generatedComponentData={generatedComponentData}
+        generatedStyles={generatedComponentData?.styles?.content}
         updateComponentAction={updateComponentAction}
         previewComponentAction={previewComponentAction}
       />
