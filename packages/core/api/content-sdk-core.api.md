@@ -838,6 +838,9 @@ export const isEditorActive: () => boolean;
 export function isFieldValueEmpty(field: GenericFieldValue | Partial<Field> | null | undefined): field is null | undefined;
 
 // @public
+export function isJavascriptUrl(url: string): boolean;
+
+// @public
 export const isRegexOrUrl: (input: string) => "regex" | "url";
 
 // @public

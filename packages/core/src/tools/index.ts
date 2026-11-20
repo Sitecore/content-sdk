@@ -13,6 +13,7 @@ export {
 export { getComponentSpec, getComponentSpecUrl } from './codegen/component-generation';
 export * from './templating';
 export * from './auth/models';
+export { isJavascriptUrl } from '../utils/utils';
 import * as authModule from './auth';
 
 /**
