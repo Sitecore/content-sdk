@@ -249,6 +249,9 @@ export interface InitContentSdkParams {
     plugins: Plugin_2[];
 }
 
+// @internal
+export function isJavascriptUrl(url: string): boolean;
+
 // @public
 export function isNamespaceEnabled(namespace: string): boolean;
 
