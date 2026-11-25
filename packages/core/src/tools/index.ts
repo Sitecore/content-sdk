@@ -14,6 +14,11 @@ export { getComponentSpec, getComponentSpecUrl } from './codegen/component-gener
 export * from './templating';
 export * from './auth/models';
 export { isJavascriptUrl } from '../utils/utils';
+export {
+  omitJavascriptUrls,
+  getOmittedJavascriptUrlMessage,
+  OmitJavascriptUrlsResult,
+} from './omit-javascript-urls';
 import * as authModule from './auth';
 
 /**

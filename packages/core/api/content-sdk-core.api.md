@@ -391,6 +391,9 @@ export type EditingOptions = {
     site?: string;
 };
 
+// @internal
+export function getOmittedJavascriptUrlMessage(url: string): string;
+
 // @public
 export type EditingPreviewData = {
     site: string;
@@ -1114,6 +1117,15 @@ export type PersonalizeServiceConfig = CacheOptions & {
     scope?: string;
     fetch?: typeof fetch;
     clientFactory: GraphQLRequestClientFactory;
+};
+
+// @internal
+export function omitJavascriptUrls(html: string): OmitJavascriptUrlsResult;
+
+// @internal
+export type OmitJavascriptUrlsResult = {
+    html: string;
+    omittedUrls: string[];
 };
 
 // @public

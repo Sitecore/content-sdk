@@ -1,10 +1,12 @@
 ﻿'use client';
-import React, { ForwardedRef, forwardRef } from 'react';
+import React, { ForwardedRef, forwardRef, useMemo } from 'react';
 import { withFieldMetadata } from '../enhancers/withFieldMetadata';
 import { withEmptyFieldEditingComponent } from '../enhancers/withEmptyFieldEditingComponent';
 import { DefaultEmptyFieldEditingComponentText } from './DefaultEmptyFieldEditingComponents';
 import { EditableFieldProps } from './sharedTypes';
 import { FieldMetadata, isFieldValueEmpty } from '@sitecore-content-sdk/core/layout';
+import { omitJavascriptUrls } from '@sitecore-content-sdk/core/tools';
+import { useOmittedJavascriptUrlLog } from './use-omitted-javascript-url-log';
 
 /**
  * The interface for the RichText field.
@@ -42,14 +44,27 @@ export const RichText: React.FC<RichTextProps> = withFieldMetadata<RichTextProps
         { field, tag = 'div', editable = true, ...otherProps }: RichTextProps,
         ref: ForwardedRef<HTMLElement>
       ) => {
-        if (isFieldValueEmpty(field)) {
+        const html = field?.value;
+        const { dangerouslySetInnerHTML, omittedUrls } = useMemo(() => {
+          if (typeof html !== 'string' || html === '') {
+            return { dangerouslySetInnerHTML: undefined, omittedUrls: [] };
+          }
+
+          const result = omitJavascriptUrls(html);
+          return {
+            dangerouslySetInnerHTML: result.html !== '' ? { __html: result.html } : undefined,
+            omittedUrls: result.omittedUrls,
+          };
+        }, [html]);
+
+        useOmittedJavascriptUrlLog(omittedUrls);
+
+        if (isFieldValueEmpty(field) || !dangerouslySetInnerHTML) {
           return null;
         }
 
         const htmlProps = {
-          dangerouslySetInnerHTML: {
-            __html: field.value,
-          },
+          dangerouslySetInnerHTML,
           ref,
           suppressHydrationWarning: field.metadata ? true : undefined,
           ...otherProps,
