@@ -27,6 +27,7 @@ export const getEdgeProxyContentUrl = (
  * @param {string} [sitecoreEdgeUrl] - The base endpoint URL for the Edge Platform (resolved at config level). Defaults to platform URL.
  * @param {string} [language] - Page language used to load the matching multilingual form version.
  * @returns {string} The complete URL for accessing forms through the Edge Platform.
+ * @throws {Error} If `formId` is empty or consists only of dots (`.`, `..`), which URL parsers treat as path segments.
  * @internal
  */
 export const getEdgeProxyFormsUrl = (
