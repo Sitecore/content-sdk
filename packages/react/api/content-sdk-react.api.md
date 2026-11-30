@@ -599,6 +599,11 @@ export type UseSuggestState<T extends SearchDocument = SearchDocument> = Omit<In
     isPreviousData: boolean;
 };
 
+// @public
+export type VariantsModule = {
+    [exportName: string]: unknown;
+};
+
 // Warning: (ae-forgotten-export) The symbol "ComponentProps" needs to be exported by the entry point api-surface.d.ts
 // Warning: (ae-forgotten-export) The symbol "WrapperProps" needs to be exported by the entry point api-surface.d.ts
 //
@@ -641,6 +646,15 @@ export const withPlaceholder: <T extends ComponentProps, W extends T & WrapperPr
 //
 // @public @deprecated (undocumented)
 export function withSitecore(options?: UseSitecoreOptions): <ComponentProps extends Partial<SitecoreProviderState> & Pick<SitecoreProviderState, "page">>(Component: React_2.ComponentType<ComponentProps>) => (props: WithSitecoreHocProps<ComponentProps>) => React_2.JSX.Element;
+
+// @public
+export const withVariants: (variantsModule: VariantsModule) => ComponentType<WithVariantsProps>;
+
+// @public
+export type WithVariantsProps = {
+    [prop: string]: unknown;
+    rendering?: ComponentRendering;
+};
 
 // Warnings were encountered during analysis:
 //
