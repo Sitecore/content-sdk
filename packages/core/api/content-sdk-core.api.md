@@ -298,6 +298,9 @@ export type GetMetadataConfig = {
     appInputs?: Record<string, unknown>;
 };
 
+// @internal
+export function getOmittedJavascriptUrlMessage(url: string): string;
+
 // @public
 export interface GraphQLClient {
     request<T>(query: string | DocumentNode, variables?: {
@@ -420,9 +423,7 @@ export class NativeDataFetcher {
     // (undocumented)
     protected config: NativeDataFetcherConfig;
     delete<T>(url: string, options?: RequestInit): Promise<NativeDataFetcherResponse<T>>;
-    protected extractDebugHeaders(incomingHeaders?: HeadersInit): {
-        [key: string]: string | string[];
-    };
+    protected extractDebugHeaders(incomingHeaders?: HeadersInit): Record<string, string | string[]>;
     fetch<T>(url: string, options?: RequestInit): Promise<NativeDataFetcherResponse<T>>;
     get<T>(url: string, options?: RequestInit): Promise<NativeDataFetcherResponse<T>>;
     protected getRequestInit(init?: RequestInit): RequestInit;
@@ -452,6 +453,15 @@ export interface NativeDataFetcherResponse<T> {
 // @public
 export const normalizeUrl: (url: string) => string;
 
+// @internal
+export function omitJavascriptUrls(html: string): OmitJavascriptUrlsResult;
+
+// @internal
+export type OmitJavascriptUrlsResult = {
+    html: string;
+    omittedUrls: string[];
+};
+
 // @public
 interface Plugin_2<Options = unknown, Adapter = unknown> {
     adapter?: Adapter;
@@ -470,6 +480,12 @@ export interface PluginAdapter {
 
 // @public
 export type PluginDependency = string;
+
+// @internal
+export const REDACTED_HEADER_VALUE = "[redacted]";
+
+// @internal
+export const redactSensitiveHeaders: (headers: Record<string, string | string[]>) => Record<string, string | string[]>;
 
 // @internal
 export function resolveCapabilities(capabilities: MergedCapabilityTree, context: CapabilityFilterContext): Promise<ResolvedCapabilities>;
@@ -503,6 +519,9 @@ export interface RetryStrategy {
     getDelay(error: GenericGraphQLClientError, attempt: number): number;
     shouldRetry(error: GenericGraphQLClientError, attempt: number, retries: number): boolean;
 }
+
+// @internal
+export const secretsEqual: (received: unknown, expected?: string | null) => boolean;
 
 // @internal
 export function setCache(key: string, data: unknown): void;
@@ -588,7 +607,7 @@ export interface TenantArgs {
 
 // Warnings were encountered during analysis:
 //
-// src/tools/index-node.ts:18:3 - (ae-forgotten-export) The symbol "authModule" needs to be exported by the entry point api-surface.d.ts
+// src/tools/index-node.ts:19:3 - (ae-forgotten-export) The symbol "authModule" needs to be exported by the entry point api-surface.d.ts
 
 // (No @packageDocumentation comment for this package)
 
