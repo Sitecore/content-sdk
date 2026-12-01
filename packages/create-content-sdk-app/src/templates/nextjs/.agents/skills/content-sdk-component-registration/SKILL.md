@@ -17,6 +17,7 @@ description: Registers components in .sitecore/component-map.ts for Pages Router
 
 - Every layout component must be in `.sitecore/component-map.ts`
 - Prefer auto-generation from `src/components/`; edit manually only when generator cannot handle the case
+- Lazy (`next/dynamic`) components require a self-managed component map: remove `sitecore-tools:generate-map` (and `sitecore-tools:generate-map:watch`) from the `build` and `dev` scripts and maintain `.sitecore/component-map.ts` by hand. The generated map does not support lazy components. See "Lazy-loaded variants" in `content-sdk-component-variants`
 
 ## Stop
 

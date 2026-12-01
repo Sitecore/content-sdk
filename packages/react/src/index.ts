@@ -57,6 +57,7 @@ export {
 export { mediaApi } from '@sitecore-content-sdk/content/media';
 export { Form } from './components/Form';
 export { ReactContentSdkComponent, ComponentMap, ReactModule } from './components/sharedTypes';
+export { withVariants, WithVariantsProps, VariantsModule } from './components/with-variants';
 export {
   Placeholder,
   PlaceholderProps,
