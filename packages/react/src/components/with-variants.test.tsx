@@ -83,8 +83,10 @@ describe('withVariants', () => {
     const { container } = render(<Component rendering={getRendering('Unknown')} />);
 
     expect(container.querySelector('h2')?.textContent).to.equal('Promo');
-    expect(consoleErrorStub.calledOnce).to.be.true;
-    expect(consoleErrorStub.firstCall.args[0]).to.contain('Promo (Unknown)');
+    expect(container.querySelector('p')?.textContent).to.equal(
+      'Variant "Unknown" is not exported by the component module.'
+    );
+    expect(consoleErrorStub.called).to.be.false;
   });
 
   it('should render missing component when module has no default export', () => {
@@ -93,6 +95,9 @@ describe('withVariants', () => {
     const { container } = render(<Component rendering={getRendering()} />);
 
     expect(container.querySelector('h2')?.textContent).to.equal('Promo');
-    expect(consoleErrorStub.calledOnce).to.be.true;
+    expect(container.querySelector('p')?.textContent).to.equal(
+      'Default variant is not exported by the component module.'
+    );
+    expect(consoleErrorStub.called).to.be.false;
   });
 });

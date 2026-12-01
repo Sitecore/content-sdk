@@ -51,13 +51,11 @@ export const withVariants = (variantsModule: VariantsModule): ComponentType<With
       | undefined;
 
     if (!Variant) {
-      console.error(
-        `Unknown component ${props.rendering?.componentName}${
-          isVariantRequested(exportName) ? ` (${exportName})` : ''
-        }. Ensure that the component module exports it.`
-      );
+      const errorOverride = isVariantRequested(exportName)
+        ? `Variant "${exportName}" is not exported by the component module.`
+        : 'Default variant is not exported by the component module.';
 
-      return <MissingComponent rendering={props.rendering} />;
+      return <MissingComponent rendering={props.rendering} errorOverride={errorOverride} />;
     }
 
     return <Variant {...props} />;

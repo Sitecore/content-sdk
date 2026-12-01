@@ -32,6 +32,7 @@ const Promo = dynamic(() => import('src/components/promo/Promo').then(withVarian
 ```
 
 - `withVariants` renders the export matching `rendering.params.FieldNames`, or `Default` / `default` when no variant is requested; unknown variant → MissingComponent (never `Default`)
+- Without `withVariants`, a single component entry (e.g. `dynamic(() => import('src/components/promo/Promo'))`) ignores `FieldNames` and always renders itself, so a variant it does not implement is not reported as MissingComponent
 - Client-only rendering: `dynamic(() => import('src/components/promo/Promo').then(withVariants), { ssr: false })` works the same way
 
 ### Component-level data fetching (`getComponentServerProps` / `getStaticProps`)

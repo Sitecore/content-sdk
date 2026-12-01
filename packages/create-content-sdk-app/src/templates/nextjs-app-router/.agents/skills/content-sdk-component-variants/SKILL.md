@@ -28,6 +28,8 @@ const Promo = dynamic(() => import('src/components/promo/Promo').then(withVarian
 ['Promo', Promo],
 ```
 
+Without `withVariants`, a single component entry (e.g. `dynamic(() => import('src/components/promo/Promo'))`) ignores `FieldNames` and always renders itself, so a variant it does not implement is not reported as MissingComponent.
+
 **Client components**: Next.js bundles every Client Component imported by the server map with the page, so `dynamic()` in the maps does not load it on demand. Register a small `'use client'` wrapper in both maps instead, and keep the variant code in a separate file:
 
 ```tsx
