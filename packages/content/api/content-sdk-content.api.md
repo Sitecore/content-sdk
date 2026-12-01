@@ -1666,6 +1666,9 @@ export type SiteRewriteData = {
     siteName: string;
 };
 
+// @internal
+export const SSR_REWRITE_SEGMENT = "_ssr";
+
 // @public
 export type StaticPath = {
     params: {
@@ -1685,9 +1688,6 @@ export interface TextField extends FieldMetadata {
 
 // @public
 export type TokenMap = Record<string, string>;
-
-// @internal
-export const TOKENS_REWRITE_SEGMENT = "_sctokens";
 
 // @internal
 export const toPascalCase: (name: string) => string;

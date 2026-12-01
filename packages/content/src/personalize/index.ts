@@ -11,7 +11,7 @@ export {
   normalizePersonalizedRewrite,
   PersonalizedRewriteData,
   CdpHelper,
-  TOKENS_REWRITE_SEGMENT,
+  SSR_REWRITE_SEGMENT,
   DEFAULT_VARIANT,
   VARIANT_PREFIX,
 } from './utils';

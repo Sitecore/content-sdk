@@ -90,11 +90,12 @@ export const config = {
    * 4. /- (Sitecore media)
    * 5. /healthz (Health check)
    * 6. static files inside /public (images, fonts, css, js, etc.)
-   * Dynamic content token routes always run the proxy, so a tokens header sent by a client is removed.
+   * The per-request `_ssr` route always runs the proxy: a tokens header sent by a client is removed
+   * and direct requests to the route get a 404.
    */
   matcher: [
     '/',
     '/((?!api/|_next/|healthz|sitecore/api/|-/|.*[.](?:svg|png|jpe?g|gif|webp|avif|ico|woff2?|ttf|otf|eot|css|js|map|webmanifest)$).*)',
-    '/_sctokens/:path*',
+    '/_ssr/:path*',
   ],
 };

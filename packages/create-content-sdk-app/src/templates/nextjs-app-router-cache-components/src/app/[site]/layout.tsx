@@ -11,7 +11,7 @@ export default function SiteLayout({ children, params }: SiteLayoutProps) {
   return (
     <>
       {/* Params are read inside Suspense so routes that are not prebuilt (such as the
-          dynamic content tokens route) can render at request time */}
+          per-request `_ssr` route) can render at request time */}
       <Suspense fallback={null}>
         <SiteBootstrap params={params} />
       </Suspense>

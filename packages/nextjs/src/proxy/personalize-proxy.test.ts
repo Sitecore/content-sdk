@@ -1525,6 +1525,27 @@ describe('PersonalizeProxy', () => {
       }
     });
 
+    it('returns 404 for direct requests to the per-request route', async () => {
+      const cases = [
+        { pathname: '/_ssr/about' },
+        { pathname: '/site1/en/_ssr/about' },
+        { pathname: '/%5Fssr/about' },
+        { pathname: '/_ssr', config: { ...tokenConfig, enabled: false } },
+      ];
+      for (const testCase of cases) {
+        const req = createRequest({ nextUrl: { pathname: testCase.pathname } });
+        const { proxy, personalize } = createProxy({
+          config: testCase.config || tokenConfig,
+          personalizeStub: withTokens({ a: 'b' }),
+        });
+
+        const finalRes = await proxy.handle(req, createNextResponse());
+
+        expect(finalRes.status, testCase.pathname).to.equal(404);
+        expect(personalize.called, testCase.pathname).to.be.false;
+      }
+    });
+
     it('returns responses that do not continue to the app unchanged', async () => {
       const req = createRequest({ headerValues: { [PERSONALIZE_TOKENS_HEADER]: 'forged' } });
       const res = createResponse({ status: 401 });
@@ -1559,7 +1580,7 @@ describe('PersonalizeProxy', () => {
       expect(rewrite.called).to.be.false;
     });
 
-    it('rewrites to the Pages Router tokens route and forwards the tokens', async () => {
+    it('rewrites to the Pages Router per-request route and forwards the tokens', async () => {
       const req = createRequest({ headerValues: { [PERSONALIZE_TOKENS_HEADER]: 'forged' } });
       const res = createNextResponse({ 'x-sc-rewrite': '/_site_nextjs-app/styleguide' });
       stubRewrite(res);
@@ -1571,7 +1592,7 @@ describe('PersonalizeProxy', () => {
       await proxy.handle(req, res);
 
       expect(rewritePath(res)).to.equal(
-        '/_sctokens/_site_nextjs-app/styleguide/_variantId_variant-2'
+        '/_ssr/_site_nextjs-app/styleguide/_variantId_variant-2'
       );
       expect({ ...getPersonalizeTokens(forwardedHeaders(res)) }).to.deep.equal({
         firstName: 'Łukasz',
@@ -1580,7 +1601,7 @@ describe('PersonalizeProxy', () => {
       expect(res.headers.get('Cache-Control')).to.equal('private, no-store');
     });
 
-    it('rewrites to the App Router tokens route after the site and locale', async () => {
+    it('rewrites to the App Router per-request route after the site and locale', async () => {
       const req = createRequest();
       const res = createNextResponse({
         'x-sc-locale': 'en',
@@ -1594,15 +1615,15 @@ describe('PersonalizeProxy', () => {
 
       await proxy.handle(req, res);
 
-      expect(rewritePath(res)).to.equal('/site1/en/_sctokens/styleguide/_variantId_variant-2');
+      expect(rewritePath(res)).to.equal('/site1/en/_ssr/styleguide/_variantId_variant-2');
     });
 
-    it('rewrites root paths to the tokens route, with tokens from the default branch', async () => {
+    it('rewrites root paths to the per-request route, with tokens from the default branch', async () => {
       const cases = [
-        { headers: { 'x-sc-rewrite': '/' }, expected: '/_sctokens' },
+        { headers: { 'x-sc-rewrite': '/' }, expected: '/_ssr' },
         {
           headers: { 'x-sc-locale': 'en', 'x-sc-rewrite': '/site1/en' },
-          expected: '/site1/en/_sctokens',
+          expected: '/site1/en/_ssr',
         },
       ];
       for (const testCase of cases) {

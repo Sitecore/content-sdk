@@ -8,9 +8,7 @@ import {
   setCachedPageParams,
 } from '@sitecore-content-sdk/nextjs';
 import client from 'src/lib/sitecore-client';
-import Layout from 'src/Layout';
-import Providers from 'src/Providers';
-import { NextIntlClientProvider } from 'next-intl';
+import SitecorePage from 'src/SitecorePage';
 import { setRequestLocale } from 'next-intl/server';
 
 type PageProps = {
@@ -18,7 +16,7 @@ type PageProps = {
 };
 
 // PersonalizeProxy rewrites requests that carry dynamic content tokens (visitor values from
-// Personalize) to this route (URL segment `_sctokens`), so they render per request inside
+// Personalize) to this route (URL segment `_ssr`), so they render per request inside
 // <Suspense> and are never cached. Every other request is served by ../[[...path]].
 
 // One Sitecore request per render, shared by the page and its metadata
@@ -46,13 +44,7 @@ async function TokenPage({ params }: PageProps) {
     notFound();
   }
 
-  return (
-    <NextIntlClientProvider>
-      <Providers page={page}>
-        <Layout page={page} />
-      </Providers>
-    </NextIntlClientProvider>
-  );
+  return <SitecorePage page={page} />;
 }
 
 export const generateMetadata = async ({ params }: PageProps): Promise<Metadata> => {

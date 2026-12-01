@@ -6,7 +6,7 @@ import {
   CdpHelper,
   DEFAULT_VARIANT,
   PERSONALIZE_TOKENS_HEADER,
-  TOKENS_REWRITE_SEGMENT,
+  SSR_REWRITE_SEGMENT,
   collectPersonalizeExecutionTokens,
   encodePersonalizeTokens,
 } from '@sitecore-content-sdk/content/personalize';
@@ -92,8 +92,9 @@ type PersonalizeExecution = {
  * Proxy / handler to support Sitecore Personalize.
  *
  * When `dynamicContent` is enabled and Personalize returns tokens, the request is rewritten to the
- * app's per-request `_sctokens` route with the tokens in the `x-sc-personalize-tokens` request header.
- * The proxy removes any client-sent `x-sc-personalize-tokens` header.
+ * app's per-request `_ssr` route with the tokens in the `x-sc-personalize-tokens` request header.
+ * The proxy removes any client-sent `x-sc-personalize-tokens` header, and returns 404 for direct
+ * requests to the `_ssr` route.
  * @public
  */
 export class PersonalizeProxy extends ProxyBase {
@@ -152,6 +153,12 @@ export class PersonalizeProxy extends ProxyBase {
     // Only this proxy may set the tokens header: drop any value sent by the client. Responses that
     // do not continue to the app (for example a 401 from an earlier proxy) are returned unchanged.
     const continues = res.headers.has(NEXT_HEADER_NAME) || res.headers.has(REWRITE_URL_HEADER_NAME);
+    // Only this proxy's rewrites may reach the per-request route. A direct request would get an
+    // uncached render (or another ISR entry) for any path.
+    if (continues && this.isSsrRoutePath(req.nextUrl.pathname)) {
+      debug.personalize('direct request to the per-request route: %s', req.nextUrl.pathname);
+      return new NextResponse(null, { status: 404 });
+    }
     if (req.headers.has(PERSONALIZE_TOKENS_HEADER)) {
       if (continues) {
         res = this.withRequestHeaders(req, res);
@@ -268,11 +275,11 @@ export class PersonalizeProxy extends ProxyBase {
       // Path can be rewritten by previously executed proxy
       const basePath = this.getPathname(req, res);
 
-      // Rewrite to persononalized path. Requests with tokens go to the app's per-request tokens route.
+      // Rewrite to persononalized path. Requests with tokens go to the app's per-request `_ssr` route.
       let rewritePath = getPersonalizedRewrite(basePath, identifiedVariantIds);
       let response: NextResponse;
       if (encodedTokens) {
-        rewritePath = this.getTokensRewrite(rewritePath, res);
+        rewritePath = this.getSsrRewrite(rewritePath, res);
         response = this.withRequestHeaders(req, this.rewrite(rewritePath, req, res), encodedTokens);
         // The render contains visitor data: keep it out of shared caches
         response.headers.set('Cache-Control', 'private, no-store');
@@ -468,16 +475,32 @@ export class PersonalizeProxy extends ProxyBase {
   }
 
   /**
-   * Adds the tokens route segment to a rewrite path: first for the Pages Router
-   * (`/_sctokens/...`), after `/<site>/<locale>` for the App Router.
+   * Adds the per-request route segment to a rewrite path: first for the Pages Router
+   * (`/_ssr/...`), after `/<site>/<locale>` for the App Router.
    * @param {string} rewritePath Personalized rewrite path
    * @param {NextResponse} res Current response
-   * @returns {string} Rewrite path to the tokens route
+   * @returns {string} Rewrite path to the per-request route
    */
-  private getTokensRewrite(rewritePath: string, res: NextResponse): string {
+  private getSsrRewrite(rewritePath: string, res: NextResponse): string {
     const segments = rewritePath.split('/');
-    segments.splice(this.isAppRouter(res) ? 3 : 1, 0, TOKENS_REWRITE_SEGMENT);
+    segments.splice(this.isAppRouter(res) ? 3 : 1, 0, SSR_REWRITE_SEGMENT);
     return segments.join('/');
+  }
+
+  /**
+   * True when a requested path contains the per-request route segment, also percent-encoded
+   * (`%5Fssr`), which Next.js routes to the same page.
+   * @param {string} pathname Requested pathname
+   * @returns {boolean} Whether the path targets the per-request route
+   */
+  private isSsrRoutePath(pathname: string): boolean {
+    return pathname.split('/').some((segment) => {
+      try {
+        return decodeURIComponent(segment) === SSR_REWRITE_SEGMENT;
+      } catch {
+        return false;
+      }
+    });
   }
 
   /**

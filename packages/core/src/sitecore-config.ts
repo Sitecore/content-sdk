@@ -185,7 +185,7 @@ export type SitecoreConfigInput = {
      * Personalize execution, or with the fallback when no value is available.
      * Unmatched tokens without a fallback are removed.
      * - Visitor values are applied on renders that pass `tokens` to `getPage`. In Next.js apps the
-     * personalize proxy routes requests with tokens to the app's per-request `_sctokens` route, so
+     * personalize proxy routes requests with tokens to the app's per-request `_ssr` route, so
      * other pages stay statically generated and render fallbacks.
      * - Preview, Design Library and error pages are never processed.
      * @default false

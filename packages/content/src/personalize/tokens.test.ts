@@ -390,12 +390,12 @@ describe('dynamic content tokens', () => {
 
   describe('rewrite path marker', () => {
     it('is removed by normalization and ignored by variant parsing', () => {
-      expect(normalizePersonalizedRewrite('/_sctokens/_site_s/about/_variantId_c1_a')).to.equal(
+      expect(normalizePersonalizedRewrite('/_ssr/_site_s/about/_variantId_c1_a')).to.equal(
         '/_site_s/about'
       );
-      expect(normalizePersonalizedRewrite('/s/en/_sctokens/about')).to.equal('/s/en/about');
-      expect(normalizePersonalizedRewrite('/_sctokens')).to.equal('/');
-      expect(getPersonalizedRewriteData('/_sctokens/about/_variantId_c1_a')).to.deep.equal({
+      expect(normalizePersonalizedRewrite('/s/en/_ssr/about')).to.equal('/s/en/about');
+      expect(normalizePersonalizedRewrite('/_ssr')).to.equal('/');
+      expect(getPersonalizedRewriteData('/_ssr/about/_variantId_c1_a')).to.deep.equal({
         variantId: '_default',
         componentVariantIds: ['c1_a'],
       });

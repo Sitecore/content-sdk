@@ -4,9 +4,7 @@ import { notFound } from 'next/navigation';
 import { Metadata } from 'next';
 import { getPageMetadata, getPersonalizeTokens } from '@sitecore-content-sdk/nextjs';
 import client from 'src/lib/sitecore-client';
-import Layout from 'src/Layout';
-import Providers from 'src/Providers';
-import { NextIntlClientProvider } from 'next-intl';
+import SitecorePage from 'src/SitecorePage';
 import { setRequestLocale } from 'next-intl/server';
 
 type PageProps = {
@@ -14,7 +12,7 @@ type PageProps = {
 };
 
 // PersonalizeProxy rewrites requests that carry dynamic content tokens (visitor values from
-// Personalize) to this route (URL segment `_sctokens`), so they render per request.
+// Personalize) to this route (URL segment `_ssr`), so they render per request.
 // Every other request is served by ../[[...path]].
 export const dynamic = 'force-dynamic';
 
@@ -34,13 +32,7 @@ export default async function Page({ params }: PageProps) {
     notFound();
   }
 
-  return (
-    <NextIntlClientProvider>
-      <Providers page={page}>
-        <Layout page={page} />
-      </Providers>
-    </NextIntlClientProvider>
-  );
+  return <SitecorePage page={page} />;
 }
 
 export const generateMetadata = async ({ params }: PageProps): Promise<Metadata> => {
