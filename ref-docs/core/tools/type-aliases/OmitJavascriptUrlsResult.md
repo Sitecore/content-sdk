@@ -8,7 +8,7 @@
 
 > **OmitJavascriptUrlsResult** = `object`
 
-Defined in: [packages/core/src/tools/omit-javascript-urls.ts:17](https://github.com/Sitecore/content-sdk/blob/16c4b2f8123dccbf5698878429c845109a9e58fb/packages/core/src/tools/omit-javascript-urls.ts#L17)
+Defined in: [packages/core/src/tools/omit-javascript-urls.ts:17](https://github.com/Sitecore/content-sdk/blob/e2a865927054dd0967cb56511867909d6e3954ff/packages/core/src/tools/omit-javascript-urls.ts#L17)
 
 **`Internal`**
 
@@ -20,7 +20,7 @@ Result of removing javascript: URLs from an HTML string.
 
 > **html**: `string`
 
-Defined in: [packages/core/src/tools/omit-javascript-urls.ts:19](https://github.com/Sitecore/content-sdk/blob/16c4b2f8123dccbf5698878429c845109a9e58fb/packages/core/src/tools/omit-javascript-urls.ts#L19)
+Defined in: [packages/core/src/tools/omit-javascript-urls.ts:19](https://github.com/Sitecore/content-sdk/blob/e2a865927054dd0967cb56511867909d6e3954ff/packages/core/src/tools/omit-javascript-urls.ts#L19)
 
 HTML with the javascript: URL attributes removed.
 
@@ -30,6 +30,6 @@ HTML with the javascript: URL attributes removed.
 
 > **omittedUrls**: `string`[]
 
-Defined in: [packages/core/src/tools/omit-javascript-urls.ts:21](https://github.com/Sitecore/content-sdk/blob/16c4b2f8123dccbf5698878429c845109a9e58fb/packages/core/src/tools/omit-javascript-urls.ts#L21)
+Defined in: [packages/core/src/tools/omit-javascript-urls.ts:21](https://github.com/Sitecore/content-sdk/blob/e2a865927054dd0967cb56511867909d6e3954ff/packages/core/src/tools/omit-javascript-urls.ts#L21)
 
 The decoded URLs that were removed, in document order.

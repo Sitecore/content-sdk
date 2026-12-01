@@ -8,7 +8,7 @@
 
 > **BYOCWrapper**(`props`): `Element`
 
-Defined in: [packages/react/src/components/FEaaS/BYOCWrapper.tsx:164](https://github.com/Sitecore/content-sdk/blob/16c4b2f8123dccbf5698878429c845109a9e58fb/packages/react/src/components/FEaaS/BYOCWrapper.tsx#L164)
+Defined in: [packages/react/src/components/FEaaS/BYOCWrapper.tsx:164](https://github.com/Sitecore/content-sdk/blob/e2a865927054dd0967cb56511867909d6e3954ff/packages/react/src/components/FEaaS/BYOCWrapper.tsx#L164)
 
 SXA wrapper for BYOC components
 
