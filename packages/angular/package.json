@@ -109,12 +109,17 @@
       "default": "./dist/package.json"
     },
     ".": {
-      "types": "./dist/types/sitecore-content-sdk-angular.d.ts",
+      "types": "./dist/types/sitecore-content-sdk-angular-server.d.ts",
+      "node": "./dist/fesm2022/sitecore-content-sdk-angular-server.mjs",
       "default": "./dist/fesm2022/sitecore-content-sdk-angular.mjs"
     },
     "./config": {
       "types": "./dist/types/sitecore-content-sdk-angular-config.d.ts",
       "default": "./dist/fesm2022/sitecore-content-sdk-angular-config.mjs"
+    },
+    "./server": {
+      "types": "./dist/types/sitecore-content-sdk-angular-server.d.ts",
+      "default": "./dist/fesm2022/sitecore-content-sdk-angular-server.mjs"
     },
     "./codegen": {
       "types": "./dist-node/server/codegen/index.d.ts",

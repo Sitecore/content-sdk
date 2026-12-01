@@ -1,7 +1,7 @@
 import { RedirectCommand } from '@angular/router';
 import type { Router } from '@angular/router';
 import { CsdkRequestData, CsdkRequestParams } from './models';
-import { EDITING_PARAMS_HEADER } from '../server/middleware';
+import { EDITING_PARAMS_HEADER } from '../editing/constants';
 import {
   EditingPreviewData,
   DesignLibraryRenderPreviewData,
