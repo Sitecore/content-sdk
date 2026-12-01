@@ -138,7 +138,11 @@ export {
   type SitecoreAnalyticsWrapper,
 } from './lib/analytics/sitecore-analytics';
 export { CdpHelper } from '@sitecore-content-sdk/content/personalize';
-export * from './server';
+export {
+  getEditingPreviewData,
+  isDesignLibraryPreviewData,
+  type EditingRenderPreviewData,
+} from './server/editing/get-editing-preview-data';
 
 // ─── Sitecore Context ──────────────────────────────────────────
 export { SitecoreContextService } from './lib/sitecore-context.service';

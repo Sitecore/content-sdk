@@ -8,7 +8,7 @@
 
 > **mergeCapabilityExports**(`packages`): [`MergedCapabilityTree`](../type-aliases/MergedCapabilityTree.md)
 
-Defined in: [packages/core/src/tools/capabilities/index.ts:74](https://github.com/Sitecore/content-sdk/blob/47aea23db5c87b62b269d8f5d3e2ee45d9901657/packages/core/src/tools/capabilities/index.ts#L74)
+Defined in: [packages/core/src/tools/capabilities/index.ts:74](https://github.com/Sitecore/content-sdk/blob/1558def88bf0f58a346d447c7a2ec9c7f86b7991/packages/core/src/tools/capabilities/index.ts#L74)
 
 **`Internal`**
 

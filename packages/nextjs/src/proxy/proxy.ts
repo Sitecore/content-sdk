@@ -5,6 +5,7 @@ import {
   getHostnameFromHostHeader,
 } from '@sitecore-content-sdk/content/site';
 import { GraphQLRequestClientFactory } from '@sitecore-content-sdk/core';
+import { redactSensitiveHeaders, REDACTED_HEADER_VALUE } from '@sitecore-content-sdk/core/tools';
 import { NextRequest, NextResponse } from 'next/server';
 import {
   createGraphQLClientFactory,
@@ -154,6 +155,7 @@ export abstract class ProxyBase extends ProxyHandler {
   /**
    * Safely extract all headers for debug logging
    * Necessary to avoid proxy issue https://github.com/vercel/next.js/issues/39765
+   * Values of sensitive headers (e.g. the editing secret and dynamic content tokens) are redacted.
    * @param {Headers} incomingHeaders Incoming headers
    * @returns Object with headers as key/value pairs
    */
@@ -161,9 +163,9 @@ export abstract class ProxyBase extends ProxyHandler {
     const headers = {} as { [key: string]: string };
     incomingHeaders.forEach((value, key) => {
       // Tokens carry visitor data. Also covers Next's `x-middleware-request-*` copies on responses.
-      headers[key] = key.endsWith(PERSONALIZE_TOKENS_HEADER) ? '[redacted]' : value;
+      headers[key] = key.endsWith(PERSONALIZE_TOKENS_HEADER) ? REDACTED_HEADER_VALUE : value;
     });
-    return headers;
+    return redactSensitiveHeaders(headers) as { [key: string]: string };
   }
 
   /**
