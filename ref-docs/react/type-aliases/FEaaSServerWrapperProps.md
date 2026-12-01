@@ -8,7 +8,7 @@
 
 > **FEaaSServerWrapperProps** = [`FEaaSComponentProps`](FEaaSComponentProps.md) & `object`
 
-Defined in: [packages/react/src/components/FEaaS/models.ts:111](https://github.com/Sitecore/content-sdk/blob/e2a865927054dd0967cb56511867909d6e3954ff/packages/react/src/components/FEaaS/models.ts#L111)
+Defined in: [packages/react/src/components/FEaaS/models.ts:111](https://github.com/Sitecore/content-sdk/blob/1558def88bf0f58a346d447c7a2ec9c7f86b7991/packages/react/src/components/FEaaS/models.ts#L111)
 
 Props for the server FEaaS wrapper, including the Sitecore rendering and page.
 

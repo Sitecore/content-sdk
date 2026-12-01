@@ -8,7 +8,7 @@
 
 > **isJavascriptUrl**(`url`): `boolean`
 
-Defined in: [packages/core/src/tools/utils.ts:183](https://github.com/Sitecore/content-sdk/blob/e2a865927054dd0967cb56511867909d6e3954ff/packages/core/src/tools/utils.ts#L183)
+Defined in: [packages/core/src/tools/utils.ts:183](https://github.com/Sitecore/content-sdk/blob/1558def88bf0f58a346d447c7a2ec9c7f86b7991/packages/core/src/tools/utils.ts#L183)
 
 **`Internal`**
 

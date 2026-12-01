@@ -8,7 +8,7 @@
 
 > **CapabilitiesModule** = `object`
 
-Defined in: [packages/core/src/capabilities.ts:125](https://github.com/Sitecore/content-sdk/blob/e2a865927054dd0967cb56511867909d6e3954ff/packages/core/src/capabilities.ts#L125)
+Defined in: [packages/core/src/capabilities.ts:125](https://github.com/Sitecore/content-sdk/blob/1558def88bf0f58a346d447c7a2ec9c7f86b7991/packages/core/src/capabilities.ts#L125)
 
 Shape of a package's `/capabilities` submodule.
 
@@ -18,4 +18,4 @@ Shape of a package's `/capabilities` submodule.
 
 > **default**: [`CSDKCapabilities`](CSDKCapabilities.md)
 
-Defined in: [packages/core/src/capabilities.ts:126](https://github.com/Sitecore/content-sdk/blob/e2a865927054dd0967cb56511867909d6e3954ff/packages/core/src/capabilities.ts#L126)
+Defined in: [packages/core/src/capabilities.ts:126](https://github.com/Sitecore/content-sdk/blob/1558def88bf0f58a346d447c7a2ec9c7f86b7991/packages/core/src/capabilities.ts#L126)
