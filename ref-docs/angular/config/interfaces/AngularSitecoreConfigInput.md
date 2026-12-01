@@ -6,7 +6,7 @@
 
 # Interface: AngularSitecoreConfigInput
 
-Defined in: [packages/angular/src/config/define-config.ts:32](https://github.com/Sitecore/content-sdk/blob/16c4b2f8123dccbf5698878429c845109a9e58fb/packages/angular/src/config/define-config.ts#L32)
+Defined in: [packages/angular/src/config/define-config.ts:32](https://github.com/Sitecore/content-sdk/blob/e2a865927054dd0967cb56511867909d6e3954ff/packages/angular/src/config/define-config.ts#L32)
 
 Sitecore configuration input for Angular apps. Extends the base
 SitecoreConfigInput with an `angular` section. `redirects.locales` is intentionally
@@ -23,7 +23,7 @@ source of truth for the locale list.
 
 > `optional` **angular?**: `object`
 
-Defined in: [packages/angular/src/config/define-config.ts:34](https://github.com/Sitecore/content-sdk/blob/16c4b2f8123dccbf5698878429c845109a9e58fb/packages/angular/src/config/define-config.ts#L34)
+Defined in: [packages/angular/src/config/define-config.ts:34](https://github.com/Sitecore/content-sdk/blob/e2a865927054dd0967cb56511867909d6e3954ff/packages/angular/src/config/define-config.ts#L34)
 
 Angular-specific configuration.
 
@@ -293,7 +293,7 @@ custom layout query
 
 > `optional` **multisite?**: `object`
 
-Defined in: [packages/angular/src/config/define-config.ts:62](https://github.com/Sitecore/content-sdk/blob/16c4b2f8123dccbf5698878429c845109a9e58fb/packages/angular/src/config/define-config.ts#L62)
+Defined in: [packages/angular/src/config/define-config.ts:62](https://github.com/Sitecore/content-sdk/blob/e2a865927054dd0967cb56511867909d6e3954ff/packages/angular/src/config/define-config.ts#L62)
 
 #### enabled?
 

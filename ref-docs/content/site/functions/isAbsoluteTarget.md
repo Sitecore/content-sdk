@@ -8,7 +8,7 @@
 
 > **isAbsoluteTarget**(`target`): `boolean`
 
-Defined in: [content/src/site/redirect-utils.ts:194](https://github.com/Sitecore/content-sdk/blob/16c4b2f8123dccbf5698878429c845109a9e58fb/packages/content/src/site/redirect-utils.ts#L194)
+Defined in: [content/src/site/redirect-utils.ts:194](https://github.com/Sitecore/content-sdk/blob/e2a865927054dd0967cb56511867909d6e3954ff/packages/content/src/site/redirect-utils.ts#L194)
 
 **`Internal`**
 
