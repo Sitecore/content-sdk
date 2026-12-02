@@ -25,6 +25,7 @@ import {
   getDefaultMediaUrlTransformer,
   applyMediaUrlRewrite,
 } from '../layout';
+import { isEditingThemeRequested } from '../layout/theming';
 import { HTMLLink, StaticPath } from '../models';
 import { PersonalizedRewriteData } from '../personalize/utils';
 import { personalizeLayout } from '../personalize/layout-personalizer';
@@ -473,6 +474,7 @@ export class SitecoreClient implements BaseSitecoreClient {
         siteName: layoutData.sitecore.context.site?.name,
         clientContextId,
         sitecoreEdgeUrl: this.initOptions.api.edge.edgeUrl || undefined,
+        edit: isEditingThemeRequested(layoutData.sitecore.context),
       })
     );
 

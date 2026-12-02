@@ -2,6 +2,7 @@ import { constants } from '@sitecore-content-sdk/core';
 import { normalizeUrl } from '@sitecore-content-sdk/core/tools';
 import { ThemingMode } from '../config/models';
 import { HTMLLink } from '../models';
+import { LayoutServiceContext, LayoutServicePageState, RenderingType } from './models';
 
 export type { ThemingMode };
 
@@ -53,21 +54,43 @@ export const getThemingHtmlAttributes = (mode: ThemingMode): ThemingHtmlAttribut
     : {};
 
 /**
+ * Returns whether the theme delivery endpoint should serve the in-progress (editing) theme.
+ * True for Preview and Edit (Pages editor) page states, editor responses that only set
+ * `pageEditing`, and Design Library / Design Studio component renderings.
+ * @param {LayoutServiceContext} context Layout service context (`layoutData.sitecore.context`)
+ * @returns {boolean} Whether the theme stylesheet URL should include `edit=true`
+ * @internal
+ */
+export const isEditingThemeRequested = (context: LayoutServiceContext): boolean =>
+  context.pageState === LayoutServicePageState.Preview ||
+  context.pageState === LayoutServicePageState.Edit ||
+  context.pageEditing === true ||
+  context.renderingType === RenderingType.Component;
+
+/**
  * Builds the design-token theme stylesheet URL for a site.
  * `{edge}/authoring/api/v1/themes/delivery/{siteName}/web-css?contextID={clientContextId}`
+ * When `edit` is true, `&edit=true` is appended so the endpoint serves the in-progress theme.
  * @param {string} siteName Site name from the layout response
  * @param {string} clientContextId Client Edge context ID
  * @param {string} [sitecoreEdgeUrl] Sitecore Edge Platform URL. Defaults to the platform URL.
+ * @param {boolean} [edit] Whether to request the in-progress (editing) theme. Defaults to false.
  * @returns {string} Theme stylesheet URL
  */
 export const getThemingStylesheetUrl = (
   siteName: string,
   clientContextId: string,
-  sitecoreEdgeUrl: string = constants.SITECORE_EDGE_PLATFORM_URL_DEFAULT
-): string =>
-  `${normalizeUrl(sitecoreEdgeUrl)}/authoring/api/v1/themes/delivery/${encodeURIComponent(
+  sitecoreEdgeUrl: string = constants.SITECORE_EDGE_PLATFORM_URL_DEFAULT,
+  edit = false
+): string => {
+  const href = `${normalizeUrl(
+    sitecoreEdgeUrl
+  )}/authoring/api/v1/themes/delivery/${encodeURIComponent(
     siteName
   )}/${THEMING_DELIVERY_CHANNEL}?contextID=${encodeURIComponent(clientContextId)}`;
+
+  return edit ? `${href}&edit=true` : href;
+};
 
 /**
  * Options for {@link getThemingStylesheetLinks}.
@@ -92,6 +115,12 @@ export type ThemingStylesheetLinksOptions = {
    * Sitecore Edge Platform URL used as the theme host.
    */
   sitecoreEdgeUrl?: string;
+  /**
+   * Whether to request the in-progress (editing) theme by appending `edit=true`.
+   * Set for Preview, Edit (Pages editor), and Design Library / Design Studio rendering.
+   * Defaults to false, which keeps the live theme URL unchanged.
+   */
+  edit?: boolean;
 };
 
 /**
@@ -107,6 +136,7 @@ export const getThemingStylesheetLinks = ({
   siteName,
   clientContextId,
   sitecoreEdgeUrl = constants.SITECORE_EDGE_PLATFORM_URL_DEFAULT,
+  edit = false,
 }: ThemingStylesheetLinksOptions): HTMLLink[] => {
   if (!isSiteThemingEnabled(mode) || !siteName || !clientContextId) {
     return [];
@@ -114,7 +144,7 @@ export const getThemingStylesheetLinks = ({
 
   return [
     {
-      href: getThemingStylesheetUrl(siteName, clientContextId, sitecoreEdgeUrl),
+      href: getThemingStylesheetUrl(siteName, clientContextId, sitecoreEdgeUrl, edit),
       rel: 'stylesheet',
     },
   ];
