@@ -55,19 +55,27 @@ export const getThemingHtmlAttributes = (mode: ThemingMode): ThemingHtmlAttribut
 /**
  * Builds the design-token theme stylesheet URL for a site.
  * `{edge}/authoring/api/v1/themes/delivery/{siteName}/web-css?contextID={clientContextId}`
+ * When `edit` is true, `&edit=true` is appended so the endpoint serves the in-progress theme.
  * @param {string} siteName Site name from the layout response
  * @param {string} clientContextId Client Edge context ID
  * @param {string} [sitecoreEdgeUrl] Sitecore Edge Platform URL. Defaults to the platform URL.
+ * @param {boolean} [edit] Whether to request the in-progress (editing) theme. Defaults to false.
  * @returns {string} Theme stylesheet URL
  */
 export const getThemingStylesheetUrl = (
   siteName: string,
   clientContextId: string,
-  sitecoreEdgeUrl: string = constants.SITECORE_EDGE_PLATFORM_URL_DEFAULT
-): string =>
-  `${normalizeUrl(sitecoreEdgeUrl)}/authoring/api/v1/themes/delivery/${encodeURIComponent(
+  sitecoreEdgeUrl: string = constants.SITECORE_EDGE_PLATFORM_URL_DEFAULT,
+  edit = false
+): string => {
+  const href = `${normalizeUrl(
+    sitecoreEdgeUrl
+  )}/authoring/api/v1/themes/delivery/${encodeURIComponent(
     siteName
   )}/${THEMING_DELIVERY_CHANNEL}?contextID=${encodeURIComponent(clientContextId)}`;
+
+  return edit ? `${href}&edit=true` : href;
+};
 
 /**
  * Options for {@link getThemingStylesheetLinks}.
@@ -92,6 +100,11 @@ export type ThemingStylesheetLinksOptions = {
    * Sitecore Edge Platform URL used as the theme host.
    */
   sitecoreEdgeUrl?: string;
+  /**
+   * Whether to request the in-progress (editing) theme by appending `edit=true`.
+   * Defaults to false, which keeps the live theme URL unchanged.
+   */
+  edit?: boolean;
 };
 
 /**
@@ -107,6 +120,7 @@ export const getThemingStylesheetLinks = ({
   siteName,
   clientContextId,
   sitecoreEdgeUrl = constants.SITECORE_EDGE_PLATFORM_URL_DEFAULT,
+  edit = false,
 }: ThemingStylesheetLinksOptions): HTMLLink[] => {
   if (!isSiteThemingEnabled(mode) || !siteName || !clientContextId) {
     return [];
@@ -114,7 +128,7 @@ export const getThemingStylesheetLinks = ({
 
   return [
     {
-      href: getThemingStylesheetUrl(siteName, clientContextId, sitecoreEdgeUrl),
+      href: getThemingStylesheetUrl(siteName, clientContextId, sitecoreEdgeUrl, edit),
       rel: 'stylesheet',
     },
   ];

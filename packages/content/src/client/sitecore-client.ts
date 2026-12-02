@@ -21,6 +21,7 @@ import {
   LayoutServiceData,
   RouteOptions,
   LayoutServicePageState,
+  RenderingType,
   rewriteEdgeHostInResponse,
   getDefaultMediaUrlTransformer,
   applyMediaUrlRewrite,
@@ -467,12 +468,19 @@ export class SitecoreClient implements BaseSitecoreClient {
       headLinks.push(...getDesignLibraryStylesheetLinks(layoutData, contextId, edgeUrlForStyles));
     }
 
+    const { pageState, renderingType } = layoutData.sitecore.context;
+    // Design Library responses can carry pageState: 'normal', so component rendering is excluded.
+    const isNormalMode =
+      (!pageState || pageState === LayoutServicePageState.Normal) &&
+      renderingType !== RenderingType.Component;
+
     headLinks.push(
       ...getThemingStylesheetLinks({
         mode: this.initOptions.theming?.mode ?? 'none',
         siteName: layoutData.sitecore.context.site?.name,
         clientContextId,
         sitecoreEdgeUrl: this.initOptions.api.edge.edgeUrl || undefined,
+        edit: !isNormalMode,
       })
     );
 

@@ -35,6 +35,18 @@ describe('theming', () => {
         'https://edge.example.com/authoring/api/v1/themes/delivery/site-1/web-css?contextID=client-1'
       );
     });
+
+    it('appends edit=true when the editing theme is requested', () => {
+      expect(
+        getThemingStylesheetUrl('My Site', 'client-1', SITECORE_EDGE_PLATFORM_URL_DEFAULT, true)
+      ).to.equal(`${themeHref('My Site', 'client-1')}&edit=true`);
+    });
+
+    it('does not append edit when the editing theme is not requested', () => {
+      expect(
+        getThemingStylesheetUrl('My Site', 'client-1', SITECORE_EDGE_PLATFORM_URL_DEFAULT, false)
+      ).to.equal(themeHref('My Site', 'client-1'));
+    });
   });
 
   describe('isSiteThemingEnabled', () => {
@@ -117,6 +129,33 @@ describe('theming', () => {
           rel: 'stylesheet',
         },
       ]);
+    });
+
+    it('appends edit=true to the site theme link when edit is set', () => {
+      expect(
+        getThemingStylesheetLinks({
+          mode: 'site',
+          siteName: 'example',
+          clientContextId: 'client-1',
+          edit: true,
+        })
+      ).to.deep.equal([
+        {
+          href: `${themeHref('example', 'client-1')}&edit=true`,
+          rel: 'stylesheet',
+        },
+      ]);
+    });
+
+    it('returns no links when edit is set but theming is disabled', () => {
+      expect(
+        getThemingStylesheetLinks({
+          mode: 'none',
+          siteName: 'example',
+          clientContextId: 'client-1',
+          edit: true,
+        })
+      ).to.deep.equal([]);
     });
   });
 });

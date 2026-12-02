@@ -14,7 +14,7 @@ import { ErrorPage, SitecoreClient } from './sitecore-client';
 import { NoOpGraphQLClient } from './utils';
 import { LayoutKind, DesignLibraryMode } from '../../src/editing';
 import { LayoutServiceData } from '../../layout';
-import { LayoutServicePageState } from '../layout';
+import { LayoutServicePageState, RenderingType } from '../layout';
 import { layoutData, componentsWithExperiencesArray } from '../test-data/personalizeData';
 import { DesignLibraryVariantGeneration } from '../editing/models';
 import { DEFAULT_VARIANT } from '../personalize';
@@ -1820,6 +1820,62 @@ describe('SitecoreClient', () => {
           rel: 'stylesheet',
         },
       ]);
+    });
+
+    it('should not append edit=true to the site theming stylesheet in normal mode', () => {
+      const client = new SitecoreClient({
+        ...defaultInitOptions,
+        theming: { mode: 'site' },
+      });
+
+      const contexts = [
+        { site: { name: 'example' } },
+        { site: { name: 'example' }, pageState: LayoutServicePageState.Normal },
+      ];
+
+      contexts.forEach((context) => {
+        const result = client.getHeadLinks(
+          { ...layoutData, sitecore: { ...layoutData.sitecore, context } },
+          { enableStyles: false, enableThemes: false }
+        );
+
+        expect(result).to.deep.equal([
+          {
+            href: 'https://edge.example.com/authoring/api/v1/themes/delivery/example/web-css?contextID=client-context-id',
+            rel: 'stylesheet',
+          },
+        ]);
+      });
+    });
+
+    it('should append edit=true to the site theming stylesheet in non-production modes', () => {
+      const client = new SitecoreClient({
+        ...defaultInitOptions,
+        theming: { mode: 'site' },
+      });
+      const contexts = [
+        { site: { name: 'example' }, pageState: LayoutServicePageState.Preview },
+        { site: { name: 'example' }, pageState: LayoutServicePageState.Edit },
+        {
+          site: { name: 'example' },
+          pageState: LayoutServicePageState.Normal,
+          renderingType: RenderingType.Component,
+        },
+      ];
+
+      contexts.forEach((context) => {
+        const result = client.getHeadLinks(
+          { ...layoutData, sitecore: { ...layoutData.sitecore, context } },
+          { enableStyles: false, enableThemes: false }
+        );
+
+        expect(result).to.deep.equal([
+          {
+            href: 'https://edge.example.com/authoring/api/v1/themes/delivery/example/web-css?contextID=client-context-id&edit=true',
+            rel: 'stylesheet',
+          },
+        ]);
+      });
     });
 
     it('should log and return an empty array when both server and client context ids are missing', () => {
