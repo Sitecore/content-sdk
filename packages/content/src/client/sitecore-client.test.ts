@@ -1828,29 +1828,27 @@ describe('SitecoreClient', () => {
         theming: { mode: 'site' },
       });
 
-      const result = client.getHeadLinks(
-        {
-          ...layoutData,
-          sitecore: {
-            ...layoutData.sitecore,
-            context: {
-              site: { name: 'example' },
-              pageState: LayoutServicePageState.Normal,
-            },
-          },
-        },
-        { enableStyles: false, enableThemes: false }
-      );
+      const contexts = [
+        { site: { name: 'example' } },
+        { site: { name: 'example' }, pageState: LayoutServicePageState.Normal },
+      ];
 
-      expect(result).to.deep.equal([
-        {
-          href: 'https://edge.example.com/authoring/api/v1/themes/delivery/example/web-css?contextID=client-context-id',
-          rel: 'stylesheet',
-        },
-      ]);
+      contexts.forEach((context) => {
+        const result = client.getHeadLinks(
+          { ...layoutData, sitecore: { ...layoutData.sitecore, context } },
+          { enableStyles: false, enableThemes: false }
+        );
+
+        expect(result).to.deep.equal([
+          {
+            href: 'https://edge.example.com/authoring/api/v1/themes/delivery/example/web-css?contextID=client-context-id',
+            rel: 'stylesheet',
+          },
+        ]);
+      });
     });
 
-    it('should append edit=true to the site theming stylesheet in preview, edit, and design library modes', () => {
+    it('should append edit=true to the site theming stylesheet in non-production modes', () => {
       const client = new SitecoreClient({
         ...defaultInitOptions,
         theming: { mode: 'site' },
@@ -1858,7 +1856,6 @@ describe('SitecoreClient', () => {
       const contexts = [
         { site: { name: 'example' }, pageState: LayoutServicePageState.Preview },
         { site: { name: 'example' }, pageState: LayoutServicePageState.Edit },
-        { site: { name: 'example' }, pageEditing: true },
         {
           site: { name: 'example' },
           pageState: LayoutServicePageState.Normal,

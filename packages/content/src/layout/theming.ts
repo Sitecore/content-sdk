@@ -2,7 +2,6 @@ import { constants } from '@sitecore-content-sdk/core';
 import { normalizeUrl } from '@sitecore-content-sdk/core/tools';
 import { ThemingMode } from '../config/models';
 import { HTMLLink } from '../models';
-import { LayoutServiceContext, LayoutServicePageState, RenderingType } from './models';
 
 export type { ThemingMode };
 
@@ -54,20 +53,6 @@ export const getThemingHtmlAttributes = (mode: ThemingMode): ThemingHtmlAttribut
     : {};
 
 /**
- * Returns whether the theme delivery endpoint should serve the in-progress (editing) theme.
- * True for Preview and Edit (Pages editor) page states, editor responses that only set
- * `pageEditing`, and Design Library / Design Studio component renderings.
- * @param {LayoutServiceContext} context Layout service context (`layoutData.sitecore.context`)
- * @returns {boolean} Whether the theme stylesheet URL should include `edit=true`
- * @internal
- */
-export const isEditingThemeRequested = (context: LayoutServiceContext): boolean =>
-  context.pageState === LayoutServicePageState.Preview ||
-  context.pageState === LayoutServicePageState.Edit ||
-  context.pageEditing === true ||
-  context.renderingType === RenderingType.Component;
-
-/**
  * Builds the design-token theme stylesheet URL for a site.
  * `{edge}/authoring/api/v1/themes/delivery/{siteName}/web-css?contextID={clientContextId}`
  * When `edit` is true, `&edit=true` is appended so the endpoint serves the in-progress theme.
@@ -117,7 +102,6 @@ export type ThemingStylesheetLinksOptions = {
   sitecoreEdgeUrl?: string;
   /**
    * Whether to request the in-progress (editing) theme by appending `edit=true`.
-   * Set for Preview, Edit (Pages editor), and Design Library / Design Studio rendering.
    * Defaults to false, which keeps the live theme URL unchanged.
    */
   edit?: boolean;

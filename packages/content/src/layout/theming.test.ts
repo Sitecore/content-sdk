@@ -8,9 +8,7 @@ import {
   getThemingHtmlAttributes,
   THEMING_HTML_ATTRIBUTE_NAME,
   THEMING_DELIVERY_CHANNEL,
-  isEditingThemeRequested,
 } from './theming';
-import { LayoutServicePageState, RenderingType } from './models';
 
 const { SITECORE_EDGE_PLATFORM_URL_DEFAULT } = constants;
 
@@ -48,32 +46,6 @@ describe('theming', () => {
       expect(
         getThemingStylesheetUrl('My Site', 'client-1', SITECORE_EDGE_PLATFORM_URL_DEFAULT, false)
       ).to.equal(themeHref('My Site', 'client-1'));
-    });
-  });
-
-  describe('isEditingThemeRequested', () => {
-    it('returns false for normal rendering', () => {
-      expect(isEditingThemeRequested({})).to.be.false;
-      expect(isEditingThemeRequested({ pageState: LayoutServicePageState.Normal })).to.be.false;
-      expect(isEditingThemeRequested({ pageEditing: false })).to.be.false;
-    });
-
-    it('returns true for preview mode', () => {
-      expect(isEditingThemeRequested({ pageState: LayoutServicePageState.Preview })).to.be.true;
-    });
-
-    it('returns true for edit mode', () => {
-      expect(isEditingThemeRequested({ pageState: LayoutServicePageState.Edit })).to.be.true;
-      expect(isEditingThemeRequested({ pageEditing: true })).to.be.true;
-    });
-
-    it('returns true for design library component rendering', () => {
-      expect(
-        isEditingThemeRequested({
-          pageState: LayoutServicePageState.Normal,
-          renderingType: RenderingType.Component,
-        })
-      ).to.be.true;
     });
   });
 
