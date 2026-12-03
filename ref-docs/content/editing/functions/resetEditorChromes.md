@@ -8,7 +8,7 @@
 
 > **resetEditorChromes**(): `void`
 
-Defined in: [content/src/editing/utils.ts:121](https://github.com/Sitecore/content-sdk/blob/d7a3c5aad0610817ec39a8d7adbdbdc09d785aad/packages/content/src/editing/utils.ts#L121)
+Defined in: [content/src/editing/utils.ts:142](https://github.com/Sitecore/content-sdk/blob/1558def88bf0f58a346d447c7a2ec9c7f86b7991/packages/content/src/editing/utils.ts#L142)
 
 Resets Sitecore editor "chromes"
 

@@ -119,6 +119,8 @@
 - [SiteInfoServiceConfig](type-aliases/SiteInfoServiceConfig.md)
 - [SitemapXmlServiceConfig](type-aliases/SitemapXmlServiceConfig.md)
 - [StaticPath](type-aliases/StaticPath.md)
+- [VariantsModule](type-aliases/VariantsModule.md)
+- [WithVariantsProps](type-aliases/WithVariantsProps.md)
 
 ## Variables
 
@@ -158,6 +160,7 @@
 - [withAppPlaceholder](variables/withAppPlaceholder.md)
 - [withEditorChromes](variables/withEditorChromes.md)
 - [withPlaceholder](variables/withPlaceholder.md)
+- [withVariants](variables/withVariants.md)
 
 ## Functions
 

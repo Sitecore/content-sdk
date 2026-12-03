@@ -871,6 +871,7 @@ export class LayoutService extends SitecoreServiceBase {
     constructor(serviceConfig: LayoutServiceConfig);
     fetchLayoutData(itemPath: string, routeOptions: RouteOptions, fetchOptions?: FetchOptions): Promise<LayoutServiceData>;
     protected getLayoutQuery(itemPath: string, site: string, language?: string): string;
+    protected getLayoutQueryVariables(itemPath: string, site: string, language?: string): Record<string, string>;
     // (undocumented)
     serviceConfig: LayoutServiceConfig;
 }
@@ -1218,6 +1219,12 @@ export const processRelativeUrlTarget: (incomingPathData: ProcessedPath, existsR
 
 // @internal
 export const QUERY_PARAM_EDITING_SECRET = "secret";
+
+// @internal
+export const REDACTED_VALUE = "[redacted]";
+
+// @internal
+export const redactEditingSecret: <T extends object>(query?: T) => T | undefined;
 
 // @public
 export const REDIRECT_TYPE_301 = "REDIRECT_301";

@@ -86,6 +86,8 @@
 - [PageMode](type-aliases/PageMode.md)
 - [ReactContentSdkComponent](type-aliases/ReactContentSdkComponent.md)
 - [ReactModule](type-aliases/ReactModule.md)
+- [VariantsModule](type-aliases/VariantsModule.md)
+- [WithVariantsProps](type-aliases/WithVariantsProps.md)
 
 ## Variables
 
@@ -137,6 +139,7 @@
 - [withFieldMetadata](functions/withFieldMetadata.md)
 - [withPlaceholder](functions/withPlaceholder.md)
 - [~~withSitecore~~](functions/withSitecore.md)
+- [withVariants](functions/withVariants.md)
 
 ## References
 

@@ -1,6 +1,13 @@
 ﻿import React, { ComponentType } from 'react';
 import { MissingComponent } from '../MissingComponent';
-import { ComponentMap, DEFAULT_EXPORT_NAME, LazyComponentType, ReactModule } from '../sharedTypes';
+import {
+  ComponentMap,
+  ReactModule,
+  isDynamicComponent,
+  isSingleComponentEntry,
+  isVariantRequested,
+  resolveVariant,
+} from '../sharedTypes';
 import {
   ComponentRendering,
   RouteData,
@@ -229,16 +236,25 @@ export const getComponentForRendering = (
 
   // Render SXA Rendering Variant if available
   const exportName = renderingDefinition.params?.FieldNames;
+  const variantRequested = isVariantRequested(exportName);
 
-  const renderedComponent =
-    exportName && exportName !== DEFAULT_EXPORT_NAME
-      ? ((component as ReactModule)[exportName] as ComponentType)
-      : (component as ReactModule).default ||
-        (component as ReactModule).Default ||
-        (component as ComponentType);
+  let renderedComponent: ComponentType | undefined;
+
+  if (!variantRequested) {
+    // No variant / Default: the default export, or the single component itself
+    renderedComponent = resolveVariant(component as ReactModule) ?? (component as ComponentType);
+  } else if (isSingleComponentEntry(component)) {
+    // The variant lives inside the component, e.g. dynamic(() => import('...').then(withVariants)):
+    // the component receives the rendering (incl. params.FieldNames) and resolves the variant itself
+    renderedComponent = component as ComponentType;
+  } else {
+    // Module object: only an explicitly registered variant is rendered,
+    // a missing variant results in MissingComponent (no fallback to Default)
+    renderedComponent = resolveVariant(component as ReactModule, exportName);
+  }
 
   if (!renderedComponent) {
-    logUnknownComponentError(exportName !== DEFAULT_EXPORT_NAME ? exportName : undefined);
+    logUnknownComponentError(variantRequested ? exportName : undefined);
 
     return {
       component: missingComponentComponent ?? MissingComponent,
@@ -248,7 +264,7 @@ export const getComponentForRendering = (
   }
 
   const dynamic =
-    !!(renderedComponent as LazyComponentType).render?.preload ||
+    isDynamicComponent(renderedComponent) ||
     renderingDefinition.componentName === BYOC_WRAPPER_RENDERING_NAME;
 
   // all dynamic elements will have a separate render prop

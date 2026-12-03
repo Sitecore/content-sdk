@@ -8,7 +8,7 @@
 
 > **getEdgeProxyFormsUrl**(`formId`, `sitecoreEdgeUrl?`, `language?`): `string`
 
-Defined in: [content/src/client/edge-proxy.ts:32](https://github.com/Sitecore/content-sdk/blob/d7a3c5aad0610817ec39a8d7adbdbdc09d785aad/packages/content/src/client/edge-proxy.ts#L32)
+Defined in: [content/src/client/edge-proxy.ts:33](https://github.com/Sitecore/content-sdk/blob/1558def88bf0f58a346d447c7a2ec9c7f86b7991/packages/content/src/client/edge-proxy.ts#L33)
 
 **`Internal`**
 
@@ -28,3 +28,7 @@ The context id is sent in the `x-sitecore-contextid` request header by the calle
 `string`
 
 The complete URL for accessing forms through the Edge Platform.
+
+## Throws
+
+If `formId` is empty or consists only of dots (`.`, `..`), which URL parsers treat as path segments.
