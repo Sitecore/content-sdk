@@ -13,6 +13,7 @@ import { BYOCComponent } from '@sitecore-content-sdk/react';
 import { BYOCComponentParams } from '@sitecore-content-sdk/react';
 import { BYOCComponentProps } from '@sitecore-content-sdk/react';
 import { BYOCServerWrapper } from '@sitecore-content-sdk/react';
+import { BYOCServerWrapperProps } from '@sitecore-content-sdk/react';
 import { BYOCWrapper as BYOCWrapper_2 } from '@sitecore-content-sdk/react';
 import { CacheClient } from '@sitecore-content-sdk/core';
 import { CacheOptions } from '@sitecore-content-sdk/core';
@@ -286,6 +287,9 @@ export type BuildSitecoreItemCacheTagParams = {
     itemId: string;
     locale: string;
 };
+
+// @public
+export const BYOCCacheComponentsServerWrapper: (props: BYOCServerWrapperProps) => React_2.JSX.Element;
 
 export { BYOCClientWrapper }
 

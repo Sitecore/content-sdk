@@ -120,6 +120,7 @@ export {
 } from '@sitecore-content-sdk/react';
 export { FEaaSWrapper };
 export { FEaaSCacheComponentsServerWrapper } from './components/FEaaSCacheComponentsServerWrapper';
+export { BYOCCacheComponentsServerWrapper } from './components/BYOCCacheComponentsServerWrapper';
 export { BYOCWrapper };
 
 export {

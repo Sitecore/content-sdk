@@ -27,6 +27,22 @@ export async function fetchBYOCComponentServerProps(
 }
 
 /**
+ * Checks whether BYOC rendering params define a data source that is fetched over the network,
+ * i.e. `ComponentDataOverride` holds data settings with a `url`. Inline (prefetched) data needs no request.
+ * @param {BYOCComponentParams} params component params
+ * @returns {boolean} true when rendering the component triggers a data request
+ * @public
+ */
+export function hasBYOCDataSourceRequest(params: BYOCComponentParams): boolean {
+  if (!params?.ComponentDataOverride) return false;
+  try {
+    return FEAAS.DataSettings.hasDataSettings(JSON.parse(params.ComponentDataOverride));
+  } catch {
+    return false;
+  }
+}
+
+/**
  * Fetches server component props required for server rendering, based on rendering params.
  * Component endpoint will either be retrieved from params or from endpointOverride
  * @param {FEaaSComponentParams} params component params

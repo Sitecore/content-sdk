@@ -70,6 +70,10 @@ export type BYOCComponentClientProps = {
     | React.FC<MissingComponentProps>;
 };
 
+/**
+ * Props for the server BYOC wrapper.
+ * @public
+ */
 export type BYOCServerWrapperProps = BYOCComponentProps & {
   rendering: ComponentRendering;
 };

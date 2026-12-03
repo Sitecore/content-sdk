@@ -114,10 +114,13 @@ export type BYOCComponentParams = {
 // @public
 export type BYOCComponentProps = BYOCComponentClientProps & BYOCServerProps;
 
-// Warning: (ae-forgotten-export) The symbol "BYOCServerWrapperProps" needs to be exported by the entry point api-surface.d.ts
-//
 // @public
 export const BYOCServerWrapper: (props: BYOCServerWrapperProps) => Promise<React_2.JSX.Element>;
+
+// @public
+export type BYOCServerWrapperProps = BYOCComponentProps & {
+    rendering: ComponentRendering;
+};
 
 // @public
 const BYOCWrapper: (props: BYOCComponentProps) => JSX_2.Element;
@@ -309,6 +312,9 @@ export { GraphQLClientError }
 export { GraphQLRequestClient }
 
 export { GraphQLRequestClientFactoryConfig }
+
+// @public
+export function hasBYOCDataSourceRequest(params: BYOCComponentParams): boolean;
 
 // @public
 const Image_2: React_2.FC<ImageProps>;
@@ -658,7 +664,7 @@ export type WithVariantsProps = {
 
 // Warnings were encountered during analysis:
 //
-// src/components/FEaaS/models.ts:96:3 - (ae-forgotten-export) The symbol "RevisionType" needs to be exported by the entry point api-surface.d.ts
+// src/components/FEaaS/models.ts:100:3 - (ae-forgotten-export) The symbol "RevisionType" needs to be exported by the entry point api-surface.d.ts
 // src/components/SitecoreProvider.tsx:97:30 - (ae-forgotten-export) The symbol "SitecoreProviderProps" needs to be exported by the entry point api-surface.d.ts
 
 // (No @packageDocumentation comment for this package)
