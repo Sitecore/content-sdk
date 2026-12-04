@@ -1,5 +1,94 @@
 # create-content-sdk-app
 
+## 2.4.3
+
+### Patch Changes
+
+- Support BYOC components with a `url` data source when Next.js Cache Components is enabled. With `componentMap.cacheComponents: true` in `sitecore.cli.config.ts`, `generate-map` now registers `BYOCCacheComponentsServerWrapper` for `BYOCWrapper`. When `ComponentDataOverride` defines a data source with a `url`, the component fetches its data at request time behind `<Suspense>` while the rest of the page stays prerendered. BYOC components with no data source or inline data are still prerendered. Existing Cache Components apps get the fix on the next `generate-map` run. `hasBYOCDataSourceRequest`, `fetchBYOCComponentServerProps` and `BYOCServerWrapperProps` are now exported from `@sitecore-content-sdk/nextjs`. An invalid `ComponentDataOverride` JSON no longer throws in `fetchBYOCComponentServerProps`: an error is logged and the BYOC component renders without fetched data. ([46d052b](https://github.com/sitecore/content-sdk/commit/46d052bea460fd3da278abf86453005b33e15ed7))
+- [nextjs-app-router][nextjs-app-router-cache-components] Fix `global-error.tsx` pulling the server component map into the client bundle. ([84b2ebc](https://github.com/sitecore/content-sdk/commit/84b2ebcb77b1c88a88e7b2b7d4b9b7117148025d))
+
+  `global-error.tsx` is a Client Component, but it imported `src/Layout`, which uses `.sitecore/component-map`. As a result, all server components (including `'use cache'` and `server-only` code) were compiled for the client. It now renders the 500 page with `src/Layout.client.tsx`, which uses `.sitecore/component-map.client`. Header, main, and footer markup is shared through `src/LayoutPlaceholders.tsx`. Only client components are rendered on the 500 page.
+
+  Existing apps can apply the same change to `src/Layout.tsx`, `src/LayoutPlaceholders.tsx`, `src/Layout.client.tsx`, and `src/app/global-error.tsx`.
+
+- Support SXA rendering variants for lazy (`next/dynamic`) components in a self-managed component map, without registering each variant. Pass the loaded module to the new `withVariants` helper and all of its named exports become available as variants: ([1558def](https://github.com/sitecore/content-sdk/commit/1558def88bf0f58a346d447c7a2ec9c7f86b7991))
+
+  ```ts
+  import dynamic from 'next/dynamic';
+  import { withVariants } from '@sitecore-content-sdk/nextjs';
+
+  const Promo = dynamic(() => import('src/components/Promo').then(withVariants));
+
+  export const componentMap = new Map([['Promo', Promo]]);
+  ```
+
+  `withVariants` renders the export named in `rendering.params.FieldNames`, or the `default` / `Default` export when no variant is requested. An unknown variant renders `MissingComponent`; it never falls back to the default export. It is stateless: the variant is resolved from props on each render.
+
+  Placeholders now pass SXA variant requests on to the component when the component map entry is a single component (function, class, `forwardRef` or `memo`, such as a `dynamic()` result) instead of a module object. This works on Pages Router and App Router, including `dynamic(..., { ssr: false })`. Module objects (`import * as X`, `{ ...X }`, `{ Default, One }`) are resolved as before: the variant export is used, or `MissingComponent` is rendered for an unknown variant. As a result, a variant request for a single component entry that does not use `withVariants` renders that component instead of `MissingComponent`.
+
+  Lazy (`next/dynamic`) components require a self-managed component map; the generated map does not support them. The component registration and variants skills in the Next.js templates describe the self-managed setup. On App Router, a Client Component imported by the server map is bundled with the page, so to load its code on demand, register a small `'use client'` wrapper in both maps that exports each variant name as `dynamic(() => import('./PromoVariants').then(withVariants))`. Use `ssr: false` in that wrapper, not in the component maps: the maps are also imported on the server, where Next.js rejects `ssr: false`.
+
+- Support FEaaS components when Next.js Cache Components is enabled. Set `componentMap.cacheComponents: true` in `sitecore.cli.config.ts` and `generate-map` registers `FEaaSCacheComponentsServerWrapper`, which renders FEaaS at request time behind Suspense while the rest of the page stays cached. The Cache Components template sets this flag. Existing Cache Components apps should add it on upgrade. The built-in `FEaaSServerWrapper` is unchanged. ([d7a3c5a](https://github.com/sitecore/content-sdk/commit/d7a3c5aad0610817ec39a8d7adbdbdc09d785aad))
+- minor `@sitecore-content-sdk/angular` dependency update:
+  - Add package capability exports and build-time capability discovery. Generated application metadata
+    now includes the capabilities supported and used by the application, and editing configuration
+    endpoints expose the resolved capability keys. ([e2bacaf](https://github.com/sitecore/content-sdk/commit/e2bacaf0f5c83b2db3fd8f4245136fda44d91dad))
+  - Ensure a separation of client and server (node-related) logic in default export path ([e2a8659](https://github.com/sitecore/content-sdk/commit/e2a865927054dd0967cb56511867909d6e3954ff))
+- minor `@sitecore-content-sdk/cli` dependency update:
+  - Add package capability exports and build-time capability discovery. Generated application metadata
+    now includes the capabilities supported and used by the application, and editing configuration
+    endpoints expose the resolved capability keys. ([e2bacaf](https://github.com/sitecore/content-sdk/commit/e2bacaf0f5c83b2db3fd8f4245136fda44d91dad))
+- minor `@sitecore-content-sdk/core` dependency update:
+  - Add package capability exports and build-time capability discovery. Generated application metadata
+    now includes the capabilities supported and used by the application, and editing configuration
+    endpoints expose the resolved capability keys. ([e2bacaf](https://github.com/sitecore/content-sdk/commit/e2bacaf0f5c83b2db3fd8f4245136fda44d91dad))
+- minor `@sitecore-content-sdk/nextjs` dependency update:
+
+  - Support BYOC components with a `url` data source when Next.js Cache Components is enabled. With `componentMap.cacheComponents: true` in `sitecore.cli.config.ts`, `generate-map` now registers `BYOCCacheComponentsServerWrapper` for `BYOCWrapper`. When `ComponentDataOverride` defines a data source with a `url`, the component fetches its data at request time behind `<Suspense>` while the rest of the page stays prerendered. BYOC components with no data source or inline data are still prerendered. Existing Cache Components apps get the fix on the next `generate-map` run. `hasBYOCDataSourceRequest`, `fetchBYOCComponentServerProps` and `BYOCServerWrapperProps` are now exported from `@sitecore-content-sdk/nextjs`. An invalid `ComponentDataOverride` JSON no longer throws in `fetchBYOCComponentServerProps`: an error is logged and the BYOC component renders without fetched data. ([46d052b](https://github.com/sitecore/content-sdk/commit/46d052bea460fd3da278abf86453005b33e15ed7))
+  - Add package capability exports and build-time capability discovery. Generated application metadata
+    now includes the capabilities supported and used by the application, and editing configuration
+    endpoints expose the resolved capability keys. ([e2bacaf](https://github.com/sitecore/content-sdk/commit/e2bacaf0f5c83b2db3fd8f4245136fda44d91dad))
+  - Support SXA rendering variants for lazy (`next/dynamic`) components in a self-managed component map, without registering each variant. Pass the loaded module to the new `withVariants` helper and all of its named exports become available as variants:
+
+  ```ts
+  import dynamic from 'next/dynamic';
+  import { withVariants } from '@sitecore-content-sdk/nextjs';
+
+  const Promo = dynamic(() => import('src/components/Promo').then(withVariants));
+
+  export const componentMap = new Map([['Promo', Promo]]);
+  ```
+
+  `withVariants` renders the export named in `rendering.params.FieldNames`, or the `default` / `Default` export when no variant is requested. An unknown variant renders `MissingComponent`; it never falls back to the default export. It is stateless: the variant is resolved from props on each render.
+
+  Placeholders now pass SXA variant requests on to the component when the component map entry is a single component (function, class, `forwardRef` or `memo`, such as a `dynamic()` result) instead of a module object. This works on Pages Router and App Router, including `dynamic(..., { ssr: false })`. Module objects (`import * as X`, `{ ...X }`, `{ Default, One }`) are resolved as before: the variant export is used, or `MissingComponent` is rendered for an unknown variant. As a result, a variant request for a single component entry that does not use `withVariants` renders that component instead of `MissingComponent`.
+
+  Lazy (`next/dynamic`) components require a self-managed component map; the generated map does not support them. The component registration and variants skills in the Next.js templates describe the self-managed setup. On App Router, a Client Component imported by the server map is bundled with the page, so to load its code on demand, register a small `'use client'` wrapper in both maps that exports each variant name as `dynamic(() => import('./PromoVariants').then(withVariants))`. Use `ssr: false` in that wrapper, not in the component maps: the maps are also imported on the server, where Next.js rejects `ssr: false`. ([1558def](https://github.com/sitecore/content-sdk/commit/1558def88bf0f58a346d447c7a2ec9c7f86b7991))
+
+  - Support FEaaS components when Next.js Cache Components is enabled. Set `componentMap.cacheComponents: true` in `sitecore.cli.config.ts` and `generate-map` registers `FEaaSCacheComponentsServerWrapper`, which renders FEaaS at request time behind Suspense while the rest of the page stays cached. The Cache Components template sets this flag. Existing Cache Components apps should add it on upgrade. The built-in `FEaaSServerWrapper` is unchanged. ([d7a3c5a](https://github.com/sitecore/content-sdk/commit/d7a3c5aad0610817ec39a8d7adbdbdc09d785aad))
+
+- minor `@sitecore-content-sdk/react` dependency update:
+
+  - Support SXA rendering variants for lazy (`next/dynamic`) components in a self-managed component map, without registering each variant. Pass the loaded module to the new `withVariants` helper and all of its named exports become available as variants:
+
+  ```ts
+  import dynamic from 'next/dynamic';
+  import { withVariants } from '@sitecore-content-sdk/nextjs';
+
+  const Promo = dynamic(() => import('src/components/Promo').then(withVariants));
+
+  export const componentMap = new Map([['Promo', Promo]]);
+  ```
+
+  `withVariants` renders the export named in `rendering.params.FieldNames`, or the `default` / `Default` export when no variant is requested. An unknown variant renders `MissingComponent`; it never falls back to the default export. It is stateless: the variant is resolved from props on each render.
+
+  Placeholders now pass SXA variant requests on to the component when the component map entry is a single component (function, class, `forwardRef` or `memo`, such as a `dynamic()` result) instead of a module object. This works on Pages Router and App Router, including `dynamic(..., { ssr: false })`. Module objects (`import * as X`, `{ ...X }`, `{ Default, One }`) are resolved as before: the variant export is used, or `MissingComponent` is rendered for an unknown variant. As a result, a variant request for a single component entry that does not use `withVariants` renders that component instead of `MissingComponent`.
+
+  Lazy (`next/dynamic`) components require a self-managed component map; the generated map does not support them. The component registration and variants skills in the Next.js templates describe the self-managed setup. On App Router, a Client Component imported by the server map is bundled with the page, so to load its code on demand, register a small `'use client'` wrapper in both maps that exports each variant name as `dynamic(() => import('./PromoVariants').then(withVariants))`. Use `ssr: false` in that wrapper, not in the component maps: the maps are also imported on the server, where Next.js rejects `ssr: false`. ([1558def](https://github.com/sitecore/content-sdk/commit/1558def88bf0f58a346d447c7a2ec9c7f86b7991))
+
+- minor `@sitecore-content-sdk/search` dependency update:
+  - Add the optional `max` property to `FacetField` to limit the number of values returned for a facet. Valid values are integers from 1 through 100; when omitted, the Search Runtime default of 10 is used. The value is sent as `facet.fields[].max` in the `SearchService.search()` request. ([6bf9292](https://github.com/sitecore/content-sdk/commit/6bf9292fdd107f1fb78908370ca4f0fc56a384ff))
+
 ## 2.4.2
 
 ### Patch Changes
