@@ -15,4 +15,8 @@ export {
 } from './models';
 export { FEaaSServerWrapper } from './FEaaSSeverWrapper';
 export { BYOCServerWrapper } from './BYOCServerWrapper';
-export { fetchFEaaSComponentServerProps, fetchBYOCComponentServerProps } from './feaas-utils';
+export {
+  fetchFEaaSComponentServerProps,
+  fetchBYOCComponentServerProps,
+  hasBYOCDataSourceRequest,
+} from './feaas-utils';
