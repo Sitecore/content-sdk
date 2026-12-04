@@ -89,6 +89,7 @@ const JIRA_ISSUE_TYPE = Object.freeze([
   }
 
   if (dryRun) {
+    console.log('Jira issue creation started...');
     try {
       await fetch(process.env.JIRA_WEBHOOK_URL, {
         method: 'POST',
@@ -101,17 +102,18 @@ const JIRA_ISSUE_TYPE = Object.freeze([
           },
         }),
       });
+      console.log('Jira issue creation complete.');
     } catch (error) {
       console.log('Error occurred while creating Jira issue', error);
       process.exit(1);
     }
   } else {
     console.log('Dry run: Jira issue creation skipped.');
-    console.log('Event details:', {
-      summary: `[Content SDK] ${event.title}`,
-      description: formatDescription(event.body),
-      link: event.html_url,
-      type: jiraIssueType,
-    });
   }
+  console.log('Event details:', {
+    summary: `[Content SDK] ${event.title}`,
+    description: formatDescription(event.body),
+    link: event.html_url,
+    type: jiraIssueType,
+  });
 })();
