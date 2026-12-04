@@ -121,6 +121,20 @@ describe('content-styles', () => {
 
         expect(config.loadStyles).to.be.true;
       });
+
+      it('should return stable results', () => {
+        const config = { loadStyles: false };
+        const field: Field = {
+          value: '<div class="test bar"><p class="foo ck-content">bar</p></div>',
+        };
+
+        traverseField(field, config);
+
+        expect(config.loadStyles).to.be.true;
+
+        traverseField(field, config);
+        expect(config.loadStyles).to.be.true;
+      });
     });
 
     describe('Item', () => {
