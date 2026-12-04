@@ -8,7 +8,7 @@
 
 > **isDynamicPlaceholder**(`placeholder`): `boolean`
 
-Defined in: [content/src/layout/utils.ts:148](https://github.com/Sitecore/content-sdk/blob/1558def88bf0f58a346d447c7a2ec9c7f86b7991/packages/content/src/layout/utils.ts#L148)
+Defined in: [content/src/layout/utils.ts:148](https://github.com/Sitecore/content-sdk/blob/46d052bea460fd3da278abf86453005b33e15ed7/packages/content/src/layout/utils.ts#L148)
 
 **`Internal`**
 

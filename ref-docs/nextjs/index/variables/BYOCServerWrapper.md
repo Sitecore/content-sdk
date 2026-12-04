@@ -16,7 +16,7 @@ Server component for BYOC. Retrieves server props and renders client BYOCWrapper
 
 | Parameter | Type | Description |
 | ------ | ------ | ------ |
-| `props` | `BYOCServerWrapperProps` | incoming props |
+| `props` | [`BYOCServerWrapperProps`](../type-aliases/BYOCServerWrapperProps.md) | incoming props |
 
 ## Returns
 

@@ -8,6 +8,6 @@
 
 > **CapabilitySitecoreConfig** = `Pick`\<[`SitecoreConfig`](SitecoreConfig.md), `"disableCodeGeneration"`\>
 
-Defined in: [packages/core/src/capabilities.ts:7](https://github.com/Sitecore/content-sdk/blob/1558def88bf0f58a346d447c7a2ec9c7f86b7991/packages/core/src/capabilities.ts#L7)
+Defined in: [packages/core/src/capabilities.ts:7](https://github.com/Sitecore/content-sdk/blob/46d052bea460fd3da278abf86453005b33e15ed7/packages/core/src/capabilities.ts#L7)
 
 Sitecore configuration exposed to capability filters.
