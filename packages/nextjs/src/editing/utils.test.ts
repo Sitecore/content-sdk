@@ -27,6 +27,7 @@ import {
   isDesignLibraryPreviewData,
   resolveServerUrl,
   getCSPHeader,
+  isRelativeEditingRoute,
 } from './utils';
 import {
   QUERY_PARAM_VERCEL_PROTECTION_BYPASS,
@@ -1293,6 +1294,44 @@ describe('editing/utils', () => {
       const result = resolveServerUrl(req);
 
       expect(result).to.equal('http://proxy.example.com');
+    });
+  });
+
+  describe('isRelativeEditingRoute', () => {
+    const base = 'http://localhost:3000';
+
+    it('should accept relative paths', () => {
+      ['/styleguide', 'styleguide', '/Åbout', '/foo/bar', '/custom/path/styleguide', ''].forEach(
+        (route) => {
+          expect(isRelativeEditingRoute(route, base), route).to.equal(true);
+        }
+      );
+    });
+
+    it('should reject absolute, protocol-relative, and host-escaping routes', () => {
+      [
+        'https://evil.example/path',
+        'http://evil.example',
+        'HTTP://evil.example',
+        '//evil.example/path',
+        '///evil.example',
+        '/\\evil.example',
+        '\\\\evil.example',
+        ' https://evil.example',
+        '/\t/evil.example',
+        '/\n/evil.example',
+        'javascript:alert(1)',
+        'https:foo',
+        'http:foo',
+        'http://localhost:3000/admin',
+        '//localhost:3000/admin',
+      ].forEach((route) => {
+        expect(isRelativeEditingRoute(route, base), route).to.equal(false);
+      });
+    });
+
+    it('should reject routes when the editing host base is not a valid URL', () => {
+      expect(isRelativeEditingRoute('/styleguide', 'not a url')).to.equal(false);
     });
   });
 
