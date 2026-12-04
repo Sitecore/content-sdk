@@ -70,6 +70,21 @@ describe('feaas-utils', () => {
       const parsed = JSON.parse(params.ComponentDataOverride!);
       expect(parsed).to.deep.equal(componentDataOverride);
     });
+
+    it('should log an error and return empty data when ComponentDataOverride is not valid JSON', async () => {
+      const consoleErrorStub = sandbox.stub(console, 'error');
+      const params: BYOCComponentParams = {
+        ComponentName: 'TestComponent',
+        ComponentDataOverride: '{not json',
+      };
+
+      const result = await utilsModule.fetchBYOCComponentServerProps(params);
+
+      expect(result).to.deep.equal({ fetchedData: {} });
+      expect(dataSettingsFetchStub.called).to.be.false;
+      expect(consoleErrorStub.calledOnce).to.be.true;
+      expect(consoleErrorStub.firstCall.args[0]).to.include('TestComponent');
+    });
   });
 
   describe('fetchFEaaSComponentServerProps', () => {

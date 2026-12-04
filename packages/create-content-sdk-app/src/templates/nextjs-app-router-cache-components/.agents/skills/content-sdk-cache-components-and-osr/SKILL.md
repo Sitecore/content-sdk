@@ -33,6 +33,8 @@ description: Tag-based caching in src/lib/cache/ and POST /api/revalidate webhoo
 - BYOC with no data source or inline (prefetched) `ComponentDataOverride` data is prerendered with the page
 - BYOC whose `ComponentDataOverride` has a `url` data source fetches at request time behind `<Suspense>`; the response is not cached
 - To cache a known-safe endpoint, override `BYOCWrapper` in `src/components/` and fetch through a `'use cache'` function with `cacheLife`/`cacheTag`; never cache personalized or authenticated endpoints
+- The override fully replaces `BYOCCacheComponentsServerWrapper` (same map key, user entry wins); it does not extend it. Any uncached `url` fetch in it must still run behind `<Suspense>` after `await connection()`, or delegate to `BYOCCacheComponentsServerWrapper`
+- Import BYOC helpers (`BYOCCacheComponentsServerWrapper`, `hasBYOCDataSourceRequest`, `fetchBYOCComponentServerProps`, `BYOCServerWrapperProps`) from `@sitecore-content-sdk/nextjs`
 
 ## Stop
 

@@ -8,16 +8,38 @@ import {
 } from './models';
 
 /**
+ * Parses BYOC `ComponentDataOverride` rendering param.
+ * @param {BYOCComponentParams} params component params
+ * @returns {FEAAS.DataOptions | undefined} parsed data options (empty when not set), or undefined when the value is not valid JSON
+ */
+const parseBYOCComponentDataOverride = (
+  params: BYOCComponentParams
+): FEAAS.DataOptions | undefined => {
+  if (!params?.ComponentDataOverride) return {};
+  try {
+    return JSON.parse(params.ComponentDataOverride);
+  } catch {
+    return undefined;
+  }
+};
+
+/**
  * Fetches server component props required for server rendering, based on rendering params.
+ * When `ComponentDataOverride` is not valid JSON, an error is logged and no data is fetched.
  * @param {BYOCComponentParams} params component params
  * @public
  */
 export async function fetchBYOCComponentServerProps(
   params: BYOCComponentParams
 ): Promise<BYOCServerProps> {
-  const fetchDataOptions: FEAAS.DataOptions = params.ComponentDataOverride
-    ? JSON.parse(params.ComponentDataOverride)
-    : {};
+  const fetchDataOptions = parseBYOCComponentDataOverride(params);
+
+  if (fetchDataOptions === undefined) {
+    console.error(
+      `BYOC: Parsing ComponentDataOverride for ${params.ComponentName} component failed, no data is fetched`
+    );
+    return { fetchedData: {} };
+  }
 
   const fetchedData: FEAAS.DataScopes = await FEAAS.DataSettings.fetch(fetchDataOptions || {});
 
@@ -34,12 +56,8 @@ export async function fetchBYOCComponentServerProps(
  * @public
  */
 export function hasBYOCDataSourceRequest(params: BYOCComponentParams): boolean {
-  if (!params?.ComponentDataOverride) return false;
-  try {
-    return FEAAS.DataSettings.hasDataSettings(JSON.parse(params.ComponentDataOverride));
-  } catch {
-    return false;
-  }
+  const dataOptions = parseBYOCComponentDataOverride(params);
+  return !!dataOptions && FEAAS.DataSettings.hasDataSettings(dataOptions);
 }
 
 /**

@@ -64,6 +64,7 @@ import { FEaaSComponentProps } from '@sitecore-content-sdk/react';
 import { FEaaSServerWrapper } from '@sitecore-content-sdk/react';
 import { FEaaSServerWrapperProps } from '@sitecore-content-sdk/react';
 import { FEaaSWrapper as FEaaSWrapper_2 } from '@sitecore-content-sdk/react';
+import { fetchBYOCComponentServerProps } from '@sitecore-content-sdk/react';
 import { fetchFEaaSComponentServerProps } from '@sitecore-content-sdk/react';
 import { FetchOptions } from '@sitecore-content-sdk/content/client';
 import { Field } from '@sitecore-content-sdk/content/layout';
@@ -96,6 +97,7 @@ import { GraphQLRequestClient } from '@sitecore-content-sdk/content/client';
 import { GraphQLRequestClientFactory } from '@sitecore-content-sdk/content/client';
 import { GraphQLRequestClientFactory as GraphQLRequestClientFactory_2 } from '@sitecore-content-sdk/core';
 import { GraphQLRequestClientFactoryConfig } from '@sitecore-content-sdk/content/client';
+import { hasBYOCDataSourceRequest } from '@sitecore-content-sdk/react';
 import { HTMLLink } from '@sitecore-content-sdk/content';
 import { HTMLScript } from '@sitecore-content-sdk/content';
 import { Image as Image_2 } from '@sitecore-content-sdk/react';
@@ -300,6 +302,8 @@ export { BYOCComponentParams }
 export { BYOCComponentProps }
 
 export { BYOCServerWrapper }
+
+export { BYOCServerWrapperProps }
 
 declare namespace BYOCWrapper {
     export {
@@ -610,6 +614,8 @@ declare namespace FEaaSWrapper {
 }
 export { FEaaSWrapper }
 
+export { fetchBYOCComponentServerProps }
+
 export { fetchFEaaSComponentServerProps }
 
 export { Field }
@@ -699,6 +705,8 @@ export { GraphQLRequestClientFactoryConfig }
 
 // @public
 export const handleEditorFastRefresh: (forceReload?: boolean) => void;
+
+export { hasBYOCDataSourceRequest }
 
 // @public
 export class HealthcheckMiddleware {
