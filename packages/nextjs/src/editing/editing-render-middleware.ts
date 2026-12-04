@@ -24,6 +24,7 @@ import {
   getCSPHeader,
   resolveServerUrl,
   getAllowedQueryParams,
+  isRelativeEditingRoute,
   PREVIEW_COOKIES,
 } from './utils';
 import type { AllowedQueryParams } from './types';
@@ -168,6 +169,18 @@ export class EditingRenderMiddleware extends RenderMiddlewareBase {
       });
     }
 
+    const encodedRoute = encodeURI(query.route);
+    const route = this.config?.resolvePageUrl?.(encodedRoute) || encodedRoute;
+    const base = this.config?.sitecoreInternalEditingHostUrl || resolveServerUrl(req);
+
+    if (!isRelativeEditingRoute(route, base)) {
+      debug.editing('invalid route %s - only relative paths are allowed', route);
+
+      return res.status(400).json({
+        html: '<html><body>Invalid route. Only relative paths are allowed.</body></html>',
+      });
+    }
+
     const previewDataParams = mapEditingParams(query as { [key: string]: string });
     const previewData = {
       ...previewDataParams,
@@ -189,10 +202,6 @@ export class EditingRenderMiddleware extends RenderMiddlewareBase {
     // Restrict the page to be rendered only within the allowed origins
     res.setHeader('Content-Security-Policy', getCSPHeader());
 
-    const encodedRoute = encodeURI(query.route);
-    const route = this.config?.resolvePageUrl?.(encodedRoute) || encodedRoute;
-
-    const base = this.config?.sitecoreInternalEditingHostUrl || resolveServerUrl(req);
     const requestUrl = new URL(route, base);
     const cookies = res.getHeader('Set-Cookie') as string[];
 
