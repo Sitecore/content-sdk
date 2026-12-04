@@ -6,17 +6,25 @@
 
 # Interface: Metadata
 
-Defined in: [packages/core/src/tools/metadata/metadata.ts:21](https://github.com/Sitecore/content-sdk/blob/ab9e875d0e7b49a2476a9634f4e57b1fe6847d09/packages/core/src/tools/metadata/metadata.ts#L21)
+Defined in: [packages/core/src/tools/metadata/metadata.ts:23](https://github.com/Sitecore/content-sdk/blob/d7a3c5aad0610817ec39a8d7adbdbdc09d785aad/packages/core/src/tools/metadata/metadata.ts#L23)
 
 Application metadata
 
 ## Properties
 
+### capabilities?
+
+> `optional` **capabilities?**: [`ResolvedCapabilities`](../../../index/type-aliases/ResolvedCapabilities.md)
+
+Defined in: [packages/core/src/tools/metadata/metadata.ts:25](https://github.com/Sitecore/content-sdk/blob/d7a3c5aad0610817ec39a8d7adbdbdc09d785aad/packages/core/src/tools/metadata/metadata.ts#L25)
+
+***
+
 ### packages
 
 > **packages**: `object`
 
-Defined in: [packages/core/src/tools/metadata/metadata.ts:22](https://github.com/Sitecore/content-sdk/blob/ab9e875d0e7b49a2476a9634f4e57b1fe6847d09/packages/core/src/tools/metadata/metadata.ts#L22)
+Defined in: [packages/core/src/tools/metadata/metadata.ts:24](https://github.com/Sitecore/content-sdk/blob/d7a3c5aad0610817ec39a8d7adbdbdc09d785aad/packages/core/src/tools/metadata/metadata.ts#L24)
 
 #### Index Signature
 

@@ -2,7 +2,7 @@
 
 import { NextResponse, NextRequest } from 'next/server';
 import { getSiteRewrite, SITE_KEY } from '@sitecore-content-sdk/content/site';
-import { ProxyBase, ProxyBaseConfig, REWRITE_HEADER_NAME } from './proxy';
+import { ProxyBase, ProxyBaseConfig } from './proxy';
 import { SitecoreConfig } from '../config';
 import { PREVIEW_KEY } from '@sitecore-content-sdk/content/editing';
 
@@ -67,7 +67,7 @@ export class MultisiteProxy extends ProxyBase {
   ): Promise<NextResponse> => {
     try {
       // Path can be rewritten by previously executed proxy
-      const pathname = res?.headers.get(REWRITE_HEADER_NAME) || req.nextUrl.pathname;
+      const pathname = this.getPathname(req, res);
       const language = this.getLanguage(req, res);
       const hostname = this.getHostHeader(req) || this.defaultHostname;
       const startTimestamp = Date.now();
@@ -117,10 +117,10 @@ export class MultisiteProxy extends ProxyBase {
         siteName = req.cookies.get(SITE_KEY)?.value!;
       } else {
         // Site name can be forced by query string parameter or cookie
-        // 'site' is provided when running "preview" in AppRouter
+        // 'site' is provided in draft mode by the App Router editing render route handler
         siteName =
           req.nextUrl.searchParams.get(SITE_KEY) ||
-          req.nextUrl.searchParams.get('site') ||
+          (this.isPreview(req) && req.nextUrl.searchParams.get('site')) ||
           (this.config.useCookieResolution &&
             this.config.useCookieResolution(req) &&
             req.cookies.get(SITE_KEY)?.value) ||

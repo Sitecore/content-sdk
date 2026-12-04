@@ -24,6 +24,8 @@ on:
 # Canary snapshot must run in a separate job with its own checkout so changesets still exist.
 jobs:
   stable-release-prep:
+    permissions:
+      id-token: write
     runs-on: ubuntu-latest
     if: ${{ !startsWith(github.ref_name, 'release/betas') }}
     # One stable run per branch at a time, so overlapping pushes don't race on the API docs push,
@@ -43,7 +45,7 @@ jobs:
           owner: ${{ github.repository_owner }}
 
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           ref: ${{ github.ref }}
           fetch-depth: 0
@@ -55,6 +57,23 @@ jobs:
         with:
           token: ${{ steps.generate-token.outputs.token }}
           clean-cache: 'true'
+
+      - name: Set git configuration
+        run: |
+          git config --global user.email builds@sitecore.com
+          git config --global user.name "content-sdk-bot"
+          git remote set-url origin https://x-access-token:${{ steps.generate-token.outputs.token }}@github.com/${{ github.repository }}
+
+      - name: Use Node.js 24
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org/
+
+      - name: Install dependencies
+        run: |
+          yarn cache clean --all
+          yarn install --immutable
 
       - name: Build packages
         run: npm run build
@@ -116,12 +135,14 @@ jobs:
         run: yarn csdk:post-release-sync
 
   canary-snapshot:
+    permissions:
+      id-token: write
     runs-on: ubuntu-latest
     env:
       YARN_ENABLE_IMMUTABLE_INSTALLS: false
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           ref: ${{ github.ref }}
           fetch-depth: 0

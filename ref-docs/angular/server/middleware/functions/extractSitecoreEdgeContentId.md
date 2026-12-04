@@ -8,7 +8,7 @@
 
 > **extractSitecoreEdgeContentId**(`identifier`): `string`
 
-Defined in: [packages/angular/src/server/middleware/sitecore-edge-webhook-revalidation.ts:31](https://github.com/Sitecore/content-sdk/blob/ab9e875d0e7b49a2476a9634f4e57b1fe6847d09/packages/angular/src/server/middleware/sitecore-edge-webhook-revalidation.ts#L31)
+Defined in: [packages/angular/src/server/middleware/sitecore-edge-webhook-revalidation.ts:31](https://github.com/Sitecore/content-sdk/blob/d7a3c5aad0610817ec39a8d7adbdbdc09d785aad/packages/angular/src/server/middleware/sitecore-edge-webhook-revalidation.ts#L31)
 
 Strips Experience Edge style suffixes from an `identifier`.
 

@@ -167,7 +167,9 @@ export type LlmsTxtOptions = {
 export interface BaseSitecoreClient {
   /**
    * Execute a raw GraphQL request using the client's configured GraphQL endpoint(s).
-   * This is a thin pass-through to the underlying {@link GraphQLClient.request},
+   * This is a thin pass-through to the underlying {@link GraphQLClient.request}.
+   * When `rewriteMediaUrls` is enabled, string values in the result are rewritten
+   * the same way as layout data.
    * @param query GraphQL string or DocumentNode
    * @param variables Optional variables bag
    * @param fetchOptions Optional fetch/retry overrides (headers, retries, fetch impl, debugger)
@@ -347,17 +349,20 @@ export class SitecoreClient implements BaseSitecoreClient {
 
   /**
    * Execute a raw GraphQL request using the client's configured GraphQL Edge endpoint.
-   * This is a thin pass-through to the underlying `GraphQLClient.request` method,
+   * When `rewriteMediaUrls` is enabled, string values in the result are rewritten
+   * the same way as layout data.
    * @param {string | DocumentNode} query GraphQL query
    * @param {Record<string, unknown>} [variables] Optional variables bag
    * @param {FetchOptions} [fetchOptions] Optional fetch overrides (e.g. fetch, headers)
+   * @returns {Promise<T>} GraphQL result, with media hostnames rewritten when `rewriteMediaUrls` is enabled
    */
-  getData<T = unknown>(
+  async getData<T = unknown>(
     query: string | DocumentNode,
     variables?: Record<string, unknown>,
     fetchOptions?: FetchOptions
   ): Promise<T> {
-    return this.graphQLClient.request<T>(query, variables, fetchOptions);
+    const data = await this.graphQLClient.request<T>(query, variables, fetchOptions);
+    return this.rewriteContentUrls(data);
   }
 
   /**
@@ -396,7 +401,7 @@ export class SitecoreClient implements BaseSitecoreClient {
         pageOptions.personalize.componentVariantIds
       );
     }
-    layout = this.applyContentRewrite(layout);
+    layout = this.rewriteContentUrls(layout);
 
     return {
       layout,
@@ -419,19 +424,16 @@ export class SitecoreClient implements BaseSitecoreClient {
     options: { enableStyles?: boolean; enableThemes?: boolean } = {}
   ): HTMLLink[] {
     const { enableStyles = true, enableThemes = true } = options;
-    const { contextId: serverContextId, clientContextId } = this.initOptions.api.edge;
+    const { clientContextId: contextId } = this.initOptions.api.edge;
+    if (!contextId) {
+      console.warn(
+        'Cannot retrieve style head links. Provide a client context ID or disable the the `getHeadLinks` call in page layout.'
+      );
+      return [];
+    }
+
     const headLinks: HTMLLink[] = [];
 
-    // Stylesheets are requested by the browser through <link> elements, so the context id cannot be
-    // moved into the x-sitecore-contextid header. Prefer the client context id to keep the
-    // server-side one out of publicly rendered markup.
-    const contextId = clientContextId || serverContextId;
-
-    if (!clientContextId) {
-      debug.common(
-        'clientContextId is not configured, falling back to the server context id for stylesheet links'
-      );
-    }
     const edgeUrlForStyles = resolveEdgeUrlForStaticFiles(this.initOptions.api.edge.edgeUrl);
 
     if (enableStyles) {
@@ -522,7 +524,7 @@ export class SitecoreClient implements BaseSitecoreClient {
     }
 
     let layout = data.layoutData;
-    layout = this.applyContentRewrite(layout);
+    layout = this.rewriteContentUrls(layout);
     const page: Page = {
       locale: language,
       layout,
@@ -577,7 +579,7 @@ export class SitecoreClient implements BaseSitecoreClient {
         }`
       );
     }
-    const layout = this.applyContentRewrite(componentData);
+    const layout = this.rewriteContentUrls(componentData);
     const page: Page = {
       locale: designLibData.language,
       layout,
@@ -627,7 +629,7 @@ export class SitecoreClient implements BaseSitecoreClient {
       return null;
     }
 
-    layout = this.applyContentRewrite(layout);
+    layout = this.rewriteContentUrls(layout);
 
     return {
       layout,
@@ -779,16 +781,30 @@ export class SitecoreClient implements BaseSitecoreClient {
    * When true, uses default Edge host rewriter; when a function, transforms each string.
    * @param {LayoutServiceData} layout - Layout data from layout/editing/component/error service
    * @returns {LayoutServiceData} Rewritten layout (or same reference if rewrite disabled)
+   * @deprecated Use {@link SitecoreClient.rewriteContentUrls} instead. This method only accepts layout data.
    * @internal
    */
   protected applyContentRewrite(layout: LayoutServiceData): LayoutServiceData {
+    return this.rewriteContentUrls(layout);
+  }
+
+  /**
+   * Rewrites media hostnames when `rewriteMediaUrls` is enabled.
+   * Shared by layout responses and `getData` so both follow the same option.
+   * When the option is omitted or false, returns the same reference.
+   * The default rewriter changes only the default Experience Edge hostname.
+   * @param {T} data - Layout data or a GraphQL response
+   * @returns {T} Rewritten data, or the original reference when rewrite is disabled
+   * @internal
+   */
+  protected rewriteContentUrls<T>(data: T): T {
     const opt = this.initOptions.rewriteMediaUrls;
     if (!opt) {
-      return layout;
+      return data;
     }
     const experienceEdgeUrl = resolveExperienceEdgeUrl();
     const transformer = opt === true ? getDefaultMediaUrlTransformer(experienceEdgeUrl) : opt;
-    return applyMediaUrlRewrite(layout, transformer);
+    return applyMediaUrlRewrite(data, transformer);
   }
 
   private getPageMode(mode: PageModeName, generation?: DesignLibraryVariantGeneration): PageMode {

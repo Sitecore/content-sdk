@@ -6,9 +6,9 @@
 
 # Function: generateMetadata()
 
-> **generateMetadata**(`config?`): () => `Promise`\<`void`\>
+> **generateMetadata**(`config?`): (`args?`) => `Promise`\<`void`\>
 
-Defined in: [packages/core/src/tools/metadata/generateMetadata.ts:35](https://github.com/Sitecore/content-sdk/blob/ab9e875d0e7b49a2476a9634f4e57b1fe6847d09/packages/core/src/tools/metadata/generateMetadata.ts#L35)
+Defined in: [packages/core/src/tools/metadata/generateMetadata.ts:47](https://github.com/Sitecore/content-sdk/blob/d7a3c5aad0610817ec39a8d7adbdbdc09d785aad/packages/core/src/tools/metadata/generateMetadata.ts#L47)
 
 Generate application metadata
 
@@ -16,10 +16,10 @@ Generate application metadata
 
 | Parameter | Type | Description |
 | ------ | ------ | ------ |
-| `config?` | `GenerateMetadataConfig` | Optional configuration for generating metadata. If not provided, the default '.sitecore/metadata.json' will be used and allowWorkspaces will be set to false. |
+| `config?` | [`GenerateMetadataConfig`](../type-aliases/GenerateMetadataConfig.md) | Optional configuration for generating metadata. If not provided, the default '.sitecore/metadata.json' will be used and allowWorkspaces will be set to false. |
 
 ## Returns
 
 A promise that resolves when the metadata generation is complete.
 
-() => `Promise`\<`void`\>
+(`args?`) => `Promise`\<`void`\>

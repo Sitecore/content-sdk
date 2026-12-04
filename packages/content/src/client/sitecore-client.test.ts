@@ -11,6 +11,7 @@ import {
 } from '@sitecore-content-sdk/core/tools';
 
 import { ErrorPage, SitecoreClient } from './sitecore-client';
+import { NoOpGraphQLClient } from './utils';
 import { LayoutKind, DesignLibraryMode } from '../../src/editing';
 import { LayoutServiceData } from '../../layout';
 import { LayoutServicePageState } from '../layout';
@@ -112,6 +113,28 @@ describe('SitecoreClient', () => {
     (sitecoreClient as any).sitemapXmlService = sitemapXmlServiceStub;
   });
 
+  describe('constructor', () => {
+    const originalWindow = global.window;
+
+    afterEach(() => {
+      global.window = originalWindow;
+    });
+
+    it('should use a NoOpGraphQLClient in the browser when the browser context id is not provided', () => {
+      const warnStub = sandbox.stub(console, 'warn');
+      // Simulate a browser bundle with no Edge/local configuration
+      (global as any).window = {};
+
+      const client = new SitecoreClient({
+        ...defaultInitOptions,
+        api: { edge: { edgeUrl: defaultInitOptions.api.edge.edgeUrl } },
+      });
+
+      expect((client as any).graphQLClient).to.be.instanceOf(NoOpGraphQLClient);
+      expect(warnStub.called).to.be.true;
+    });
+  });
+
   describe('getData', () => {
     let requestStub: sinon.SinonStub;
 
@@ -194,6 +217,125 @@ describe('SitecoreClient', () => {
         expect.fail('Expected getData to throw');
       } catch (err: any) {
         expect(err).to.equal(boom);
+      }
+    });
+
+    it('should return the same reference when rewriteMediaUrls is disabled', async () => {
+      const query = 'query { item { url } }';
+      const expected = {
+        item: { url: 'https://edge.sitecorecloud.io/-/media/hero.jpg' },
+      };
+      const client = new SitecoreClient({
+        ...defaultInitOptions,
+        rewriteMediaUrls: false,
+      } as any);
+      const request = sandbox.stub().resolves(expected);
+      (client as any).graphQLClient = { request };
+
+      const result = await client.getData(query);
+
+      expect(result).to.equal(expected);
+    });
+
+    it('should rewrite default Edge hostnames in getData results when rewriteMediaUrls is true', async () => {
+      const query = 'query { item { url body related { url } } }';
+      const payload = {
+        item: {
+          name: 'Home',
+          image: { url: 'https://edge.sitecorecloud.io/-/media/hero.jpg' },
+          body: '<img src="http://edge.sitecorecloud.io/-/media/body.jpg">',
+          related: [
+            { url: 'https://edge-platform.sitecorecloud.io/-/media/skip.jpg' },
+            { url: '/-/media/relative.jpg' },
+            { url: 'https://edge-staging.sitecore-staging.cloud/tenant/media/stage.jpg' },
+          ],
+        },
+      };
+      const client = new SitecoreClient({
+        ...defaultInitOptions,
+        rewriteMediaUrls: true,
+      } as any);
+      const request = sandbox.stub().resolves(payload);
+      (client as any).graphQLClient = { request };
+      process.env[SITECORE_EXPERIENCE_EDGE_HOSTNAME_ENV] = 'custom.example.com';
+
+      try {
+        const result = await client.getData<typeof payload>(query);
+
+        expect(result).to.deep.equal({
+          item: {
+            name: 'Home',
+            image: { url: 'https://custom.example.com/-/media/hero.jpg' },
+            body: '<img src="https://custom.example.com/-/media/body.jpg">',
+            related: [
+              { url: 'https://edge-platform.sitecorecloud.io/-/media/skip.jpg' },
+              { url: '/-/media/relative.jpg' },
+              { url: 'https://edge-staging.sitecore-staging.cloud/tenant/media/stage.jpg' },
+            ],
+          },
+        });
+      } finally {
+        delete process.env[SITECORE_EXPERIENCE_EDGE_HOSTNAME_ENV];
+      }
+    });
+
+    it('should leave getData results unchanged when rewriteMediaUrls is true and no custom hostname is set', async () => {
+      const query = 'query { item { url } }';
+      const payload = {
+        item: { url: 'https://edge.sitecorecloud.io/-/media/hero.jpg' },
+      };
+      delete process.env[SITECORE_EXPERIENCE_EDGE_HOSTNAME_ENV];
+      const client = new SitecoreClient({
+        ...defaultInitOptions,
+        rewriteMediaUrls: true,
+      } as any);
+      const request = sandbox.stub().resolves(payload);
+      (client as any).graphQLClient = { request };
+
+      const result = await client.getData<typeof payload>(query);
+
+      expect(result).to.deep.equal(payload);
+    });
+
+    it('should apply a rewriteMediaUrls function to every string in getData results', async () => {
+      const query = 'query { item { name url } }';
+      const payload = {
+        item: {
+          name: 'Home',
+          url: 'https://edge.sitecorecloud.io/-/media/hero.jpg',
+        },
+      };
+      const client = new SitecoreClient({
+        ...defaultInitOptions,
+        rewriteMediaUrls: (value: string) => value.replace('Home', 'Rewritten'),
+      } as any);
+      const request = sandbox.stub().resolves(payload);
+      (client as any).graphQLClient = { request };
+
+      const result = await client.getData<typeof payload>(query);
+
+      expect(result).to.deep.equal({
+        item: {
+          name: 'Rewritten',
+          url: 'https://edge.sitecorecloud.io/-/media/hero.jpg',
+        },
+      });
+    });
+
+    it('should return null from getData when the GraphQL result is null and rewrite is enabled', async () => {
+      const client = new SitecoreClient({
+        ...defaultInitOptions,
+        rewriteMediaUrls: true,
+      } as any);
+      const request = sandbox.stub().resolves(null);
+      (client as any).graphQLClient = { request };
+      process.env[SITECORE_EXPERIENCE_EDGE_HOSTNAME_ENV] = 'custom.example.com';
+
+      try {
+        const result = await client.getData('query { item { id } }');
+        expect(result).to.equal(null);
+      } finally {
+        delete process.env[SITECORE_EXPERIENCE_EDGE_HOSTNAME_ENV];
       }
     });
   });
@@ -1153,7 +1295,9 @@ describe('SitecoreClient', () => {
       await sitecoreClient.getPreview(previewData);
 
       expect(
-        editingServiceStub.fetchEditingData.calledWith(sinon.match({ previewTime: sinon.match.defined }))
+        editingServiceStub.fetchEditingData.calledWith(
+          sinon.match({ previewTime: sinon.match.defined })
+        )
       ).to.be.false;
     });
 
@@ -1478,6 +1622,8 @@ describe('SitecoreClient', () => {
     };
 
     const stylesBaseUrl = resolveEdgeUrlForStaticFiles(defaultInitOptions.api.edge.edgeUrl);
+    const missingClientContextIdWarn =
+      'Cannot retrieve style head links. Provide a client context ID or disable the the `getHeadLinks` call in page layout.';
 
     it('should return stylesheets when enableStyles and enableThemes are true', () => {
       const result = sitecoreClient.getHeadLinks(layoutData);
@@ -1494,8 +1640,9 @@ describe('SitecoreClient', () => {
       ]);
     });
 
-    it('should fall back to the server contextId when clientContextId is not set', () => {
-      const sitecoreClient = new SitecoreClient({
+    it('should log and return an empty array when clientContextId is not set', () => {
+      const warnStub = sandbox.stub(console, 'warn');
+      const clientWithoutClientContextId = new SitecoreClient({
         ...defaultInitOptions,
         api: {
           ...defaultInitOptions.api,
@@ -1506,18 +1653,10 @@ describe('SitecoreClient', () => {
         },
       });
 
-      const result = sitecoreClient.getHeadLinks(layoutData);
+      const result = clientWithoutClientContextId.getHeadLinks(layoutData);
 
-      expect(result).to.deep.equal([
-        {
-          href: `${stylesBaseUrl}/v1/files/pages/styles/content-styles.css?sitecoreContextId=test-context-id`,
-          rel: 'stylesheet',
-        },
-        {
-          href: `${stylesBaseUrl}/v1/files/components/styles/foo.css?sitecoreContextId=test-context-id`,
-          rel: 'stylesheet',
-        },
-      ]);
+      expect(result).to.deep.equal([]);
+      expect(warnStub.calledWith(missingClientContextIdWarn)).to.be.true;
     });
 
     it('should return only theme stylesheets when enableStyles is false', () => {
@@ -1553,6 +1692,22 @@ describe('SitecoreClient', () => {
       });
 
       expect(result).to.deep.equal([]);
+    });
+
+    it('should log and return an empty array when both server and client context ids are missing', () => {
+      const warnStub = sandbox.stub(console, 'warn');
+      const clientWithoutContext = new SitecoreClient({
+        ...defaultInitOptions,
+        api: {
+          ...defaultInitOptions.api,
+          edge: { edgeUrl: defaultInitOptions.api.edge.edgeUrl },
+        },
+      });
+
+      const result = clientWithoutContext.getHeadLinks(layoutData);
+
+      expect(result).to.deep.equal([]);
+      expect(warnStub.calledWith(missingClientContextIdWarn)).to.be.true;
     });
   });
 
