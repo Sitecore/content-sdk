@@ -6,6 +6,9 @@ const nextConfig: NextConfig = {
   // See: https://nextjs.org/docs/app/api-reference/config/next-config-js/turbopack
   experimental: {
     turbopackFileSystemCacheForDev: true,
+    // The root layout lives under src/app/[site]/[locale] so it can set <html lang>,
+    // which requires src/app/global-not-found.tsx for URLs that match no route
+    globalNotFound: true,
   },
 
   // use this configuration to ensure that only images from the whitelisted domains

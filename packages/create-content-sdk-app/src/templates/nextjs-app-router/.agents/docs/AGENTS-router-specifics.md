@@ -6,7 +6,7 @@ Optional, on-demand detail. The compact guide is [AGENTS.md](../../AGENTS.md).
 
 - **URL shape:** `/[site]/[locale]/...path` (e.g. `/default/en`, `/default/en/about`). Site and locale are **in the path**; the Edge proxy rewrites incoming requests to this shape.
 - **Page component:** `src/app/[site]/[locale]/[[...path]]/page.tsx`. Receives `params: Promise<{ site, locale, path? }>`. Use `await params`; pass `site` and `locale` to `client.getPage(path ?? [], { site, locale })`.
-- **Layout hierarchy:** `app/layout.tsx` → `app/[site]/layout.tsx` (per-site; runs Bootstrap with `siteName={site}` and `draftMode()`) → `app/[site]/[locale]/[[...path]]/layout.tsx` (calls `setCachedPageParams({ site, locale })` for SSG-safe segment not-found) → page. Do not put site/locale-specific data fetching in the root layout; use the `[site]` or segment layout.
+- **Layout hierarchy:** `app/[site]/[locale]/layout.tsx` (root layout; renders `<html lang={locale}>` and runs Bootstrap with `siteName={site}` and `draftMode()`) → `app/[site]/[locale]/[[...path]]/layout.tsx` (calls `setCachedPageParams({ site, locale })` for SSG-safe segment not-found) → page. There is no `app/layout.tsx`: the root layout sits under `[locale]` so `lang` comes from route params without `headers()`. Do not put Sitecore data fetching in the root layout; use the segment layout or page.
 
 ## i18n (next-intl)
 
@@ -42,8 +42,8 @@ Optional, on-demand detail. The compact guide is [AGENTS.md](../../AGENTS.md).
 ## Not-found and error page
 
 - **Segment not-found:** `src/app/[site]/[locale]/[[...path]]/not-found.tsx`. Uses `getCachedPageParams()` from `@sitecore-content-sdk/nextjs` (set by segment `layout.tsx` via `setCachedPageParams`), then `client.getErrorPage(ErrorPage.NotFound, { site, locale })` and renders layout if a page is returned. **Do not** call `headers()` in segment not-found — it opts out of SSG.
-- **Root not-found:** `src/app/not-found.tsx` — falls back to `scConfig.defaultSite` / `scConfig.defaultLanguage` when set.
-- **Root global error:** `src/app/global-error.tsx` is a Client Component (`'use client'`) that fetches `client.getErrorPage(ErrorPage.InternalServerError, ...)` on the client. It renders the page with `src/Layout.client.tsx` (client component map only) — **do not** import `src/Layout.tsx` there, because that would pull the server component map into the client bundle.
+- **Global not-found:** `src/app/global-not-found.tsx` (enabled by `experimental.globalNotFound` in `next.config.ts`) — used for URLs that match no route; renders its own `<html lang={scConfig.defaultLanguage}>` and falls back to `scConfig.defaultSite` / `scConfig.defaultLanguage` when set.
+- **Root global error:** `src/app/global-error.tsx` is a Client Component (`'use client'`) that fetches `client.getErrorPage(ErrorPage.InternalServerError, ...)` on the client. It replaces the root layout on error, so it renders its own `<html>` and `<body>`. It renders the page with `src/Layout.client.tsx` (client component map only) — **do not** import `src/Layout.tsx` there, because that would pull the server component map into the client bundle.
 
 ## API route handlers
 
@@ -61,7 +61,7 @@ Optional, on-demand detail. The compact guide is [AGENTS.md](../../AGENTS.md).
 ## Component maps and layout
 
 - **Server/client components:** `.sitecore/component-map.ts` (Server) and `.sitecore/component-map.client.ts` (Client) — auto-generated from `src/components/` during `npm run dev` (watch) and `npm run build` (Server vs Client based on `'use client'`). Do not edit manually unless needed.
-- **Layout:** `Layout.tsx` renders the page with the server component map; `Layout.client.tsx` is its client-only counterpart (client component map only) for Client Components such as `global-error.tsx`; both render header, main, and footer through `LayoutPlaceholders.tsx`, which takes the map as a prop and does not import either map; `Providers` wrap page and component context; `Bootstrap` in `[site]/layout.tsx` receives `siteName={site}` and preview state.
+- **Layout:** `Layout.tsx` renders the page with the server component map; `Layout.client.tsx` is its client-only counterpart (client component map only) for Client Components such as `global-error.tsx`; both render header, main, and footer through `LayoutPlaceholders.tsx`, which takes the map as a prop and does not import either map; `Providers` wrap page and component context; `Bootstrap` in `[site]/[locale]/layout.tsx` receives `siteName={site}` and preview state.
 
 ## Best practices
 
