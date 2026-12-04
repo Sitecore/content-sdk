@@ -80,6 +80,7 @@ export {
   BYOCComponentParams,
   BYOCComponentProps,
   fetchBYOCComponentServerProps,
+  hasBYOCDataSourceRequest,
   // leaving original names for backward compatibility
   BYOCWrapper,
   BYOCWrapper as BYOCClientWrapper,
@@ -87,6 +88,7 @@ export {
   FEaaSWrapper as FEaaSClientWrapper,
   FEaaSServerWrapper,
   FEaaSServerWrapperProps,
+  BYOCServerWrapperProps,
   BYOCServerWrapper,
 } from './components/FEaaS';
 export {

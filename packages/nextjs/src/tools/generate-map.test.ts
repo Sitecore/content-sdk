@@ -188,19 +188,27 @@ describe('generateMap', () => {
       expect(content).to.include("['Form', { ...Form, componentType: 'client' }],");
     });
 
-    it('should register FEaaSCacheComponentsServerWrapper when cacheComponents is true', async () => {
+    it('should register Cache Components server wrappers when cacheComponents is true', async () => {
       getComponentListWithTypesStub.returns([]);
       generateMap({ paths: ['src/components'], cacheComponents: true });
 
       const [, mainContent] = (fs.writeFileSync as sinon.SinonStub).getCall(0).args;
       expect(mainContent).to.include(
-        "import { BYOCServerWrapper, FEaaSCacheComponentsServerWrapper } from '@sitecore-content-sdk/nextjs';"
+        [
+          'import {',
+          '  BYOCCacheComponentsServerWrapper,',
+          '  FEaaSCacheComponentsServerWrapper,',
+          "} from '@sitecore-content-sdk/nextjs';",
+        ].join('\n')
       );
       expect(mainContent).to.include("['FEaaSWrapper', FEaaSCacheComponentsServerWrapper],");
+      expect(mainContent).to.include("['BYOCWrapper', BYOCCacheComponentsServerWrapper],");
       expect(mainContent).to.not.include('FEaaSServerWrapper]');
+      expect(mainContent).to.not.include('BYOCServerWrapper]');
 
       const [, clientContent] = (fs.writeFileSync as sinon.SinonStub).getCall(1).args;
       expect(clientContent).to.include("['FEaaSWrapper', FEaaSClientWrapper],");
+      expect(clientContent).to.include("['BYOCWrapper', BYOCClientWrapper],");
     });
 
     it('should handle multiple paths and merge their components', async () => {

@@ -26,12 +26,15 @@ const APP_ROUTER_BUILTIN_ENTRIES = [
 ];
 
 const APP_ROUTER_CACHE_COMPONENTS_BUILTIN_IMPORTS = `
-import { BYOCServerWrapper, FEaaSCacheComponentsServerWrapper } from '@sitecore-content-sdk/nextjs';
+import {
+  BYOCCacheComponentsServerWrapper,
+  FEaaSCacheComponentsServerWrapper,
+} from '@sitecore-content-sdk/nextjs';
 import { Form } from '@sitecore-content-sdk/nextjs';
 `;
 
 const APP_ROUTER_CACHE_COMPONENTS_BUILTIN_ENTRIES = [
-  `['BYOCWrapper', BYOCServerWrapper]`,
+  `['BYOCWrapper', BYOCCacheComponentsServerWrapper]`,
   `['FEaaSWrapper', FEaaSCacheComponentsServerWrapper]`,
   `['Form', { ...Form, componentType: 'client' }]`,
 ];
@@ -174,6 +177,7 @@ const collectComponents = (opts: {
  *
  * When cacheComponents is true (App Router only):
  * - component-map.ts registers `FEaaSCacheComponentsServerWrapper` as the built-in `FEaaSWrapper`
+ * - component-map.ts registers `BYOCCacheComponentsServerWrapper` as the built-in `BYOCWrapper`
  *
  * When includeVariants is true:
  * - Includes component **variants** in the generated map(s) alongside base components

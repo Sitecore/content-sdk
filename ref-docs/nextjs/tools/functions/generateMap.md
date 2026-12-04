@@ -8,7 +8,7 @@
 
 > **generateMap**(`params`): `void`
 
-Defined in: [nextjs/src/tools/generate-map.ts:189](https://github.com/Sitecore/content-sdk/blob/1558def88bf0f58a346d447c7a2ec9c7f86b7991/packages/nextjs/src/tools/generate-map.ts#L189)
+Defined in: [nextjs/src/tools/generate-map.ts:193](https://github.com/Sitecore/content-sdk/blob/46d052bea460fd3da278abf86453005b33e15ed7/packages/nextjs/src/tools/generate-map.ts#L193)
 
 Generate and write componentMap.ts files based on provided params.
 
@@ -25,6 +25,7 @@ App Router (clientComponentMap=false):
 
 When cacheComponents is true (App Router only):
 - component-map.ts registers `FEaaSCacheComponentsServerWrapper` as the built-in `FEaaSWrapper`
+- component-map.ts registers `BYOCCacheComponentsServerWrapper` as the built-in `BYOCWrapper`
 
 When includeVariants is true:
 - Includes component **variants** in the generated map(s) alongside base components

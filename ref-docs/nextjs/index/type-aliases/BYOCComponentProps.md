@@ -8,6 +8,6 @@
 
 > **BYOCComponentProps** = `BYOCComponentClientProps` & `BYOCServerProps`
 
-Defined in: react/types/components/FEaaS/models.d.ts:74
+Defined in: react/types/components/FEaaS/models.d.ts:78
 
 Props for BYOCComponent.

@@ -8,7 +8,7 @@
 
 > **BYOCServerWrapper**(`props`): `Promise`\<`Element`\>
 
-Defined in: [packages/react/src/components/FEaaS/BYOCServerWrapper.tsx:13](https://github.com/Sitecore/content-sdk/blob/1558def88bf0f58a346d447c7a2ec9c7f86b7991/packages/react/src/components/FEaaS/BYOCServerWrapper.tsx#L13)
+Defined in: [packages/react/src/components/FEaaS/BYOCServerWrapper.tsx:13](https://github.com/Sitecore/content-sdk/blob/46d052bea460fd3da278abf86453005b33e15ed7/packages/react/src/components/FEaaS/BYOCServerWrapper.tsx#L13)
 
 Server component for BYOC. Retrieves server props and renders client BYOCWrapper.
 
@@ -16,7 +16,7 @@ Server component for BYOC. Retrieves server props and renders client BYOCWrapper
 
 | Parameter | Type | Description |
 | ------ | ------ | ------ |
-| `props` | `BYOCServerWrapperProps` | incoming props |
+| `props` | [`BYOCServerWrapperProps`](../type-aliases/BYOCServerWrapperProps.md) | incoming props |
 
 ## Returns
 

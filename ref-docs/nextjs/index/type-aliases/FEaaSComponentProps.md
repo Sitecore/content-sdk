@@ -8,6 +8,6 @@
 
 > **FEaaSComponentProps** = `FEaaSComponentServerProps` & `FEaaSComponentClientProps`
 
-Defined in: react/types/components/FEaaS/models.d.ts:108
+Defined in: react/types/components/FEaaS/models.d.ts:112
 
 The FEaaS component props.
