@@ -8,7 +8,7 @@
 
 > **withVariants**(`variantsModule`): `ComponentType`\<[`WithVariantsProps`](../type-aliases/WithVariantsProps.md)\>
 
-Defined in: [packages/react/src/components/with-variants.tsx:43](https://github.com/Sitecore/content-sdk/blob/fbfb7a2b89a7c2bd2f7bcc806881cf5cf5ac6098/packages/react/src/components/with-variants.tsx#L43)
+Defined in: [packages/react/src/components/with-variants.tsx:43](https://github.com/Sitecore/content-sdk/blob/e4d60e1b6612d19d5b34d5ea3b0422cb0299ecae/packages/react/src/components/with-variants.tsx#L43)
 
 Creates a component that renders the SXA rendering variant (module export)
 requested by `rendering.params.FieldNames`. When no variant is requested (`FieldNames` is empty or `Default`),

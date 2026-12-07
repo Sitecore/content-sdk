@@ -6,7 +6,7 @@
 
 # Interface: PlaceholderResolverContext
 
-Defined in: [packages/angular/src/components/placeholder/placeholder-tokens.ts:8](https://github.com/Sitecore/content-sdk/blob/fbfb7a2b89a7c2bd2f7bcc806881cf5cf5ac6098/packages/angular/src/components/placeholder/placeholder-tokens.ts#L8)
+Defined in: [packages/angular/src/components/placeholder/placeholder-tokens.ts:8](https://github.com/Sitecore/content-sdk/blob/e4d60e1b6612d19d5b34d5ea3b0422cb0299ecae/packages/angular/src/components/placeholder/placeholder-tokens.ts#L8)
 
 Context passed to [PlaceholderGuardResolver](../type-aliases/PlaceholderGuardResolver.md) and [PlaceholderDataResolver](../type-aliases/PlaceholderDataResolver.md).
 
@@ -16,7 +16,7 @@ Context passed to [PlaceholderGuardResolver](../type-aliases/PlaceholderGuardRes
 
 > **name**: `string`
 
-Defined in: [packages/angular/src/components/placeholder/placeholder-tokens.ts:10](https://github.com/Sitecore/content-sdk/blob/fbfb7a2b89a7c2bd2f7bcc806881cf5cf5ac6098/packages/angular/src/components/placeholder/placeholder-tokens.ts#L10)
+Defined in: [packages/angular/src/components/placeholder/placeholder-tokens.ts:10](https://github.com/Sitecore/content-sdk/blob/e4d60e1b6612d19d5b34d5ea3b0422cb0299ecae/packages/angular/src/components/placeholder/placeholder-tokens.ts#L10)
 
 Placeholder key being rendered (e.g. `headless-main`).
 
@@ -26,6 +26,6 @@ Placeholder key being rendered (e.g. `headless-main`).
 
 > **rendering**: `ComponentRendering`\<`ComponentFields`\> \| `RouteData`\<`Record`\<`string`, `Field`\<`GenericFieldValue`\> \| `Item` \| `Item`[]\>\>
 
-Defined in: [packages/angular/src/components/placeholder/placeholder-tokens.ts:12](https://github.com/Sitecore/content-sdk/blob/fbfb7a2b89a7c2bd2f7bcc806881cf5cf5ac6098/packages/angular/src/components/placeholder/placeholder-tokens.ts#L12)
+Defined in: [packages/angular/src/components/placeholder/placeholder-tokens.ts:12](https://github.com/Sitecore/content-sdk/blob/e4d60e1b6612d19d5b34d5ea3b0422cb0299ecae/packages/angular/src/components/placeholder/placeholder-tokens.ts#L12)
 
 Parent route or rendering node that owns the placeholder map.
