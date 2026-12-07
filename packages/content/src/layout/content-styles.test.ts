@@ -96,6 +96,33 @@ describe('content-styles', () => {
         rel: 'stylesheet',
       });
     });
+
+    it('should return stable result for consequtive calls on same layout', () => {
+      const layoutData: LayoutServiceData = {
+        sitecore: {
+          context: {},
+          route: {
+            name: 'route',
+            placeholders: {
+              car: [
+                {
+                  componentName: 'foo',
+                  fields: { car: falsyValue },
+                  placeholders: {
+                    bar: [{ componentName: 'cow', fields: { dog: truthyValue } }],
+                  },
+                },
+              ],
+            },
+          },
+        },
+      };
+
+      const result1 = getContentStylesheetLink(layoutData, sitecoreEdgeContextId);
+      const result2 = getContentStylesheetLink(layoutData, sitecoreEdgeContextId);
+
+      expect(result1).to.deep.equal(result2);
+    });
   });
 
   describe('traverseField', () => {
@@ -123,17 +150,21 @@ describe('content-styles', () => {
       });
 
       it('should return stable results', () => {
-        const config = { loadStyles: false };
+        const configRun1 = { loadStyles: false };
+        const configRun2 = { loadStyles: false };
         const field: Field = {
           value: '<div class="test bar"><p class="foo ck-content">bar</p></div>',
         };
 
-        traverseField(field, config);
+        traverseField(field, configRun1);
+        expect(configRun1.loadStyles).to.be.true;
 
-        expect(config.loadStyles).to.be.true;
+        traverseField(field, configRun2);
+        expect(configRun2.loadStyles).to.be.true;
 
-        traverseField(field, config);
-        expect(config.loadStyles).to.be.true;
+        // ensure existing config is not getting reset unexpectedly
+        traverseField(field, configRun2);
+        expect(configRun2.loadStyles).to.be.true;
       });
     });
 
