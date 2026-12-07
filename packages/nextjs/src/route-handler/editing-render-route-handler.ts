@@ -194,6 +194,18 @@ export const createEditingRenderRouteHandlers = (options: EditingHandlerOptions)
     const base = resolveServerUrl(req);
     const requestUrl = new URL(route, base);
 
+    if (requestUrl.origin !== new URL(base).origin) {
+      debug.editing('invalid route %s - only relative paths are allowed', route);
+      await draft.disable();
+
+      return Response.json(
+        {
+          html: '<html><body>Invalid route. Only relative paths are allowed.</body></html>',
+        },
+        { status: 400, headers: responseHeaders }
+      );
+    }
+
     // Restrict the page to be rendered only within the allowed origins
     responseHeaders['Content-Security-Policy'] = getCSPHeader();
 

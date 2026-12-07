@@ -421,6 +421,58 @@ describe('EditingRenderMiddleware', () => {
     });
   });
 
+  it('should respond with 400 for an absolute route', async () => {
+    const absoluteRoutes = [
+      'https://evil.example/path',
+      'http://evil.example',
+      '//evil.example/path',
+      '///evil.example',
+      'javascript:alert(1)',
+    ];
+
+    for (const route of absoluteRoutes) {
+      const req = mockRequest({ query: { ...query, route } });
+      const res = mockResponse();
+      const middleware = new EditingRenderMiddleware();
+      const fetcherGetStub = sinon
+        .stub(middleware['dataFetcher'], 'get')
+        .resolves({ status: 200, statusText: 'success', data: '<div>some html</div>' });
+
+      try {
+        await middleware.getHandler()(req, res);
+
+        expect(res.status, route).to.have.been.calledWith(400);
+        expect(res.json, route).to.have.been.calledWith({
+          html: '<html><body>Invalid route. Only relative paths are allowed.</body></html>',
+        });
+        expect(fetcherGetStub, route).to.not.have.been.called;
+        expect(res.setPreviewData, route).to.not.have.been.called;
+      } finally {
+        fetcherGetStub.restore();
+      }
+    }
+  });
+
+  it('should respond with 400 when resolvePageUrl returns a non-relative route', async () => {
+    const req = mockRequest({ query });
+    const res = mockResponse();
+    const middleware = new EditingRenderMiddleware({
+      resolvePageUrl: () => 'https://evil.example/path',
+    });
+    const fetcherGetStub = sinon
+      .stub(middleware['dataFetcher'], 'get')
+      .resolves({ status: 200, statusText: 'success', data: '<div>some html</div>' });
+
+    try {
+      await middleware.getHandler()(req, res);
+
+      expect(res.status).to.have.been.calledWith(400);
+      expect(fetcherGetStub).to.not.have.been.called;
+    } finally {
+      fetcherGetStub.restore();
+    }
+  });
+
   it('should set allowed origins when multiple allowed origins are provided in env variable', async () => {
     process.env.JSS_ALLOWED_ORIGINS = 'https://allowed.com,https://anotherallowed.com';
     const req = mockRequest({ query });
