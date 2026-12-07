@@ -1,3 +1,4 @@
+import './globals.css';
 import Link from 'next/link';
 import { getSitecoreErrorPage } from 'lib/cache/get-sitecore-error-page';
 import scConfig from 'sitecore.config';
@@ -5,7 +6,7 @@ import { ErrorPage } from '@sitecore-content-sdk/nextjs';
 import Layout from 'src/Layout';
 import Providers from 'src/Providers';
 
-export default async function NotFound() {
+async function NotFoundContent() {
   if (scConfig.defaultSite) {
     const page = await getSitecoreErrorPage({
       site: scConfig.defaultSite,
@@ -28,5 +29,15 @@ export default async function NotFound() {
       <p>This page does not exist.</p>
       <Link href="/">Go to the Home page</Link>
     </div>
+  );
+}
+
+export default function GlobalNotFound() {
+  return (
+    <html lang={scConfig.defaultLanguage}>
+      <body>
+        <NotFoundContent />
+      </body>
+    </html>
   );
 }
