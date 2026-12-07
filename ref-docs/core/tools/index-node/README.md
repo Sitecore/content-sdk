@@ -19,3 +19,4 @@
 
 - [ensurePathExists](functions/ensurePathExists.md)
 - [generateMetadata](functions/generateMetadata.md)
+- [secretsEqual](functions/secretsEqual.md)

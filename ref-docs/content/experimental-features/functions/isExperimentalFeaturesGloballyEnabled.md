@@ -8,7 +8,7 @@
 
 > **isExperimentalFeaturesGloballyEnabled**(): `boolean`
 
-Defined in: [content/src/experimental-features/utils.ts:35](https://github.com/Sitecore/content-sdk/blob/7d4c69140e982b6bb2bbcda53356d6312ae346e0/packages/content/src/experimental-features/utils.ts#L35)
+Defined in: [content/src/experimental-features/utils.ts:35](https://github.com/Sitecore/content-sdk/blob/ec284dd233687a6959ac400bb87646c132ccf4cb/packages/content/src/experimental-features/utils.ts#L35)
 
 Returns true when experimental features are globally enabled for the app.
 Set `CSDK_GLOBAL_EXPERIMENTAL_FEATURES_ENABLED` to `true` to enable them.

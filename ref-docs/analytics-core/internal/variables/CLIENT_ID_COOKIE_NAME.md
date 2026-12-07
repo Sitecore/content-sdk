@@ -8,7 +8,7 @@
 
 > `const` **CLIENT\_ID\_COOKIE\_NAME**: `"cid"` = `'cid'`
 
-Defined in: [analytics-core/src/consts.ts:19](https://github.com/Sitecore/content-sdk/blob/7d4c69140e982b6bb2bbcda53356d6312ae346e0/packages/analytics-core/src/consts.ts#L19)
+Defined in: [analytics-core/src/consts.ts:19](https://github.com/Sitecore/content-sdk/blob/ec284dd233687a6959ac400bb87646c132ccf4cb/packages/analytics-core/src/consts.ts#L19)
 
 **`Internal`**
 

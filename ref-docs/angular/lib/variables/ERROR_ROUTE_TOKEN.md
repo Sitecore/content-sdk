@@ -8,6 +8,6 @@
 
 > `const` **ERROR\_ROUTE\_TOKEN**: `InjectionToken`\<`string`\>
 
-Defined in: [packages/angular/src/lib/tokens.ts:29](https://github.com/Sitecore/content-sdk/blob/7d4c69140e982b6bb2bbcda53356d6312ae346e0/packages/angular/src/lib/tokens.ts#L29)
+Defined in: [packages/angular/src/lib/tokens.ts:29](https://github.com/Sitecore/content-sdk/blob/ec284dd233687a6959ac400bb87646c132ccf4cb/packages/angular/src/lib/tokens.ts#L29)
 
 Injection token for the error route.
