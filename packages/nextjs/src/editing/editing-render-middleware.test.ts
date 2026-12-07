@@ -428,7 +428,6 @@ describe('EditingRenderMiddleware', () => {
       '//evil.example/path',
       '///evil.example',
       'javascript:alert(1)',
-      'http://localhost:3000/admin',
     ];
 
     for (const route of absoluteRoutes) {

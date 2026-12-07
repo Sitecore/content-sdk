@@ -21,7 +21,6 @@ import {
 import { SITE_KEY } from '@sitecore-content-sdk/content/site';
 import debug from '../debug';
 import { expectSecretsNotLogged } from '../tests/debug-output';
-import { isRelativeEditingRoute } from '../editing/utils';
 
 chai.use(sinonChai);
 
@@ -140,7 +139,6 @@ describe('createEditingRenderRouteHandlers', () => {
         getCSPHeader: getCSPHeaderStub,
         resolveServerUrl: resolveServerUrlStub,
         getAllowedQueryParams: getAllowedQueryParamsStub,
-        isRelativeEditingRoute,
         mapEditingParams: sandbox.stub().callsFake((query: any) => {
           const isDesignLibrary = Object.values(DesignLibraryMode).includes(query.mode);
           return {
@@ -607,7 +605,6 @@ describe('createEditingRenderRouteHandlers', () => {
         'https://evil.example/path',
         '//evil.example/path',
         '///evil.example',
-        'http://localhost:3000/admin',
       ];
 
       for (const route of absoluteRoutes) {

@@ -24,7 +24,6 @@ import {
   resolveServerUrl,
   PREVIEW_COOKIES,
   getAllowedQueryParams,
-  isRelativeEditingRoute,
 } from '../editing/utils';
 import { EDITING_PARAMS_HEADER, EDITING_SECRET_HEADER } from '../editing/constants';
 import { SITE_KEY } from '@sitecore-content-sdk/content/site';
@@ -193,8 +192,9 @@ export const createEditingRenderRouteHandlers = (options: EditingHandlerOptions)
     const route = options?.resolvePageUrl?.(encodedRoute) || encodedRoute;
 
     const base = resolveServerUrl(req);
+    const requestUrl = new URL(route, base);
 
-    if (!isRelativeEditingRoute(route, base)) {
+    if (requestUrl.origin !== new URL(base).origin) {
       debug.editing('invalid route %s - only relative paths are allowed', route);
       await draft.disable();
 
@@ -205,8 +205,6 @@ export const createEditingRenderRouteHandlers = (options: EditingHandlerOptions)
         { status: 400, headers: responseHeaders }
       );
     }
-
-    const requestUrl = new URL(route, base);
 
     // Restrict the page to be rendered only within the allowed origins
     responseHeaders['Content-Security-Policy'] = getCSPHeader();

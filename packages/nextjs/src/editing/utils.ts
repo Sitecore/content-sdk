@@ -343,34 +343,6 @@ export const resolveServerUrl = (req: NextApiRequest | NextRequest) => {
 };
 
 /**
- * Whether an editing route is a relative path that stays on the editing host.
- * `new URL(route, base)` ignores `base` for absolute and protocol-relative routes, which would
- * send the render request to another origin.
- * @param {string} route Route used for the render request, after any `resolvePageUrl` mapping
- * @param {string} base Editing host URL used as the base for that request
- * @returns {boolean} True when `route` is relative and resolves to `base`'s origin
- * @internal
- */
-export const isRelativeEditingRoute = (route: string, base: string): boolean => {
-  if (typeof route !== 'string') {
-    return false;
-  }
-
-  // Drop tabs and newlines, trim, and treat `\` as `/` so the check sees the same URL the parser fetches.
-  const normalized = route.replace(/[\t\n\r]/g, '').trim().replace(/\\/g, '/');
-  if (/^[a-z][a-z0-9+.-]*:/i.test(normalized) || normalized.startsWith('//')) {
-    return false;
-  }
-
-  try {
-    const baseUrl = new URL(base);
-    return new URL(route, baseUrl).origin === baseUrl.origin;
-  } catch {
-    return false;
-  }
-};
-
-/**
  * Gets the Content-Security-Policy header value
  * @returns Content-Security-Policy header value
  */
