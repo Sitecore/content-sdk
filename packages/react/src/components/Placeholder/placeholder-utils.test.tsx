@@ -388,16 +388,22 @@ describe('placeholder-utils', () => {
         componentName: 'Sample',
         uid: 'test-uid',
         params: {
-          ComponentRef: 'api/media/v2/delivery/abc/component/def/default',
+          ComponentRef:
+            'api/media/v2/delivery/abc/component/def/default|api/media/v2/delivery/abc/component/def/sample',
+          FieldNames: 'sample',
           fieldNames: 'default',
         },
       };
 
       const result = getComponentForRendering(rendering, 'test-placeholder', componentMap);
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const element = (result.component as React.FC<any>)({ rendering });
 
       expect(result?.component).to.be.a('function');
       expect(result?.isEmpty).to.be.false;
       expect(result?.componentType).to.equal('server');
+      expect((element as any).props.componentRef).to.equal(rendering.params?.ComponentRef);
+      expect((element as any).props.fieldNames).to.equal('sample');
     });
 
     it('should return StudioComponentServerWrapper when ComponentRef is in params without fieldNames', () => {

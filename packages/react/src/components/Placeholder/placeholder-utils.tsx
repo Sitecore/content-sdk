@@ -184,7 +184,7 @@ export const getComponentForRendering = (
       component: (props: ChildComponentProps) => (
         <StudioComponentServerWrapper
           componentRef={props.rendering.params!.ComponentRef}
-          fieldNames={props.rendering.params?.fieldNames}
+          fieldNames={props.rendering.params?.FieldNames}
           fields={props.fields}
           params={props.params}
         />
