@@ -8,7 +8,7 @@
 
 > **hasBYOCDataSourceRequest**(`params`): `boolean`
 
-Defined in: [packages/react/src/components/FEaaS/feaas-utils.ts:58](https://github.com/Sitecore/content-sdk/blob/2fcb0713e0f268c232b0411291d844f2e6f06a9e/packages/react/src/components/FEaaS/feaas-utils.ts#L58)
+Defined in: [packages/react/src/components/FEaaS/feaas-utils.ts:58](https://github.com/Sitecore/content-sdk/blob/76dd502ab2652f4c4f2692909320eea3c3be7a51/packages/react/src/components/FEaaS/feaas-utils.ts#L58)
 
 Checks whether BYOC rendering params define a data source that is fetched over the network,
 i.e. `ComponentDataOverride` holds data settings with a `url`. Inline (prefetched) data needs no request.
