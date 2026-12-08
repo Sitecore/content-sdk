@@ -111,14 +111,6 @@ function _extractFiles(args: ExtractFilesConfig = {}) {
       debug.common('Skipping code extraction, code generation has been disabled');
       return;
     }
-    if (args.enabled !== undefined && (!authParams.clientId || !authParams.clientSecret)) {
-      console.error(
-        chalk.red(
-          'Code extraction aborted: SITECORE_AUTH_CLIENT_ID and SITECORE_AUTH_CLIENT_SECRET environment variables must be set.'
-        )
-      );
-      return;
-    }
 
     console.log(chalk.green('Code extraction started'));
 
