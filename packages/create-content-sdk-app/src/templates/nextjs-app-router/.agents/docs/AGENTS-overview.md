@@ -9,14 +9,15 @@ This is a **Sitecore Content SDK** application built with **Next.js (App Router)
 ```
 src/
   app/                           # Next.js App Router
-    layout.tsx                    # Root layout
+    layout.tsx                    # Pass-through root layout (global CSS only)
     [site]/                       # Site segment (multisite)
       layout.tsx                  # Site layout (Bootstrap, draftMode)
       [locale]/                   # Locale segment (i18n)
+        layout.tsx                # <html lang={locale}>
         [[...path]]/
           page.tsx                # Sitecore page
           not-found.tsx           # 404 with Sitecore error page
-    not-found.tsx                 # Root not-found
+    not-found.tsx                 # Unmatched URL 404 (own <html>)
     global-error.tsx              # Root 500 (Client Component; uses Layout.client)
     api/                          # Route handlers
       sitemap/route.ts, robots/route.ts, editing/config/route.ts, editing/render/route.ts

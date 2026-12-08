@@ -26,16 +26,17 @@ npm run type-check   # Run TypeScript compiler
 ```
 src/
   app/                           # Next.js App Router
-    layout.tsx                    # Root layout
+    layout.tsx                    # Pass-through root layout (global CSS only)
     [site]/                       # Site segment (multisite)
       layout.tsx                  # Site layout (Bootstrap, draftMode)
       [locale]/                   # Locale segment (i18n)
+        layout.tsx                # <html lang={locale}>
         [[...path]]/
           layout.tsx                # Segment layout: setCachedPageParams (SSG-safe not-found)
           page.tsx                # Sitecore page
           not-found.tsx           # 404 with Sitecore error page
-    not-found.tsx                 # Root not-found
-    global-error.tsx              # Root 500 (Client Component; uses Layout.client)
+    not-found.tsx                 # Unmatched URL 404 (own <html>)
+    global-error.tsx              # Root 500 (own <html>; Client Component; uses Layout.client)
     api/                          # Route handlers
       sitemap/route.ts, robots/route.ts, editing/config/route.ts, editing/render/route.ts
   components/                    # React components (Sitecore + app-specific)
