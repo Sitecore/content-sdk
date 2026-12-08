@@ -1,5 +1,15 @@
 # @sitecore-content-sdk/nextjs
 
+## 2.5.2
+
+### Patch Changes
+
+- Apply stricter origin verifications for Design Library messages, limiting them to frame parent only. ([64a292f](https://github.com/sitecore/content-sdk/commit/64a292ff6cc33bcaa7a73fc54ec9b97e8ac8872a))
+- Design Library variant generation: server actions no longer accept generated component code or the Sitecore Edge URL from the client. The code is always fetched on the server from Sitecore Edge. ([9ddac64](https://github.com/sitecore/content-sdk/commit/9ddac64e1aa4b75139551aa70aadb5f5471c7015))
+- Harden editing secret handling. An invalid editing secret no longer writes the sent or expected secret to debug logs. The message now points to the `SITECORE_EDITING_SECRET` environment variable on the editing host. The editing secret query parameter is also redacted from the request details logged when an editing render, FEAAS render, config or experimental features request starts. Editing and revalidate secrets are now compared in constant time (`crypto.timingSafeEqual`) to prevent timing attacks. ([ae8b737](https://github.com/sitecore/content-sdk/commit/ae8b73708863333e12f96bcac409715a63f7815b))
+- Omit `javascript:` hrefs from `Link`. The link text still renders, a blocked URL is logged when that link is shown, and Pages editing chromes stay in place. React 19 blocks these URLs, so the component no longer passes them through to the anchor. ([bb96e63](https://github.com/sitecore/content-sdk/commit/bb96e6381dd66ae7c97bc8583c0e82af641e7b09))
+- Stop writing the editing secret to debug logs through request headers. The value of that header is now replaced with `[redacted]` in debug output only, the header is still sent with the request. `NativeDataFetcher` also no longer logs the raw `Headers` object for the request in place of the redacted copy. ([8a22dff](https://github.com/sitecore/content-sdk/commit/8a22dff48c207529d104b04141920d0551e76319))
+
 ## 2.5.1
 
 ### Patch Changes

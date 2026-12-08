@@ -1,6 +1,6 @@
 {
   "name": "@sitecore-content-sdk/content",
-  "version": "2.4.0",
+  "version": "2.4.1",
   "main": "dist/cjs/index.js",
   "module": "dist/esm/index.js",
   "sideEffects": false,
@@ -78,7 +78,7 @@
     "@sitecore-content-sdk/events": "^2.1.2"
   },
   "dependencies": {
-    "@sitecore-content-sdk/core": "^2.1.4",
+    "@sitecore-content-sdk/core": "^2.1.5",
     "chalk": "^4.1.2",
     "debug": "^4.4.0",
     "glob": "^13.0.0",
