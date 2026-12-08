@@ -8,7 +8,7 @@
 
 > **ExpressNextFunction** = (`error?`) => `void`
 
-Defined in: [packages/angular/src/server/middleware/models.ts:18](https://github.com/Sitecore/content-sdk/blob/ec284dd233687a6959ac400bb87646c132ccf4cb/packages/angular/src/server/middleware/models.ts#L18)
+Defined in: [packages/angular/src/server/middleware/models.ts:18](https://github.com/Sitecore/content-sdk/blob/6f2077e7c38a8af1e93bcec7be14bdd7fc204ae8/packages/angular/src/server/middleware/models.ts#L18)
 
 Express next function type
 

@@ -8,7 +8,7 @@
 
 > **buildSitecoreItemCacheTag**(`params`): `string`
 
-Defined in: [nextjs/src/cache/sitecore-cache-tags.ts:81](https://github.com/Sitecore/content-sdk/blob/ec284dd233687a6959ac400bb87646c132ccf4cb/packages/nextjs/src/cache/sitecore-cache-tags.ts#L81)
+Defined in: [nextjs/src/cache/sitecore-cache-tags.ts:81](https://github.com/Sitecore/content-sdk/blob/6f2077e7c38a8af1e93bcec7be14bdd7fc204ae8/packages/nextjs/src/cache/sitecore-cache-tags.ts#L81)
 
 Tag for a layout/route item (and anything else keyed the same way). Use for item-level invalidation.
 
