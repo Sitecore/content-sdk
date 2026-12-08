@@ -8,7 +8,7 @@
 
 > **WithVariantsProps** = `object`
 
-Defined in: [packages/react/src/components/with-variants.tsx:10](https://github.com/Sitecore/content-sdk/blob/e4d60e1b6612d19d5b34d5ea3b0422cb0299ecae/packages/react/src/components/with-variants.tsx#L10)
+Defined in: [packages/react/src/components/with-variants.tsx:10](https://github.com/Sitecore/content-sdk/blob/f9db5f3451cb95114e777724236aa897fcbb0783/packages/react/src/components/with-variants.tsx#L10)
 
 Props received by the component returned from [withVariants](../functions/withVariants.md)
 
@@ -22,6 +22,6 @@ Props received by the component returned from [withVariants](../functions/withVa
 
 > `optional` **rendering?**: [`ComponentRendering`](../interfaces/ComponentRendering.md)
 
-Defined in: [packages/react/src/components/with-variants.tsx:15](https://github.com/Sitecore/content-sdk/blob/e4d60e1b6612d19d5b34d5ea3b0422cb0299ecae/packages/react/src/components/with-variants.tsx#L15)
+Defined in: [packages/react/src/components/with-variants.tsx:15](https://github.com/Sitecore/content-sdk/blob/f9db5f3451cb95114e777724236aa897fcbb0783/packages/react/src/components/with-variants.tsx#L15)
 
 Rendering data; `rendering.params.FieldNames` holds the requested SXA rendering variant
