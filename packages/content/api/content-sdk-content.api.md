@@ -532,6 +532,7 @@ export let extractFiles: typeof _extractFiles;
 export type ExtractFilesConfig = {
     componentMapPath?: string;
     clientComponentMapPath?: string;
+    enabled?: boolean | (() => boolean);
     customValidateDeployContext?: () => boolean;
     gatherCompanionFiles?: (componentFilePath: string, componentKey: string) => ExtractedFile[];
 };
