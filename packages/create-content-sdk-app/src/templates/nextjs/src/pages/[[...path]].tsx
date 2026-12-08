@@ -1,43 +1,18 @@
-﻿import { useEffect, JSX } from 'react';
-<% if (prerender === 'SSG') { -%>
+﻿<% if (prerender === 'SSG') { -%>
 import { GetStaticPaths, GetStaticProps } from 'next';
 import sites from '.sitecore/sites.json';
 import scConfig from 'sitecore.config';
 <% } else if (prerender === 'SSR') { -%>
 import { GetServerSideProps } from 'next';
 <% } -%>
-import NotFound from 'src/NotFound';
-import Layout from 'src/Layout';
-import {
-  SitecorePageProps,
-  <% if (prerender === 'SSG') { -%>
-  StaticPath,
-  SiteInfo
-  <% } -%>
-} from '@sitecore-content-sdk/nextjs';
-import { extractPath, handleEditorFastRefresh } from '@sitecore-content-sdk/nextjs/utils';
+<% if (prerender === 'SSG') { -%>
+import { StaticPath, SiteInfo } from '@sitecore-content-sdk/nextjs';
+<% } -%>
+import { extractPath } from '@sitecore-content-sdk/nextjs/utils';
 import { isDesignLibraryPreviewData } from '@sitecore-content-sdk/nextjs/editing';
-import components from '.sitecore/component-map';
 import client from 'lib/sitecore-client';
-import Providers from 'src/Providers';
-
-const SitecorePage = ({ page, notFound, componentProps }: SitecorePageProps): JSX.Element => {
-  useEffect(() => {
-    // Since Sitecore Editor does not support Fast Refresh, need to refresh editor chromes after Fast Refresh finished
-    handleEditorFastRefresh();
-  }, []);
-
-  if (notFound || !page) {
-    // Shouldn't hit this (as long as 'notFound' is being returned below), but just to be safe
-    return <NotFound />;
-  }
-
-  return (
-    <Providers componentProps={componentProps} page={page}>
-      <Layout page={page} />
-    </Providers>
-  );
-};
+import { getSitecorePageProps } from 'lib/sitecore-page-props';
+import SitecorePage from 'src/SitecorePage';
 
 <% if (prerender === 'SSG') { -%>
 // This function gets called at build and export time to determine
@@ -94,14 +69,7 @@ export const getServerSideProps: GetServerSideProps = async (context) => {
       : await client.getPage(path, { locale: context.locale });
   }
   if (page) {
-    props = {
-      page,
-      dictionary: await client.getDictionary({
-        site: page.siteName,
-        locale: page.locale,
-      }),
-      componentProps: await client.getComponentData(page.layout, context, components),
-    }
+    props = await getSitecorePageProps(page, context);
   }
   return {
     props,

@@ -10,9 +10,7 @@ import { routing } from 'src/i18n/routing';
 import scConfig from 'sitecore.config';
 <% } -%>
 import client from 'src/lib/sitecore-client';
-import Layout from 'src/Layout';
-import Providers from 'src/Providers';
-import { NextIntlClientProvider } from 'next-intl';
+import SitecorePage from 'src/SitecorePage';
 import { setRequestLocale } from 'next-intl/server';
 
 type PageProps = {
@@ -47,13 +45,7 @@ export default async function Page({ params }: PageProps) {
     notFound();
   }
 
-  return (
-    <NextIntlClientProvider>
-      <Providers page={page}>
-        <Layout page={page} />
-      </Providers>
-    </NextIntlClientProvider>
-  );
+  return <SitecorePage page={page} />;
 }
 
 <% if (prerender === 'SSG') { -%>

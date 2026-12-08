@@ -16,6 +16,7 @@ src/
         [[...path]]/
           page.tsx                # Sitecore page
           not-found.tsx           # 404 with Sitecore error page
+        %5Fssr/[[...path]]/page.tsx  # Same page, rendered per request for dynamic content tokens (URL `_ssr`)
     not-found.tsx                 # Root not-found
     global-error.tsx              # Root 500 (Client Component; uses Layout.client)
     api/                          # Route handlers
