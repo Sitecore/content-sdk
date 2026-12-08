@@ -8,7 +8,7 @@
 
 > **AngularContentSdkComponent** = `Type`\<`unknown`\> \| [`AngularModule`](AngularModule.md)
 
-Defined in: [packages/angular/src/components/types.ts:23](https://github.com/Sitecore/content-sdk/blob/46d052bea460fd3da278abf86453005b33e15ed7/packages/angular/src/components/types.ts#L23)
+Defined in: [packages/angular/src/components/types.ts:23](https://github.com/Sitecore/content-sdk/blob/e4d60e1b6612d19d5b34d5ea3b0422cb0299ecae/packages/angular/src/components/types.ts#L23)
 
 An entry in the Angular component map. Maps Sitecore rendering names to Angular component types.
 Supports SXA rendering variants via named exports alongside a default.

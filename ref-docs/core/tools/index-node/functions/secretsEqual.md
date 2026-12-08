@@ -8,7 +8,7 @@
 
 > **secretsEqual**(`received`, `expected?`): `boolean`
 
-Defined in: [packages/core/src/tools/secure-compare.ts:14](https://github.com/Sitecore/content-sdk/blob/46d052bea460fd3da278abf86453005b33e15ed7/packages/core/src/tools/secure-compare.ts#L14)
+Defined in: [packages/core/src/tools/secure-compare.ts:14](https://github.com/Sitecore/content-sdk/blob/e4d60e1b6612d19d5b34d5ea3b0422cb0299ecae/packages/core/src/tools/secure-compare.ts#L14)
 
 **`Internal`**
 
