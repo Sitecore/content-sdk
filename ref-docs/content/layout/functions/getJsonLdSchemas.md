@@ -8,7 +8,7 @@
 
 > **getJsonLdSchemas**(`schemas?`): [`HTMLScript`](../../index/type-aliases/HTMLScript.md) \| `null`
 
-Defined in: [content/src/layout/json-ld.ts:50](https://github.com/Sitecore/content-sdk/blob/6f2077e7c38a8af1e93bcec7be14bdd7fc204ae8/packages/content/src/layout/json-ld.ts#L50)
+Defined in: [content/src/layout/json-ld.ts:50](https://github.com/Sitecore/content-sdk/blob/d72a4504a6cd7a4b496bdd0dc670450b43376642/packages/content/src/layout/json-ld.ts#L50)
 
 Builds the `<script type="application/ld+json">` data for the JSON-LD structured data
 schemas returned by the Sitecore Layout Service (`sitecore.context.schemas`), for
