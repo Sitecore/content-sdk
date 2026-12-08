@@ -300,6 +300,7 @@ describe('utils', () => {
       expect(isRegexOrUrl('^/path/(\\d+)$')).to.equal('regex');
       expect(isRegexOrUrl('/path$')).to.equal('regex');
       expect(isRegexOrUrl('/path$/')).to.equal('regex');
+      expect(isRegexOrUrl('/path/$')).to.equal('regex');
     });
   });
 
