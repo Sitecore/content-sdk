@@ -8,7 +8,7 @@
 
 > **safeCompileRedirectPattern**(`pattern`): `RegExp` \| `null`
 
-Defined in: [content/src/site/redirect-utils.ts:169](https://github.com/Sitecore/content-sdk/blob/46d052bea460fd3da278abf86453005b33e15ed7/packages/content/src/site/redirect-utils.ts#L169)
+Defined in: [content/src/site/redirect-utils.ts:169](https://github.com/Sitecore/content-sdk/blob/f9db5f3451cb95114e777724236aa897fcbb0783/packages/content/src/site/redirect-utils.ts#L169)
 
 **`Internal`**
 

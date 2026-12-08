@@ -23,6 +23,28 @@ const { ERROR_MESSAGES } = constants;
 export type ExtractFilesConfig = {
   componentMapPath?: string;
   clientComponentMapPath?: string;
+  /**
+   * Controls whether code extraction runs in the current build.
+   *
+   * - When omitted (default), extraction runs only when the build is detected as a
+   * SitecoreAI Deploy, Vercel or Netlify deployment.
+   * - When provided, it replaces that detection, so extraction can run on any CI/CD
+   * platform (e.g. Azure DevOps, GitHub Actions, Jenkins) or be turned off explicitly.
+   *
+   * Prefer deriving the value from a CI environment variable rather than hard-coding `true`,
+   * otherwise local builds with client credentials configured will extract code as well.
+   * `disableCodeGeneration` in the Sitecore config still takes precedence.
+   * @example
+   * extractFiles({ enabled: process.env.CI === 'true' })
+   * @example
+   * extractFiles({ enabled: () => !!process.env.TF_BUILD })
+   */
+  enabled?: boolean | (() => boolean);
+  /**
+   * Additional check that can only further restrict the built-in deploy context detection.
+   * Ignored when `enabled` is set.
+   * @deprecated Use `enabled` instead.
+   */
   customValidateDeployContext?: () => boolean;
   /**
    * Optional hook to gather additional source files a resolved component references
@@ -65,11 +87,24 @@ function _extractFiles(args: ExtractFilesConfig = {}) {
       throw new Error(ERROR_MESSAGES.MV_008);
     }
 
-    if (
-      (args.customValidateDeployContext && !args.customValidateDeployContext()) ||
-      !validateDeployContext()
-    ) {
-      debug.common('Skipping code extraction, not in deploy context');
+    if (args.enabled === undefined) {
+      if (
+        (args.customValidateDeployContext && !args.customValidateDeployContext()) ||
+        !validateDeployContext()
+      ) {
+        debug.common('Skipping code extraction, not in deploy context');
+        // Client credentials hint that extraction is expected, but the platform was not recognized
+        if (authParams.clientId && !args.customValidateDeployContext) {
+          console.log(
+            chalk.yellow(
+              'Code extraction skipped: build environment was not detected as a SitecoreAI Deploy, Vercel or Netlify deployment. To run it on other platforms, set the `enabled` option of `extractFiles()`.'
+            )
+          );
+        }
+        return;
+      }
+    } else if (!(typeof args.enabled === 'function' ? args.enabled() : args.enabled)) {
+      debug.common('Skipping code extraction, extraction has been disabled via `enabled` option');
       return;
     }
     if (scConfig.disableCodeGeneration) {

@@ -8,7 +8,7 @@
 
 > **resolveContentSdkPackageNames**(`appPath?`): `string`[] \| `undefined`
 
-Defined in: [packages/core/src/tools/framework-packages.ts:21](https://github.com/Sitecore/content-sdk/blob/46d052bea460fd3da278abf86453005b33e15ed7/packages/core/src/tools/framework-packages.ts#L21)
+Defined in: [packages/core/src/tools/framework-packages.ts:21](https://github.com/Sitecore/content-sdk/blob/f9db5f3451cb95114e777724236aa897fcbb0783/packages/core/src/tools/framework-packages.ts#L21)
 
 Reads the Content SDK packages an app depends on.
 Every direct `@sitecore-content-sdk/*` dependency is included, so a new product

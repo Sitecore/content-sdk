@@ -8,7 +8,7 @@
 
 > **CapabilityFilter** = (`context`) => `boolean` \| `Promise`\<`boolean`\>
 
-Defined in: [packages/core/src/capabilities.ts:27](https://github.com/Sitecore/content-sdk/blob/46d052bea460fd3da278abf86453005b33e15ed7/packages/core/src/capabilities.ts#L27)
+Defined in: [packages/core/src/capabilities.ts:27](https://github.com/Sitecore/content-sdk/blob/f9db5f3451cb95114e777724236aa897fcbb0783/packages/core/src/capabilities.ts#L27)
 
 Determines whether a capability exported by an installed package is used by the application.
 

@@ -85,54 +85,6 @@ describe('extract-files', () => {
     return extract({ scConfig });
   };
 
-  it('should skip when not in deploy context', async () => {
-    const debugStub = sandbox.stub(debug, 'common');
-    const fetchBearerTokenStub = sandbox.stub().resolves({ data: {}, accessToken: '' });
-    sandbox.replaceGetter(auth, 'clientCredentialsFlow', () => fetchBearerTokenStub);
-
-    delete process.env.SITECORE;
-    delete process.env.SITECORE_AUTH_CLIENT_ID;
-    delete process.env.SITECORE_AUTH_CLIENT_SECRET;
-    delete process.env.SITECORE_BUILD;
-
-    await runCommand(mockScConfig, {});
-
-    expect(debugStub.calledOnce).to.be.true;
-    expect(debugStub.firstCall.args[0]).to.equal('Skipping code extraction, not in deploy context');
-  });
-
-  it('should skip when code generation is opted out', async () => {
-    const debugStub = sandbox.stub(debug, 'common');
-    const fetchBearerTokenStub = sandbox.stub().resolves({ data: {}, accessToken: '' });
-    sandbox.replaceGetter(auth, 'clientCredentialsFlow', () => fetchBearerTokenStub);
-
-    const scConfig = {
-      ...mockScConfig,
-      disableCodeGeneration: true,
-    };
-
-    await runCommand(scConfig, {});
-
-    expect(debugStub.calledOnce).to.be.true;
-    expect(debugStub.firstCall.args[0]).to.equal(
-      'Skipping code extraction, code generation has been disabled'
-    );
-  });
-
-  it('should use customValidateDeployContext', async () => {
-    const debugStub = sandbox.stub(debug, 'common');
-    const fetchBearerTokenStub = sandbox.stub().resolves({ data: {}, accessToken: '' });
-    sandbox.replaceGetter(auth, 'clientCredentialsFlow', () => fetchBearerTokenStub);
-    const extractFilesConfig = {
-      customValidateDeployContext: () => false,
-    };
-
-    await runCommand(mockScConfig, extractFilesConfig);
-
-    expect(debugStub.calledOnce).to.be.true;
-    expect(debugStub.firstCall.args[0]).to.equal('Skipping code extraction, not in deploy context');
-  });
-
   it('should log when access token is empty', async () => {
     const consoleErrorStub = sandbox.stub(console, 'error');
     const fetchBearerTokenStub = sandbox.stub().resolves({ data: {}, accessToken: '' });
@@ -146,6 +98,184 @@ describe('extract-files', () => {
         `Failed to get access token, aborting code extraction. ${ERROR_MESSAGES.CONTACT_SUPPORT}`
       )
     );
+  });
+
+  describe('when to run', () => {
+    let tokenStub: sinon.SinonStub;
+
+    const setSitecoreDeploy = () => {
+      process.env.SITECORE = 'true';
+      process.env.SITECORE_BUILD = '0451';
+    };
+
+    beforeEach(() => {
+      // An empty token makes extraction stop right after authentication,
+      // so a token request indicates that extraction was started
+      tokenStub = sandbox.stub().resolves({ data: {}, accessToken: '' });
+      sandbox.replaceGetter(auth, 'clientCredentialsFlow', () => tokenStub);
+      sandbox.stub(console, 'error');
+      delete process.env.SITECORE;
+      delete process.env.SITECORE_BUILD;
+    });
+
+    afterEach(() => {
+      delete process.env.VERCEL;
+      delete process.env.VERCEL_REGION;
+      delete process.env.NETLIFY;
+      delete process.env.BUILD_ID;
+    });
+
+    describe('when enabled is not set', () => {
+      it('should skip when not in deploy context', async () => {
+        const debugStub = sandbox.stub(debug, 'common');
+        const consoleLogStub = sandbox.stub(console, 'log');
+        delete process.env.SITECORE_AUTH_CLIENT_ID;
+        delete process.env.SITECORE_AUTH_CLIENT_SECRET;
+
+        await runCommand(mockScConfig, {});
+
+        expect(tokenStub.called).to.be.false;
+        expect(debugStub.calledOnce).to.be.true;
+        expect(debugStub.firstCall.args[0]).to.equal(
+          'Skipping code extraction, not in deploy context'
+        );
+        // no hint without client credentials
+        expect(consoleLogStub.called).to.be.false;
+      });
+
+      it('should skip and log a hint on unrecognized platform when client credentials are set', async () => {
+        const debugStub = sandbox.stub(debug, 'common');
+        const consoleLogStub = sandbox.stub(console, 'log');
+
+        await runCommand(mockScConfig, {});
+
+        expect(tokenStub.called).to.be.false;
+        expect(debugStub.firstCall.args[0]).to.equal(
+          'Skipping code extraction, not in deploy context'
+        );
+        expect(consoleLogStub.calledOnce).to.be.true;
+        expect(consoleLogStub.firstCall.args[0]).to.include('`enabled` option of `extractFiles()`');
+      });
+
+      it('should skip when code generation is opted out', async () => {
+        setSitecoreDeploy();
+        const debugStub = sandbox.stub(debug, 'common');
+
+        await runCommand({ ...mockScConfig, disableCodeGeneration: true }, {});
+
+        expect(tokenStub.called).to.be.false;
+        expect(debugStub.calledOnce).to.be.true;
+        expect(debugStub.firstCall.args[0]).to.equal(
+          'Skipping code extraction, code generation has been disabled'
+        );
+      });
+
+      it('should use customValidateDeployContext', async () => {
+        setSitecoreDeploy();
+        const debugStub = sandbox.stub(debug, 'common');
+        const consoleLogStub = sandbox.stub(console, 'log');
+
+        await runCommand(mockScConfig, { customValidateDeployContext: () => false });
+
+        expect(tokenStub.called).to.be.false;
+        expect(debugStub.calledOnce).to.be.true;
+        expect(debugStub.firstCall.args[0]).to.equal(
+          'Skipping code extraction, not in deploy context'
+        );
+        // no hint when the app restricts the deploy context itself
+        expect(consoleLogStub.called).to.be.false;
+      });
+
+      it('should not let customValidateDeployContext widen the built-in detection', async () => {
+        sandbox.stub(console, 'log');
+
+        await runCommand(mockScConfig, { customValidateDeployContext: () => true });
+
+        expect(tokenStub.called).to.be.false;
+      });
+
+      it('should run on Vercel build', async () => {
+        process.env.VERCEL = '1';
+
+        await runCommand(mockScConfig, {});
+
+        expect(tokenStub.calledOnce).to.be.true;
+      });
+
+      it('should not run on Vercel runtime', async () => {
+        process.env.VERCEL = '1';
+        process.env.VERCEL_REGION = 'iad1';
+        sandbox.stub(console, 'log');
+
+        await runCommand(mockScConfig, {});
+
+        expect(tokenStub.called).to.be.false;
+      });
+
+      it('should run on Netlify build', async () => {
+        process.env.NETLIFY = 'true';
+        process.env.BUILD_ID = '123';
+
+        await runCommand(mockScConfig, {});
+
+        expect(tokenStub.calledOnce).to.be.true;
+      });
+    });
+
+    describe('when enabled is set', () => {
+      it('should run on unrecognized platform when enabled is true', async () => {
+        await runCommand(mockScConfig, { enabled: true });
+
+        expect(tokenStub.calledOnce).to.be.true;
+      });
+
+      it('should run on unrecognized platform when enabled function returns true', async () => {
+        await runCommand(mockScConfig, { enabled: () => true });
+
+        expect(tokenStub.calledOnce).to.be.true;
+      });
+
+      it('should skip on SitecoreAI Deploy when enabled is false', async () => {
+        process.env.SITECORE = 'true';
+        process.env.SITECORE_BUILD = '0451';
+        const debugStub = sandbox.stub(debug, 'common');
+
+        await runCommand(mockScConfig, { enabled: false });
+
+        expect(tokenStub.called).to.be.false;
+        expect(debugStub.firstCall.args[0]).to.equal(
+          'Skipping code extraction, extraction has been disabled via `enabled` option'
+        );
+      });
+
+      it('should skip on Vercel build when enabled function returns false', async () => {
+        process.env.VERCEL = '1';
+
+        await runCommand(mockScConfig, { enabled: () => false });
+
+        expect(tokenStub.called).to.be.false;
+      });
+
+      it('should take precedence over customValidateDeployContext', async () => {
+        await runCommand(mockScConfig, {
+          enabled: true,
+          customValidateDeployContext: () => false,
+        });
+
+        expect(tokenStub.calledOnce).to.be.true;
+      });
+
+      it('should skip when code generation is disabled', async () => {
+        const debugStub = sandbox.stub(debug, 'common');
+
+        await runCommand({ ...mockScConfig, disableCodeGeneration: true }, { enabled: true });
+
+        expect(tokenStub.called).to.be.false;
+        expect(debugStub.firstCall.args[0]).to.equal(
+          'Skipping code extraction, code generation has been disabled'
+        );
+      });
+    });
   });
 
   it('should catch exceptions from resolveImportFiles call', async () => {
