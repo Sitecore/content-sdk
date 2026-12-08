@@ -1,5 +1,18 @@
 # create-content-sdk-app
 
+## 2.4.3
+
+### Patch Changes
+
+- [nextjs-app-router][nextjs-app-router-cache-components] Fix `global-error.tsx` pulling the server component map into the client bundle. ([ec284dd](https://github.com/sitecore/content-sdk/commit/ec284dd233687a6959ac400bb87646c132ccf4cb))
+
+  `global-error.tsx` is a Client Component, but it imported `src/Layout`, which uses `.sitecore/component-map`. As a result, all server components (including `'use cache'` and `server-only` code) were compiled for the client. It now renders the 500 page with `src/Layout.client.tsx`, which uses `.sitecore/component-map.client`. Header, main, and footer markup is shared through `src/LayoutPlaceholders.tsx`. Only client components are rendered on the 500 page.
+
+  Existing apps can apply the same change to `src/Layout.tsx`, `src/LayoutPlaceholders.tsx`, `src/Layout.client.tsx`, and `src/app/global-error.tsx`.
+
+- minor `@sitecore-content-sdk/angular` dependency update:
+  - Ensure a separation of client and server (node-related) logic in default export path ([6f5bddd](https://github.com/sitecore/content-sdk/commit/6f5bddd4d4ce0968a6d6b6d53d0aea1d6db9d5d0))
+
 ## 2.4.2
 
 ### Patch Changes

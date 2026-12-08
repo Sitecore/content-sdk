@@ -1,5 +1,14 @@
 # @sitecore-content-sdk/content
 
+## 2.4.1
+
+### Patch Changes
+
+- Apply stricter origin verifications for Design Library messages, limiting them to frame parent only. ([64a292f](https://github.com/sitecore/content-sdk/commit/64a292ff6cc33bcaa7a73fc54ec9b97e8ac8872a))
+- Harden editing secret handling. An invalid editing secret no longer writes the sent or expected secret to debug logs. The message now points to the `SITECORE_EDITING_SECRET` environment variable on the editing host. The editing secret query parameter is also redacted from the request details logged when an editing render, FEAAS render, config or experimental features request starts. Editing and revalidate secrets are now compared in constant time (`crypto.timingSafeEqual`) to prevent timing attacks. ([ae8b737](https://github.com/sitecore/content-sdk/commit/ae8b73708863333e12f96bcac409715a63f7815b))
+- `LayoutService` now passes `site`, `routePath` and `language` to the layout query as GraphQL variables, so a route path from the request URL can no longer change the query. URLs with characters such as `"`, `\` or line breaks now resolve to a not-found page instead of an HTTP 500. A custom `layout.formatLayoutQuery` now gets its values escaped for use inside a double-quoted GraphQL string. ([00bd8ba](https://github.com/sitecore/content-sdk/commit/00bd8ba9ea8ecd0ce980d235e0b6e0f7f1da8028))
+- URL-encode the form ID in `getEdgeProxyFormsUrl` so a `FormId` containing `/`, `?` or `#` can no longer change the Edge Forms request path or query. Empty or dot-only form IDs (`.`, `..`) are rejected. ([0089797](https://github.com/sitecore/content-sdk/commit/0089797776b3993256423287e3b789d0c933f12d))
+
 ## 2.4.0
 
 ### Minor Changes
