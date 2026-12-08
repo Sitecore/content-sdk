@@ -27,7 +27,7 @@ Optional, on-demand detail. The compact guide is [AGENTS.md](../../AGENTS.md).
 - **Use directly for:** preview and editing (`getPreview`, `getDesignLibraryData`, internal editing routes), 500 page (`client.getErrorPage(ErrorPage.InternalServerError)` in `global-error.tsx`), and `getAppRouterStaticParams` when `generateStaticPaths` is true.
 - **Build validation:** when `generateStaticPaths` is false, `generateStaticParams` returns `BUILD_VALIDATION_SITE` (`_DEFAULT_` from `src/lib/sitecore-build-validation.ts`); the page and `generateMetadata` skip Edge for that site; segment `not-found.tsx` skips Edge when site is `_DEFAULT_`. See SSG rules under [AGENTS-router-specifics.md](AGENTS-router-specifics.md#data-fetching-and-preview).
 - **Use the cache helpers for everything else:** non-preview page reads go through `getSitecorePage`; dictionary reads through `getSitecoreDictionary`; 404 content through `getSitecoreErrorPage`. The cache helpers wrap the same client under `'use cache'` and attach the right tags.
-- **Do not:** Create a second client or instantiate SitecoreClient elsewhere. Pass `site` and `locale` from route params (or `getCachedPageParams()` in the segment `not-found.tsx`, or `scConfig.defaultSite` / `scConfig.defaultLanguage` in `global-not-found.tsx`), not from global state.
+- **Do not:** Create a second client or instantiate SitecoreClient elsewhere. Pass `site` and `locale` from route params (or `getCachedPageParams()` in the segment `not-found.tsx`, or `scConfig.defaultSite` / `scConfig.defaultLanguage` in the root `not-found.tsx`), not from global state.
 
 ## Catch-all route
 

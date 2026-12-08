@@ -11,11 +11,12 @@ This is a **Sitecore Content SDK** application built with **Next.js (App Router)
 ```
 src/
   app/                           # Next.js App Router
-    global-not-found.tsx          # 404 for unmatched URLs (own <html>; getSitecoreErrorPage with scConfig defaults)
-    global-error.tsx              # Root 500 (own <html>; uses client.getErrorPage; Client Component)
+    layout.tsx                    # Root layout
+    not-found.tsx                 # Root 404 (uses getSitecoreErrorPage with scConfig defaults)
+    global-error.tsx              # Root 500 (uses client.getErrorPage; Client Component)
     [site]/                       # Site segment (multisite)
+      layout.tsx                  # Site layout (Bootstrap, draftMode)
       [locale]/                   # Locale segment (i18n)
-        layout.tsx                # Root layout: <html lang={locale}>, Bootstrap, draftMode
         [[...path]]/
           layout.tsx              # Segment layout: setCachedPageParams({ site, locale }) (SSG-safe)
           page.tsx                # Sitecore page (uses getSitecorePage)
