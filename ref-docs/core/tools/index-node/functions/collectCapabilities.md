@@ -8,7 +8,7 @@
 
 > **collectCapabilities**(`appRoot?`): [`CollectedCapabilities`](../type-aliases/CollectedCapabilities.md)[]
 
-Defined in: [packages/core/src/tools/capabilities/index.ts:48](https://github.com/Sitecore/content-sdk/blob/f9db5f3451cb95114e777724236aa897fcbb0783/packages/core/src/tools/capabilities/index.ts#L48)
+Defined in: [packages/core/src/tools/capabilities/index.ts:48](https://github.com/Sitecore/content-sdk/blob/2fcb0713e0f268c232b0411291d844f2e6f06a9e/packages/core/src/tools/capabilities/index.ts#L48)
 
 **`Internal`**
 
