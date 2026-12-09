@@ -54,7 +54,7 @@ export const getThemingHtmlAttributes = (mode: ThemingMode): ThemingHtmlAttribut
 
 /**
  * Builds the design-token theme stylesheet URL for a site.
- * `{edge}/authoring/api/v1/themes/delivery/{siteName}/web-css?contextID={clientContextId}`
+ * `{edge}/theming/api/v1/delivery/{siteName}/web-css?contextID={clientContextId}`
  * When `edit` is true, `&edit=true` is appended so the endpoint serves the in-progress theme.
  * @param {string} siteName Site name from the layout response
  * @param {string} clientContextId Client Edge context ID
@@ -70,7 +70,7 @@ export const getThemingStylesheetUrl = (
 ): string => {
   const href = `${normalizeUrl(
     sitecoreEdgeUrl
-  )}/authoring/api/v1/themes/delivery/${encodeURIComponent(
+  )}/theming/api/v1/delivery/${encodeURIComponent(
     siteName
   )}/${THEMING_DELIVERY_CHANNEL}?contextID=${encodeURIComponent(clientContextId)}`;
 

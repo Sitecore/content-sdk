@@ -1816,7 +1816,7 @@ describe('SitecoreClient', () => {
 
       expect(result).to.deep.equal([
         {
-          href: 'https://edge.example.com/authoring/api/v1/themes/delivery/example/web-css?contextID=client-context-id',
+          href: 'https://edge.example.com/theming/api/v1/delivery/example/web-css?contextID=client-context-id',
           rel: 'stylesheet',
         },
       ]);
@@ -1841,7 +1841,7 @@ describe('SitecoreClient', () => {
 
         expect(result).to.deep.equal([
           {
-            href: 'https://edge.example.com/authoring/api/v1/themes/delivery/example/web-css?contextID=client-context-id',
+            href: 'https://edge.example.com/theming/api/v1/delivery/example/web-css?contextID=client-context-id',
             rel: 'stylesheet',
           },
         ]);
@@ -1871,7 +1871,7 @@ describe('SitecoreClient', () => {
 
         expect(result).to.deep.equal([
           {
-            href: 'https://edge.example.com/authoring/api/v1/themes/delivery/example/web-css?contextID=client-context-id&edit=true',
+            href: 'https://edge.example.com/theming/api/v1/delivery/example/web-css?contextID=client-context-id&edit=true',
             rel: 'stylesheet',
           },
         ]);

@@ -17,7 +17,7 @@ const themeHref = (
   clientContextId: string,
   sitecoreEdgeUrl: string = SITECORE_EDGE_PLATFORM_URL_DEFAULT
 ) =>
-  `${sitecoreEdgeUrl}/authoring/api/v1/themes/delivery/${encodeURIComponent(
+  `${sitecoreEdgeUrl}/theming/api/v1/delivery/${encodeURIComponent(
     siteName
   )}/${THEMING_DELIVERY_CHANNEL}?contextID=${encodeURIComponent(clientContextId)}`;
 
@@ -32,7 +32,7 @@ describe('theming', () => {
 
     it('uses the provided Edge URL without a trailing slash', () => {
       expect(getThemingStylesheetUrl('site-1', 'client-1', 'https://edge.example.com/')).to.equal(
-        'https://edge.example.com/authoring/api/v1/themes/delivery/site-1/web-css?contextID=client-1'
+        'https://edge.example.com/theming/api/v1/delivery/site-1/web-css?contextID=client-1'
       );
     });
 
