@@ -13,7 +13,7 @@ src/
   app/                           # Next.js App Router
     layout.tsx                    # Pass-through root layout (global CSS only)
     not-found.tsx                 # Unmatched URL 404 (own <html>; getSitecoreErrorPage with scConfig defaults)
-    global-error.tsx              # Root 500 (own <html>; uses client.getErrorPage; Client Component)
+    global-error.tsx              # Root 500 (own <html>; Client Component; client.getErrorPage + Layout.client)
     [site]/                       # Site segment (multisite)
       layout.tsx                  # Site layout (Bootstrap, draftMode)
       [locale]/                   # Locale segment (i18n)

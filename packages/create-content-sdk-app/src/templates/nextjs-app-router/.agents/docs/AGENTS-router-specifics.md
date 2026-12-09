@@ -42,7 +42,7 @@ Optional, on-demand detail. The compact guide is [AGENTS.md](../../AGENTS.md).
 ## Not-found and error page
 
 - **Segment not-found:** `src/app/[site]/[locale]/[[...path]]/not-found.tsx`. Uses `getCachedPageParams()` from `@sitecore-content-sdk/nextjs` (set by segment `layout.tsx` via `setCachedPageParams`), then `client.getErrorPage(ErrorPage.NotFound, { site, locale })` and renders layout if a page is returned. **Do not** call `headers()` in segment not-found — it opts out of SSG.
-- **Root not-found:** `src/app/not-found.tsx` — falls back to `scConfig.defaultSite` / `scConfig.defaultLanguage` when set. Renders its own `<html lang={defaultLanguage}>` and `<body>` because it is not wrapped by the locale layout.
+- **Root not-found:** `src/app/not-found.tsx` — falls back to `scConfig.defaultSite` / `scConfig.defaultLanguage` when set. Renders its own `<html lang={defaultLanguage}>` and `<body>` because it is not wrapped by the locale layout and receives no route params, so the route locale is unknown.
 - **Root global error:** `src/app/global-error.tsx` is a Client Component (`'use client'`) that fetches `client.getErrorPage(ErrorPage.InternalServerError, ...)` on the client. It renders the page with `src/Layout.client.tsx` (client component map only) — **do not** import `src/Layout.tsx` there, because that would pull the server component map into the client bundle. It also renders its own `<html>` and `<body>`, because `global-error` replaces the root layout.
 
 ## API route handlers
