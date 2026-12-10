@@ -8,4 +8,4 @@
 
 > **displayName**: `undefined` \| `string`
 
-Defined in: [packages/react/src/components/File.tsx:54](https://github.com/Sitecore/content-sdk/blob/a8134eb1d6b0ccc6bea8513dc8a31f6c8f5bb353/packages/react/src/components/File.tsx#L54)
+Defined in: [packages/react/src/components/File.tsx:54](https://github.com/Sitecore/content-sdk/blob/15f479931de5284b387ab940480638ac17288e6d/packages/react/src/components/File.tsx#L54)

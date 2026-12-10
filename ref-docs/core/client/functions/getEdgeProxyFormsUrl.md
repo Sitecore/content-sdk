@@ -8,7 +8,7 @@
 
 > **getEdgeProxyFormsUrl**(`sitecoreEdgeContextId`, `formId`, `sitecoreEdgeUrl?`): `string`
 
-Defined in: [packages/core/src/client/edge-proxy.ts:26](https://github.com/Sitecore/content-sdk/blob/a8134eb1d6b0ccc6bea8513dc8a31f6c8f5bb353/packages/core/src/client/edge-proxy.ts#L26)
+Defined in: [packages/core/src/client/edge-proxy.ts:27](https://github.com/Sitecore/content-sdk/blob/15f479931de5284b387ab940480638ac17288e6d/packages/core/src/client/edge-proxy.ts#L27)
 
 **`Internal`**
 
@@ -27,3 +27,7 @@ Generates a URL for accessing Sitecore Edge Platform Forms using the provided fo
 `string`
 
 The complete URL for accessing forms through the Edge Platform.
+
+## Throws
+
+If `formId` is empty or consists only of dots.

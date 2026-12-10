@@ -148,3 +148,27 @@ Returns GraphQL Layout query
 `string`
 
 GraphQL query
+
+***
+
+### getLayoutQueryVariables()
+
+> `protected` **getLayoutQueryVariables**(`itemPath`, `site`, `language?`): `Record`\<`string`, `string`\>
+
+Defined in: core/types/layout/layout-service.d.ts:51
+
+Returns variables for the default GraphQL Layout query.
+
+#### Parameters
+
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `itemPath` | `string` | page route |
+| `site` | `string` | site name |
+| `language?` | `string` | language |
+
+#### Returns
+
+`Record`\<`string`, `string`\>
+
+GraphQL query variables
