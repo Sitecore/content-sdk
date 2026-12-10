@@ -7,6 +7,7 @@ import { JSDOM } from 'jsdom';
 import proxyquire from 'proxyquire';
 import { executeScriptElements, loadForm, subscribeToFormSubmitEvent } from './form';
 import { getEdgeProxyFormsUrl } from '../client';
+import debug from '../debug';
 import sinon from 'sinon';
 
 use(spies);
@@ -51,6 +52,22 @@ describe('form', () => {
       } catch (error) {
         expect(error).to.be.an('error');
       }
+    });
+
+    ['', '.', '..'].forEach((formId) => {
+      it(`should reject and log when form id is '${formId}'`, async () => {
+        const debugStub = sinon.stub(debug, 'form');
+
+        try {
+          await loadForm('contextId', formId, 'https://bar.com');
+          expect.fail('loadForm should have rejected');
+        } catch (error) {
+          expect((error as Error).message).to.equal(`Invalid form id '${formId}'`);
+          expect(debugStub.calledOnce).to.be.true;
+        } finally {
+          debugStub.restore();
+        }
+      });
     });
   });
 

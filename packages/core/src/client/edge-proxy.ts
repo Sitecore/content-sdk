@@ -21,13 +21,19 @@ export const getEdgeProxyContentUrl = (
  * @param {string} formId - The unique form id.
  * @param {string} [sitecoreEdgeUrl] - The base endpoint URL for the Edge Platform. Default is https://edge-platform.sitecorecloud.io
  * @returns {string} The complete URL for accessing forms through the Edge Platform.
+ * @throws {Error} If `formId` is empty or consists only of dots.
  * @internal
  */
 export const getEdgeProxyFormsUrl = (
   sitecoreEdgeContextId: string,
   formId: string,
   sitecoreEdgeUrl = SITECORE_EDGE_URL_DEFAULT
-) =>
-  `${normalizeUrl(
+) => {
+  if (!formId || /^\.+$/.test(formId)) {
+    throw new Error(`Invalid form id '${formId}'`);
+  }
+
+  return `${normalizeUrl(
     sitecoreEdgeUrl
-  )}/v1/forms/publisher/${formId}?sitecoreContextId=${sitecoreEdgeContextId}`;
+  )}/v1/forms/publisher/${encodeURIComponent(formId)}?sitecoreContextId=${sitecoreEdgeContextId}`;
+};

@@ -66,5 +66,37 @@ describe('edge-proxy', () => {
         `https://test.com/v1/forms/publisher/${formId}?sitecoreContextId=${sitecoreEdgeContextId}`
       );
     });
+
+    it('should encode the form ID so it cannot change the path or query', () => {
+      const url = getEdgeProxyFormsUrl(
+        sitecoreEdgeContextId,
+        '../admin?x=1#y',
+        'https://test.com'
+      );
+
+      expect(url).to.equal(
+        `https://test.com/v1/forms/publisher/..%2Fadmin%3Fx%3D1%23y?sitecoreContextId=${sitecoreEdgeContextId}`
+      );
+    });
+
+    it('should leave a regular form ID unchanged', () => {
+      const url = getEdgeProxyFormsUrl(
+        sitecoreEdgeContextId,
+        '6a4d4a3e-1c2b-4f3a-9b8e-2d1c3b4a5f6e',
+        'https://test.com'
+      );
+
+      expect(url).to.equal(
+        `https://test.com/v1/forms/publisher/6a4d4a3e-1c2b-4f3a-9b8e-2d1c3b4a5f6e?sitecoreContextId=${sitecoreEdgeContextId}`
+      );
+    });
+
+    ['', '.', '..'].forEach((invalidId) => {
+      it(`should throw for invalid form id '${invalidId}'`, () => {
+        expect(() =>
+          getEdgeProxyFormsUrl(sitecoreEdgeContextId, invalidId, 'https://test.com')
+        ).to.throw(`Invalid form id '${invalidId}'`);
+      });
+    });
   });
 });

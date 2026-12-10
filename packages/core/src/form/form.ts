@@ -16,9 +16,9 @@ export const loadForm = async (contextId: string, formId: string, edgeUrl?: stri
     return '';
   }
 
-  const url = getEdgeProxyFormsUrl(contextId, formId, edgeUrl);
-
   try {
+    const url = getEdgeProxyFormsUrl(contextId, formId, edgeUrl);
+
     debug.form(`Fetching form data from ${url}`);
 
     const rsp = await fetch(url, {
