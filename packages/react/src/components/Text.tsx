@@ -1,12 +1,10 @@
 ﻿'use client';
-import React, { ReactElement, useMemo } from 'react';
+import React, { ReactElement } from 'react';
 import { withFieldMetadata } from '../enhancers/withFieldMetadata';
 import { withEmptyFieldEditingComponent } from '../enhancers/withEmptyFieldEditingComponent';
 import { DefaultEmptyFieldEditingComponentText } from './DefaultEmptyFieldEditingComponents';
 import { EditableFieldProps } from './sharedTypes';
 import { FieldMetadata, isFieldValueEmpty } from '@sitecore-content-sdk/core/layout';
-import { omitJavascriptUrls } from '@sitecore-content-sdk/core/tools';
-import { useOmittedJavascriptUrlLog } from './use-omitted-javascript-url-log';
 
 /**
  * The interface for the Text field.
@@ -37,17 +35,6 @@ export interface TextProps extends EditableFieldProps<TextProps> {
 export const Text: React.FC<TextProps> = withFieldMetadata<TextProps>(
   withEmptyFieldEditingComponent<TextProps>(
     ({ field, tag, editable = true, encode = true, ...otherProps }) => {
-      const rawValue = field?.value;
-      const unencoded = useMemo(
-        () =>
-          encode || rawValue === undefined || rawValue === null
-            ? undefined
-            : omitJavascriptUrls(String(rawValue).split('\n').join('<br>')),
-        [encode, rawValue]
-      );
-
-      useOmittedJavascriptUrlLog(unencoded?.omittedUrls ?? []);
-
       if (isFieldValueEmpty(field)) {
         return null;
       }
@@ -90,7 +77,7 @@ export const Text: React.FC<TextProps> = withFieldMetadata<TextProps>(
 
       if (!encode) {
         htmlProps.dangerouslySetInnerHTML = {
-          __html: unencoded?.html ?? '',
+          __html: output,
         };
       } else {
         children = output;

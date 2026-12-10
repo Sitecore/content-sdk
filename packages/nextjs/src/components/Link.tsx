@@ -7,7 +7,6 @@ import {
   LinkField,
   LinkProps as ReactLinkProps,
 } from '@sitecore-content-sdk/react';
-import { isJavascriptUrl } from '@sitecore-content-sdk/core/tools';
 
 /**
  * The list of NextLink props to be supported by the Link component.
@@ -51,7 +50,6 @@ export const Link = forwardRef<HTMLAnchorElement, LinkProps>(
       children,
       internalLinkMatcher = /^\//g,
       showLinkTextWithChildrenPresent,
-      href: propHref,
       ...rest
     } = props;
 
@@ -66,23 +64,18 @@ export const Link = forwardRef<HTMLAnchorElement, LinkProps>(
     const { href, querystring, anchor } = value || {};
 
     const isEditing = editable && (field as LinkFieldValue).metadata;
-    const effectiveHref = propHref ?? href;
 
-    if (effectiveHref && !isEditing && !isJavascriptUrl(effectiveHref)) {
+    if (href && !isEditing) {
       const text = showLinkTextWithChildrenPresent || !children ? value.text || value.href : null;
 
-      const isMatching = internalLinkMatcher.test(effectiveHref);
-      const isFileUrl = FILE_EXTENSION_MATCHER.test(effectiveHref);
+      const isMatching = internalLinkMatcher.test(href);
+      const isFileUrl = FILE_EXTENSION_MATCHER.test(href);
 
       // determine if a link is a route or not. File extensions are not routes and should not be pre-fetched.
       if (isMatching && !isFileUrl) {
         return (
           <NextLink
-            href={
-              propHref !== undefined
-                ? propHref
-                : { pathname: href, query: querystring, hash: anchor }
-            }
+            href={{ pathname: href, query: querystring, hash: anchor }}
             key="link"
             title={value.title}
             target={value.target}
