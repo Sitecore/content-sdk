@@ -8,7 +8,7 @@
 
 > `const` **auth**: `object`
 
-Defined in: [packages/core/src/tools/index-node.ts:18](https://github.com/Sitecore/content-sdk/blob/46d052bea460fd3da278abf86453005b33e15ed7/packages/core/src/tools/index-node.ts#L18)
+Defined in: [packages/core/src/tools/index-node.ts:18](https://github.com/Sitecore/content-sdk/blob/76dd502ab2652f4c4f2692909320eea3c3be7a51/packages/core/src/tools/index-node.ts#L18)
 
 Preserve "live binding" semantics similar to ES module imports: production
 code always sees the current implementation; tests can swap it safely and

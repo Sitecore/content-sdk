@@ -6,7 +6,7 @@ import { HTMLLink } from '../models';
 /**
  * Regular expression to check if the content styles are used in the field value
  */
-const CLASS_REGEXP = /class=".*(\bck-content\b).*"/g;
+const CLASS_REGEXP = /class=".*(\bck-content\b).*"/;
 
 type Config = { loadStyles: boolean };
 
@@ -57,7 +57,7 @@ export const traverseField = (field: Field | Item | Item[] | undefined, config: 
   if (!field || typeof field !== 'object' || config.loadStyles) return;
 
   if ('value' in field && typeof field.value === 'string') {
-    config.loadStyles = CLASS_REGEXP.test(field.value);
+    config.loadStyles = field.value.match(CLASS_REGEXP) !== null;
   } else if ('fields' in field) {
     Object.values(field.fields).forEach((field) => {
       traverseField(field, config);

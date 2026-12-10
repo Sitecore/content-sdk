@@ -1626,7 +1626,10 @@ describe('SitecoreClient', () => {
       'Cannot retrieve style head links. Provide a client context ID or disable the the `getHeadLinks` call in page layout.';
 
     it('should return stylesheets when enableStyles and enableThemes are true', () => {
-      const result = sitecoreClient.getHeadLinks(layoutData);
+      const result = sitecoreClient.getHeadLinks(layoutData, {
+        enableStyles: true,
+        enableThemes: true,
+      });
 
       expect(result).to.deep.equal([
         {
@@ -1638,6 +1641,13 @@ describe('SitecoreClient', () => {
           rel: 'stylesheet',
         },
       ]);
+    });
+
+    it('should return return idempotent results for consecutive calls', () => {
+      const result1 = sitecoreClient.getHeadLinks(layoutData);
+
+      const result2 = sitecoreClient.getHeadLinks(layoutData);
+      expect(result1).to.deep.equal(result2);
     });
 
     it('should log and return an empty array when clientContextId is not set', () => {

@@ -1,5 +1,15 @@
 # @sitecore-content-sdk/core
 
+## 2.1.5
+
+### Patch Changes
+
+- Harden editing secret handling. An invalid editing secret no longer writes the sent or expected secret to debug logs. The message now points to the `SITECORE_EDITING_SECRET` environment variable on the editing host. The editing secret query parameter is also redacted from the request details logged when an editing render, FEAAS render, config or experimental features request starts. Editing and revalidate secrets are now compared in constant time (`crypto.timingSafeEqual`) to prevent timing attacks. ([ae8b737](https://github.com/sitecore/content-sdk/commit/ae8b73708863333e12f96bcac409715a63f7815b))
+- Omit `javascript:` hrefs from `Link`. The link text still renders, a blocked URL is logged when that link is shown, and Pages editing chromes stay in place. React 19 blocks these URLs, so the component no longer passes them through to the anchor. ([bb96e63](https://github.com/sitecore/content-sdk/commit/bb96e6381dd66ae7c97bc8583c0e82af641e7b09))
+- Remove `javascript:` URLs from `RichText` and from `Text` when `encode` is false, in React and in the Angular `*scRichText` and `*scText` directives. The surrounding HTML and text stay in place, and a removed URL is logged when the field renders. The Angular `*scLink` and `*scRouterLink` directives also omit `javascript:` hrefs, matching the React `Link` component. ([93d1a1b](https://github.com/sitecore/content-sdk/commit/93d1a1bd8edc0e5bc567d2bda99e8fa88b7e8859))
+- `LayoutService` now passes `site`, `routePath` and `language` to the layout query as GraphQL variables, so a route path from the request URL can no longer change the query. URLs with characters such as `"`, `\` or line breaks now resolve to a not-found page instead of an HTTP 500. A custom `layout.formatLayoutQuery` now gets its values escaped for use inside a double-quoted GraphQL string. ([00bd8ba](https://github.com/sitecore/content-sdk/commit/00bd8ba9ea8ecd0ce980d235e0b6e0f7f1da8028))
+- Stop writing the editing secret to debug logs through request headers. The value of that header is now replaced with `[redacted]` in debug output only, the header is still sent with the request. `NativeDataFetcher` also no longer logs the raw `Headers` object for the request in place of the redacted copy. ([8a22dff](https://github.com/sitecore/content-sdk/commit/8a22dff48c207529d104b04141920d0551e76319))
+
 ## 2.1.4
 
 ### Patch Changes

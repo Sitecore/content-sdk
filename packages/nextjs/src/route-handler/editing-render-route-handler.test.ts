@@ -600,6 +600,49 @@ describe('createEditingRenderRouteHandlers', () => {
       expect(requestUrlArg.pathname).to.equal('/custom/path/styleguide');
     });
 
+    it('should return 400 for an absolute route', async () => {
+      const absoluteRoutes = [
+        'https://evil.example/path',
+        '//evil.example/path',
+        '///evil.example',
+      ];
+
+      for (const route of absoluteRoutes) {
+        getEditingRequestHtmlStub.resetHistory();
+        (globalThis as any).Response.redirect.resetHistory();
+        req.nextUrl!.searchParams = mockSearchParams({
+          [QUERY_PARAM_EDITING_SECRET]: secret,
+          mode: 'edit',
+          route,
+          sc_itemid: '{11111111-1111-1111-1111-111111111111}',
+          sc_lang: 'en',
+          sc_site: 'website',
+        });
+
+        const res = await handlers.GET(req as NextRequest);
+
+        expect(res.status, route).to.equal(400);
+        const responseBody = JSON.parse(res.body);
+        expect(responseBody.html, route).to.equal(
+          '<html><body>Invalid route. Only relative paths are allowed.</body></html>'
+        );
+        expect(getEditingRequestHtmlStub, route).to.not.have.been.called;
+        expect((globalThis as any).Response.redirect, route).to.not.have.been.called;
+      }
+    });
+
+    it('should return 400 when resolvePageUrl returns a non-relative route', async () => {
+      const absoluteHandlers = editingRenderRouteHandlerModule.createEditingRenderRouteHandlers({
+        resolvePageUrl: () => '/\\evil.example',
+      });
+
+      const res = await absoluteHandlers.GET(req as NextRequest);
+
+      expect(res.status).to.equal(400);
+      expect(getEditingRequestHtmlStub).to.not.have.been.called;
+      expect((globalThis as any).Response.redirect).to.not.have.been.called;
+    });
+
     it('should handle request with special characters in route', async () => {
       req.nextUrl!.searchParams = mockSearchParams({
         [QUERY_PARAM_EDITING_SECRET]: secret,

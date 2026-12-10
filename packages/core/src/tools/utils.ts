@@ -155,11 +155,11 @@ export const getEnforcedCorsHeaders = ({
  */
 export const isRegexOrUrl = (input: string): 'regex' | 'url' => {
   // Remove the trailing slash.
-  input = input.slice(0, -1);
+  input = input.endsWith('/') ? input.slice(0, -1) : input;
 
   // Check if the string resembles a URL.
   const isUrlLike =
-    /^\/[a-zA-Z0-9\-\/]+(\?([a-zA-Z0-9\-_]+=[a-zA-Z0-9\-_]+)(&[a-zA-Z0-9\-_]+=[a-zA-Z0-9\-_]+)*)?$/.test(
+    /^\/[a-zA-Z0-9\-\/]+(\?([a-zA-Z0-9\-_]+=[a-zA-Z0-9\-_]+)(&[a-zA-Z0-9\-_]+=[a-zA-Z0-9\-_]+)*)?(#[a-zA-Z0-9\-_]*)?$/.test(
       input
     );
 

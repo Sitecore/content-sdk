@@ -1,5 +1,18 @@
 # @sitecore-content-sdk/angular
 
+## 1.2.0
+
+### Minor Changes
+
+- Ensure a separation of client and server (node-related) logic in default export path ([6f5bddd](https://github.com/sitecore/content-sdk/commit/6f5bddd4d4ce0968a6d6b6d53d0aea1d6db9d5d0))
+
+### Patch Changes
+
+- Apply stricter origin verifications for Design Library messages, limiting them to frame parent only. ([64a292f](https://github.com/sitecore/content-sdk/commit/64a292ff6cc33bcaa7a73fc54ec9b97e8ac8872a))
+- Harden editing secret handling. An invalid editing secret no longer writes the sent or expected secret to debug logs. The message now points to the `SITECORE_EDITING_SECRET` environment variable on the editing host. The editing secret query parameter is also redacted from the request details logged when an editing render, FEAAS render, config or experimental features request starts. Editing and revalidate secrets are now compared in constant time (`crypto.timingSafeEqual`) to prevent timing attacks. ([ae8b737](https://github.com/sitecore/content-sdk/commit/ae8b73708863333e12f96bcac409715a63f7815b))
+- Refresh headers for editing requests ([3f2b144](https://github.com/sitecore/content-sdk/commit/3f2b144eff6378753522f88f5ab3d4995912ab99))
+- Remove `javascript:` URLs from `RichText` and from `Text` when `encode` is false, in React and in the Angular `*scRichText` and `*scText` directives. The surrounding HTML and text stay in place, and a removed URL is logged when the field renders. The Angular `*scLink` and `*scRouterLink` directives also omit `javascript:` hrefs, matching the React `Link` component. ([93d1a1b](https://github.com/sitecore/content-sdk/commit/93d1a1bd8edc0e5bc567d2bda99e8fa88b7e8859))
+
 ## 1.1.0
 
 ### Minor Changes
