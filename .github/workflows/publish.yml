@@ -147,7 +147,10 @@ jobs:
         if: steps.canary_snapshot.outputs.snapshot_publish == 'true'
         env:
           PR_NPM_TAG: ${{ steps.snapshot_tag.outputs.tag_pr }}
+          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
+          NPM_REGISTRY: ${{ secrets.NPM_REGISTRY }}
+          GITHUB_TOKEN: ${{ steps.generate-token.outputs.token }}
           npm_config_ignore_scripts: true # skip lifecycle scripts to avoid running build again during changeset:publish
         run: |
           NPM_TAG="ver1-canary"
-          yarn changeset:publish --tag $NPM_TAG --no-git-tag
+          yarn changeset:publish --tag ver1-canary --no-git-tag
