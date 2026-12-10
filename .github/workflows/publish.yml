@@ -90,7 +90,7 @@ jobs:
         uses: changesets/action@v1
         with:
           version: yarn csdk:prep-release
-          publish: yarn changeset:publish --tag latest
+          publish: yarn changeset:publish --tag ver1
           commit: '[release][ci] Version bump and changelog'
           title: ${{ github.ref_name == 'dev' && '[csdk] latest release' || format('[csdk] patch release - {0}', github.ref_name) }}
         env:
@@ -149,10 +149,5 @@ jobs:
           PR_NPM_TAG: ${{ steps.snapshot_tag.outputs.tag_pr }}
           npm_config_ignore_scripts: true # skip lifecycle scripts to avoid running build again during changeset:publish
         run: |
-          BRANCH_NAME="${{ github.ref_name }}"
-          if [[ "$BRANCH_NAME" =~ ^release/ ]]; then
-            NPM_TAG="legacy-canary"
-          else
-            NPM_TAG="canary"
-          fi
+          NPM_TAG="ver1-canary"
           yarn changeset:publish --tag $NPM_TAG --no-git-tag
