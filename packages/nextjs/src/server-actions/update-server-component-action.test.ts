@@ -267,7 +267,6 @@ describe('Server Component Actions', () => {
           uid: 'test-uid-789',
           rendering: undefined,
           generatedComponentData: fetchedGeneratedComponentData,
-          error: undefined,
         }
       );
 

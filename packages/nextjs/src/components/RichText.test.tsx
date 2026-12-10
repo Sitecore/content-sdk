@@ -1,7 +1,8 @@
 ﻿/* eslint-disable react-hooks/rules-of-hooks */
 /* eslint-disable @typescript-eslint/no-non-null-assertion */
 import React, { ReactNode } from 'react';
-import { use, expect } from 'chai';
+import chai, { use } from 'chai';
+import chaiString from 'chai-string';
 import { NextRouter } from 'next/router';
 import { render } from '@testing-library/react';
 import { RouterContext } from 'next/dist/shared/lib/router-context.shared-runtime';
@@ -10,6 +11,7 @@ import { SinonSpy, spy } from 'sinon';
 import sinonChai from 'sinon-chai';
 
 use(sinonChai);
+const expect = chai.use(chaiString).expect;
 
 const Router = (): { push: SinonSpy } & Omit<NextRouter, 'push'> => ({
   pathname: '/',
