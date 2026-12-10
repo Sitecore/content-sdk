@@ -1,4 +1,4 @@
-import { isJavascriptUrl } from './utils';
+import { isJavascriptUrl } from '../utils/utils';
 
 const URL_ATTRIBUTE_PATTERN =
   /(\s)(href|src|action|formaction|poster|cite|background|xlink:href)(\s*=\s*)(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+))/gi;
