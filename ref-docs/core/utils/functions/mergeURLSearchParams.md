@@ -8,7 +8,7 @@
 
 > **mergeURLSearchParams**(`params1`, `params2`): `string`
 
-Defined in: [packages/core/src/utils/utils.ts:311](https://github.com/Sitecore/content-sdk/blob/6abeef6b2b33c73a5b10a8fa0fb239ec60287424/packages/core/src/utils/utils.ts#L311)
+Defined in: [packages/core/src/utils/utils.ts:311](https://github.com/Sitecore/content-sdk/blob/892e6b219b25d086b900f2c60290904509cfb24f/packages/core/src/utils/utils.ts#L311)
 
 Merges two URLSearchParams objects. If both objects contain the same key, the value from the second object overrides the first.
 

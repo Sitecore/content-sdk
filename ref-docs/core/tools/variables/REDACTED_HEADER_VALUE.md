@@ -8,7 +8,7 @@
 
 > `const` **REDACTED\_HEADER\_VALUE**: `"[redacted]"` = `'[redacted]'`
 
-Defined in: [packages/core/src/tools/redact-headers.ts:5](https://github.com/Sitecore/content-sdk/blob/6abeef6b2b33c73a5b10a8fa0fb239ec60287424/packages/core/src/tools/redact-headers.ts#L5)
+Defined in: [packages/core/src/tools/redact-headers.ts:5](https://github.com/Sitecore/content-sdk/blob/892e6b219b25d086b900f2c60290904509cfb24f/packages/core/src/tools/redact-headers.ts#L5)
 
 **`Internal`**
 
