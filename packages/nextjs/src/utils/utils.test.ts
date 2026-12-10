@@ -4,12 +4,53 @@ import sinon from 'sinon';
 import proxyquire from 'proxyquire';
 import { REWRITE_HEADER_NAME } from '../middleware/middleware';
 import { EDITING_SECRET_HEADER } from '../editing/constants';
-import { getEditingSecret, parseRewriteHeader } from './utils';
+import {
+  getEditingSecret,
+  parseRewriteHeader,
+  redactEditingSecret,
+  secretsEqual,
+} from './utils';
 
 describe('utils', () => {
   describe('getEditingSecret', () => {
     after(() => {
       delete process.env.SITECORE_EDITING_SECRET;
+    });
+
+    describe('secretsEqual', () => {
+      it('should return true for matching non-empty secrets', () => {
+        expect(secretsEqual('real-secret', 'real-secret')).to.be.true;
+      });
+
+      describe('redactEditingSecret', () => {
+        it('should replace the editing secret without mutating the input', () => {
+          const query = { secret: 'real-secret', route: '/home' };
+
+          expect(redactEditingSecret(query)).to.deep.equal({
+            secret: '[redacted]',
+            route: '/home',
+          });
+          expect(query.secret).to.equal('real-secret');
+        });
+
+        it('should return the original query when no editing secret is present', () => {
+          const query = { route: '/home' };
+
+          expect(redactEditingSecret(query)).to.equal(query);
+        });
+      });
+
+      it('should return false for different secrets', () => {
+        expect(secretsEqual('wrong-secret', 'real-secret')).to.be.false;
+        expect(secretsEqual('real-secret-longer', 'real-secret')).to.be.false;
+      });
+
+      it('should fail closed for empty or non-string received secrets', () => {
+        expect(secretsEqual('', 'real-secret')).to.be.false;
+        expect(secretsEqual(['real-secret'], 'real-secret')).to.be.false;
+        expect(secretsEqual('real-secret', '')).to.be.false;
+        expect(secretsEqual('real-secret', undefined)).to.be.false;
+      });
     });
 
     it('should throw if env variable missing', () => {

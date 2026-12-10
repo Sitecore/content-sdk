@@ -1,4 +1,9 @@
-﻿import { isEditorActive, resetEditorChromes } from '@sitecore-content-sdk/core/editing';
+﻿import {
+  isEditorActive,
+  QUERY_PARAM_EDITING_SECRET,
+  resetEditorChromes,
+} from '@sitecore-content-sdk/core/editing';
+import { createHash, timingSafeEqual } from 'crypto';
 import { GetServerSidePropsContext, GetStaticPropsContext } from 'next';
 import { REWRITE_HEADER_NAME } from '../middleware/middleware';
 import { EDITING_SECRET_HEADER } from '../editing/constants';
@@ -50,6 +55,40 @@ export const getEditingSecret = (): string => {
 };
 
 /**
+ * Compares two secrets in constant time.
+ * @param {unknown} received - The secret received with the request.
+ * @param {string | null} [expected] - The configured secret.
+ * @returns {boolean} True when both secrets are non-empty and equal.
+ * @internal
+ */
+export const secretsEqual = (received: unknown, expected?: string | null): boolean => {
+  if (typeof received !== 'string' || !received || !expected) {
+    return false;
+  }
+
+  const receivedHash = createHash('sha256').update(received).digest();
+  const expectedHash = createHash('sha256').update(expected).digest();
+
+  return timingSafeEqual(receivedHash, expectedHash);
+};
+
+/**
+ * Returns a copy of query parameters with the editing secret redacted.
+ * @param {object} [query] Editing request query parameters.
+ * @returns {object} Query parameters with the editing secret redacted.
+ * @internal
+ */
+export const redactEditingSecret = (
+  query?: Record<string, unknown>
+): Record<string, unknown> | undefined => {
+  if (!query || !(QUERY_PARAM_EDITING_SECRET in query)) {
+    return query;
+  }
+
+  return { ...query, [QUERY_PARAM_EDITING_SECRET]: '[redacted]' };
+};
+
+/**
  * Reads the raw configured editing secret without throwing.
  * Empty and whitespace-only values are treated as unset.
  * @returns The trimmed `SITECORE_EDITING_SECRET` value, or an empty string when unset.
@@ -83,7 +122,7 @@ export const getEditingRequestHeaders = async (): Promise<Headers | null> => {
 export const isDesignLibraryAuthorizedFromHeaders = async (): Promise<boolean> => {
   const headerList = await getEditingRequestHeaders();
   const envSecret = getEditingSecret();
-  return envSecret === headerList?.get(EDITING_SECRET_HEADER);
+  return secretsEqual(headerList?.get(EDITING_SECRET_HEADER), envSecret);
 };
 
 /**

@@ -7,7 +7,7 @@ import { debug } from '@sitecore-content-sdk/core';
 import { Metadata } from '@sitecore-content-sdk/core/editing';
 import { getEnforcedCorsHeaders } from '@sitecore-content-sdk/core/utils';
 import { EditMode } from '@sitecore-content-sdk/core/layout';
-import { getEditingSecret } from '../utils/utils';
+import { getEditingSecret, secretsEqual } from '../utils/utils';
 import { ComponentMap } from '@sitecore-content-sdk/react';
 import { NextjsContentSdkComponent } from '../sharedTypes/component-props';
 
@@ -68,11 +68,9 @@ export const createEditingConfigRouteHandler = (options: EditingConfigRouteHandl
         });
       }
 
-      if (secret !== getEditingSecret()) {
+      if (!secretsEqual(secret, getEditingSecret())) {
         debug.editing(
-          'invalid editing secret - sent "%s" expected "%s"',
-          secret,
-          getEditingSecret()
+          'invalid editing secret - check SITECORE_EDITING_SECRET on the editing host'
         );
 
         return new Response(JSON.stringify({ message: 'Missing or invalid editing secret' }), {

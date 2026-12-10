@@ -7,7 +7,7 @@ import {
   EditingRenderQueryParams,
 } from '@sitecore-content-sdk/core/editing';
 import { LayoutServicePageState } from '@sitecore-content-sdk/core/layout';
-import { getEditingSecret } from '../utils/utils';
+import { getEditingSecret, redactEditingSecret, secretsEqual } from '../utils/utils';
 import { RenderMiddlewareBase } from './render-middleware';
 import { getEnforcedCorsHeaders } from '@sitecore-content-sdk/core/utils';
 import {
@@ -77,7 +77,7 @@ export class EditingRenderMiddleware extends RenderMiddlewareBase {
 
     debug.editing('editing render middleware start: %o', {
       method,
-      query,
+      query: redactEditingSecret(query),
       headers,
       body,
     });
@@ -103,8 +103,10 @@ export class EditingRenderMiddleware extends RenderMiddlewareBase {
 
     // Validate secret
     const secret = query[QUERY_PARAM_EDITING_SECRET];
-    if (secret !== getEditingSecret()) {
-      debug.editing('invalid editing secret - sent "%s" expected "%s"', secret, getEditingSecret());
+    if (!secretsEqual(secret, getEditingSecret())) {
+      debug.editing(
+        'invalid editing secret - check SITECORE_EDITING_SECRET on the editing host'
+      );
       return res.status(401).json({
         html: INVALID_SECRET_HTML_MESSAGE,
       });

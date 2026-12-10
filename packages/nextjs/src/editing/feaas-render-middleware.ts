@@ -5,7 +5,7 @@ import {
   QUERY_PARAM_EDITING_SECRET,
   INVALID_SECRET_HTML_MESSAGE,
 } from '@sitecore-content-sdk/core/editing';
-import { getEditingSecret } from '../utils/utils';
+import { getEditingSecret, redactEditingSecret, secretsEqual } from '../utils/utils';
 import { RenderMiddlewareBase } from './render-middleware';
 import { enforceCors } from '@sitecore-content-sdk/core/utils';
 
@@ -55,7 +55,7 @@ export class FEAASRenderMiddleware extends RenderMiddlewareBase {
 
     debug.editing('feaas render middleware start: %o', {
       method,
-      query,
+      query: redactEditingSecret(query),
       headers,
     });
 
@@ -78,8 +78,10 @@ export class FEAASRenderMiddleware extends RenderMiddlewareBase {
 
     // Validate secret
     const secret = query[QUERY_PARAM_EDITING_SECRET];
-    if (secret !== getEditingSecret()) {
-      debug.editing('invalid editing secret - sent "%s" expected "%s"', secret, getEditingSecret());
+    if (!secretsEqual(secret, getEditingSecret())) {
+      debug.editing(
+        'invalid editing secret - check SITECORE_EDITING_SECRET on the editing host'
+      );
       return res.status(401).send(INVALID_SECRET_HTML_MESSAGE);
     }
 

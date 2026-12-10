@@ -9,7 +9,7 @@ import {
 import { getEnforcedCorsHeaders } from '@sitecore-content-sdk/core/utils';
 import { LayoutServicePageState } from '@sitecore-content-sdk/core/layout';
 import { NextRequest } from 'next/server';
-import { getEditingSecret } from '../utils/utils';
+import { getEditingSecret, redactEditingSecret, secretsEqual } from '../utils/utils';
 import { draftMode, cookies as nextCokies } from 'next/headers';
 import {
   mapEditingParams,
@@ -84,12 +84,10 @@ export const createEditingRenderRouteHandlers = (options: EditingHandlerOptions)
 
   const validateEditingSecret = (receivedSecret: string) => {
     const editingSecret = getEditingSecret();
-    const secretIsvalid = editingSecret === receivedSecret;
+    const secretIsvalid = secretsEqual(receivedSecret, editingSecret);
     if (!secretIsvalid) {
       debug.editing(
-        'invalid editing secret - sent "%s" expected "%s"',
-        receivedSecret,
-        editingSecret
+        'invalid editing secret - check SITECORE_EDITING_SECRET on the editing host'
       );
     }
 
@@ -124,7 +122,7 @@ export const createEditingRenderRouteHandlers = (options: EditingHandlerOptions)
 
     debug.editing('editing render handler start: %o', {
       method,
-      query,
+      query: redactEditingSecret(query),
       headers,
     });
 
