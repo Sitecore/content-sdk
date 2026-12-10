@@ -1,5 +1,6 @@
 ﻿import { SITE_KEY, SiteInfo, SiteResolver } from '@sitecore-content-sdk/core/site';
 import { debug, GraphQLRequestClientFactory } from '@sitecore-content-sdk/core';
+import { redactSensitiveHeaders } from '@sitecore-content-sdk/core/tools';
 import { NextRequest, NextFetchEvent, NextResponse } from 'next/server';
 import {
   createGraphQLClientFactory,
@@ -130,7 +131,7 @@ export abstract class MiddlewareBase extends Middleware {
   protected extractDebugHeaders(incomingHeaders: Headers) {
     const headers = {} as { [key: string]: string };
     incomingHeaders.forEach((value, key) => (headers[key] = value));
-    return headers;
+    return redactSensitiveHeaders(headers) as { [key: string]: string };
   }
 
   /**

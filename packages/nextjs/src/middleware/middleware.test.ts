@@ -290,10 +290,12 @@ describe('MiddlewareBase', () => {
     const headers = new Headers({});
     headers.set('foo', 'net');
     headers.set('bar', 'one');
+    headers.set('x-sitecore-editing-secret', 'top-secret');
 
     expect(middleware['extractDebugHeaders'](headers)).to.deep.equal({
       foo: 'net',
       bar: 'one',
+      'x-sitecore-editing-secret': '[redacted]',
     });
   });
 

@@ -258,6 +258,26 @@ describe('NativeDataFetcher', () => {
       expect(debug.http.log, 'request and response log').to.be.called.twice;
     });
 
+    it('should redact the editing secret from debug logs without changing the request', async () => {
+      spy.restore(global, 'Headers');
+      const fetcher = new NativeDataFetcher();
+
+      spy.on(global, 'fetch', mockFetch(200));
+
+      await fetcher.fetch('http://test.com/api', {
+        headers: { 'x-sitecore-editing-secret': 'top-secret-value', 'x-other': 'visible' },
+      });
+
+      // @ts-expect-error chai-spies keeps recorded calls on the spy
+      const logged = JSON.stringify(debug.http.log.__spy.calls);
+      expect(logged).to.not.contain('top-secret-value');
+      expect(logged).to.contain('[redacted]');
+      expect(logged).to.contain('visible');
+      expect(new Headers(fetchInit?.headers).get('x-sitecore-editing-secret')).to.equal(
+        'top-secret-value'
+      );
+    });
+
     it('should debug log request and response error', async () => {
       const fetcher = new NativeDataFetcher();
 

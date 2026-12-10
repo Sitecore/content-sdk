@@ -14,6 +14,7 @@ export { getComponentSpec, getComponentSpecUrl } from './codegen/component-gener
 export * from './templating';
 export * from './auth/models';
 export { isJavascriptUrl } from '../utils/utils';
+export { redactSensitiveHeaders, REDACTED_HEADER_VALUE } from './redact-headers';
 export {
   omitJavascriptUrls,
   getOmittedJavascriptUrlMessage,
