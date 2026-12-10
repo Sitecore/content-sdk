@@ -6,7 +6,7 @@
 
 # Class: PreviewMiddleware
 
-Defined in: [nextjs/src/middleware/preview-middleware.ts:21](https://github.com/Sitecore/content-sdk/blob/892e6b219b25d086b900f2c60290904509cfb24f/packages/nextjs/src/middleware/preview-middleware.ts#L21)
+Defined in: [nextjs/src/middleware/preview-middleware.ts:21](https://github.com/Sitecore/content-sdk/blob/96d421017a0d4043f36212c879624eadad25a04b/packages/nextjs/src/middleware/preview-middleware.ts#L21)
 
 Middleware for preview requests. Acts as a gateway for preview requests.
 Currently it only supports internal editing hosts deployed on Sitecore AI.
@@ -21,7 +21,7 @@ Currently it only supports internal editing hosts deployed on Sitecore AI.
 
 > **new PreviewMiddleware**(`config`): `PreviewMiddleware`
 
-Defined in: [nextjs/src/middleware/preview-middleware.ts:24](https://github.com/Sitecore/content-sdk/blob/892e6b219b25d086b900f2c60290904509cfb24f/packages/nextjs/src/middleware/preview-middleware.ts#L24)
+Defined in: [nextjs/src/middleware/preview-middleware.ts:24](https://github.com/Sitecore/content-sdk/blob/96d421017a0d4043f36212c879624eadad25a04b/packages/nextjs/src/middleware/preview-middleware.ts#L24)
 
 #### Parameters
 
@@ -43,7 +43,7 @@ Defined in: [nextjs/src/middleware/preview-middleware.ts:24](https://github.com/
 
 > `protected` **client**: [`SitecoreClient`](../../client/classes/SitecoreClient.md)
 
-Defined in: [nextjs/src/middleware/preview-middleware.ts:22](https://github.com/Sitecore/content-sdk/blob/892e6b219b25d086b900f2c60290904509cfb24f/packages/nextjs/src/middleware/preview-middleware.ts#L22)
+Defined in: [nextjs/src/middleware/preview-middleware.ts:22](https://github.com/Sitecore/content-sdk/blob/96d421017a0d4043f36212c879624eadad25a04b/packages/nextjs/src/middleware/preview-middleware.ts#L22)
 
 ***
 
@@ -51,7 +51,7 @@ Defined in: [nextjs/src/middleware/preview-middleware.ts:22](https://github.com/
 
 > `protected` **config**: [`MiddlewareBaseConfig`](../type-aliases/MiddlewareBaseConfig.md)
 
-Defined in: [nextjs/src/middleware/middleware.ts:63](https://github.com/Sitecore/content-sdk/blob/892e6b219b25d086b900f2c60290904509cfb24f/packages/nextjs/src/middleware/middleware.ts#L63)
+Defined in: [nextjs/src/middleware/middleware.ts:63](https://github.com/Sitecore/content-sdk/blob/96d421017a0d4043f36212c879624eadad25a04b/packages/nextjs/src/middleware/middleware.ts#L63)
 
 #### Inherited from
 
@@ -63,7 +63,7 @@ Defined in: [nextjs/src/middleware/middleware.ts:63](https://github.com/Sitecore
 
 > `protected` **defaultHostname**: `string`
 
-Defined in: [nextjs/src/middleware/middleware.ts:60](https://github.com/Sitecore/content-sdk/blob/892e6b219b25d086b900f2c60290904509cfb24f/packages/nextjs/src/middleware/middleware.ts#L60)
+Defined in: [nextjs/src/middleware/middleware.ts:60](https://github.com/Sitecore/content-sdk/blob/96d421017a0d4043f36212c879624eadad25a04b/packages/nextjs/src/middleware/middleware.ts#L60)
 
 #### Inherited from
 
@@ -75,7 +75,7 @@ Defined in: [nextjs/src/middleware/middleware.ts:60](https://github.com/Sitecore
 
 > `protected` **siteResolver**: [`SiteResolver`](../../index/classes/SiteResolver.md)
 
-Defined in: [nextjs/src/middleware/middleware.ts:61](https://github.com/Sitecore/content-sdk/blob/892e6b219b25d086b900f2c60290904509cfb24f/packages/nextjs/src/middleware/middleware.ts#L61)
+Defined in: [nextjs/src/middleware/middleware.ts:61](https://github.com/Sitecore/content-sdk/blob/96d421017a0d4043f36212c879624eadad25a04b/packages/nextjs/src/middleware/middleware.ts#L61)
 
 #### Inherited from
 
@@ -87,7 +87,7 @@ Defined in: [nextjs/src/middleware/middleware.ts:61](https://github.com/Sitecore
 
 > `protected` **disabled**(`req`, `res`): `undefined` \| `boolean`
 
-Defined in: [nextjs/src/middleware/middleware.ts:114](https://github.com/Sitecore/content-sdk/blob/892e6b219b25d086b900f2c60290904509cfb24f/packages/nextjs/src/middleware/middleware.ts#L114)
+Defined in: [nextjs/src/middleware/middleware.ts:114](https://github.com/Sitecore/content-sdk/blob/96d421017a0d4043f36212c879624eadad25a04b/packages/nextjs/src/middleware/middleware.ts#L114)
 
 #### Parameters
 
@@ -110,7 +110,7 @@ Defined in: [nextjs/src/middleware/middleware.ts:114](https://github.com/Sitecor
 
 > `protected` **extractDebugHeaders**(`incomingHeaders`): `object`
 
-Defined in: [nextjs/src/middleware/middleware.ts:131](https://github.com/Sitecore/content-sdk/blob/892e6b219b25d086b900f2c60290904509cfb24f/packages/nextjs/src/middleware/middleware.ts#L131)
+Defined in: [nextjs/src/middleware/middleware.ts:131](https://github.com/Sitecore/content-sdk/blob/96d421017a0d4043f36212c879624eadad25a04b/packages/nextjs/src/middleware/middleware.ts#L131)
 
 Safely extract all headers for debug logging
 Necessary to avoid middleware issue https://github.com/vercel/next.js/issues/39765
@@ -137,7 +137,7 @@ Object with headers as key/value pairs
 
 > `protected` **getClientFactory**(`graphQLOptions`): [`GraphQLRequestClientFactory`](../../client/type-aliases/GraphQLRequestClientFactory.md)
 
-Defined in: [nextjs/src/middleware/middleware.ts:199](https://github.com/Sitecore/content-sdk/blob/892e6b219b25d086b900f2c60290904509cfb24f/packages/nextjs/src/middleware/middleware.ts#L199)
+Defined in: [nextjs/src/middleware/middleware.ts:199](https://github.com/Sitecore/content-sdk/blob/96d421017a0d4043f36212c879624eadad25a04b/packages/nextjs/src/middleware/middleware.ts#L199)
 
 #### Parameters
 
@@ -159,7 +159,7 @@ Defined in: [nextjs/src/middleware/middleware.ts:199](https://github.com/Sitecor
 
 > `protected` **getHostHeader**(`req`): `undefined` \| `string`
 
-Defined in: [nextjs/src/middleware/middleware.ts:167](https://github.com/Sitecore/content-sdk/blob/892e6b219b25d086b900f2c60290904509cfb24f/packages/nextjs/src/middleware/middleware.ts#L167)
+Defined in: [nextjs/src/middleware/middleware.ts:167](https://github.com/Sitecore/content-sdk/blob/96d421017a0d4043f36212c879624eadad25a04b/packages/nextjs/src/middleware/middleware.ts#L167)
 
 Extract 'host' header
 
@@ -183,7 +183,7 @@ Extract 'host' header
 
 > `protected` **getLanguage**(`req`, `res?`): `string`
 
-Defined in: [nextjs/src/middleware/middleware.ts:143](https://github.com/Sitecore/content-sdk/blob/892e6b219b25d086b900f2c60290904509cfb24f/packages/nextjs/src/middleware/middleware.ts#L143)
+Defined in: [nextjs/src/middleware/middleware.ts:143](https://github.com/Sitecore/content-sdk/blob/96d421017a0d4043f36212c879624eadad25a04b/packages/nextjs/src/middleware/middleware.ts#L143)
 
 Provides used language
 
@@ -210,7 +210,7 @@ language
 
 > `protected` **getLanguageFromHeader**(`res?`): `undefined` \| `string`
 
-Defined in: [nextjs/src/middleware/middleware.ts:159](https://github.com/Sitecore/content-sdk/blob/892e6b219b25d086b900f2c60290904509cfb24f/packages/nextjs/src/middleware/middleware.ts#L159)
+Defined in: [nextjs/src/middleware/middleware.ts:159](https://github.com/Sitecore/content-sdk/blob/96d421017a0d4043f36212c879624eadad25a04b/packages/nextjs/src/middleware/middleware.ts#L159)
 
 Extract language from locale header of the response
 set by LocaleMiddleware for app router application
@@ -237,7 +237,7 @@ language or undefined if not found
 
 > `protected` **getSite**(`req`, `res?`): [`SiteInfo`](../../index/type-aliases/SiteInfo.md)
 
-Defined in: [nextjs/src/middleware/middleware.ts:179](https://github.com/Sitecore/content-sdk/blob/892e6b219b25d086b900f2c60290904509cfb24f/packages/nextjs/src/middleware/middleware.ts#L179)
+Defined in: [nextjs/src/middleware/middleware.ts:179](https://github.com/Sitecore/content-sdk/blob/96d421017a0d4043f36212c879624eadad25a04b/packages/nextjs/src/middleware/middleware.ts#L179)
 
 Get site information. If site name is stored in cookie, use it, otherwise resolve by hostname
 - If site can't be resolved by site name cookie use default site info based on provided parameters
@@ -266,7 +266,7 @@ site information
 
 > **handle**(`req`, `res`): `Promise`\<`NextResponse`\<`unknown`\>\>
 
-Defined in: [nextjs/src/middleware/preview-middleware.ts:30](https://github.com/Sitecore/content-sdk/blob/892e6b219b25d086b900f2c60290904509cfb24f/packages/nextjs/src/middleware/preview-middleware.ts#L30)
+Defined in: [nextjs/src/middleware/preview-middleware.ts:30](https://github.com/Sitecore/content-sdk/blob/96d421017a0d4043f36212c879624eadad25a04b/packages/nextjs/src/middleware/preview-middleware.ts#L30)
 
 Handler method to execute middleware logic
 
@@ -291,7 +291,7 @@ Handler method to execute middleware logic
 
 > `protected` **isAppRouter**(`res`): `boolean`
 
-Defined in: [nextjs/src/middleware/middleware.ts:86](https://github.com/Sitecore/content-sdk/blob/892e6b219b25d086b900f2c60290904509cfb24f/packages/nextjs/src/middleware/middleware.ts#L86)
+Defined in: [nextjs/src/middleware/middleware.ts:86](https://github.com/Sitecore/content-sdk/blob/96d421017a0d4043f36212c879624eadad25a04b/packages/nextjs/src/middleware/middleware.ts#L86)
 
 Determines if the application is using the app router based on the locale header
 
@@ -317,7 +317,7 @@ true if app router is used
 
 > `protected` **isPrefetch**(`req`): `boolean`
 
-Defined in: [nextjs/src/middleware/middleware.ts:95](https://github.com/Sitecore/content-sdk/blob/892e6b219b25d086b900f2c60290904509cfb24f/packages/nextjs/src/middleware/middleware.ts#L95)
+Defined in: [nextjs/src/middleware/middleware.ts:95](https://github.com/Sitecore/content-sdk/blob/96d421017a0d4043f36212c879624eadad25a04b/packages/nextjs/src/middleware/middleware.ts#L95)
 
 Determines if the request is a Next.js (next/link) prefetch request
 
@@ -343,7 +343,7 @@ is prefetch
 
 > `protected` **isPreview**(`req`): `boolean`
 
-Defined in: [nextjs/src/middleware/middleware.ts:74](https://github.com/Sitecore/content-sdk/blob/892e6b219b25d086b900f2c60290904509cfb24f/packages/nextjs/src/middleware/middleware.ts#L74)
+Defined in: [nextjs/src/middleware/middleware.ts:74](https://github.com/Sitecore/content-sdk/blob/96d421017a0d4043f36212c879624eadad25a04b/packages/nextjs/src/middleware/middleware.ts#L74)
 
 Determines if mode is preview
 
@@ -369,7 +369,7 @@ is preview
 
 > `protected` **rewrite**(`rewritePath`, `req`, `res`, `skipHeader?`): `NextResponse`
 
-Defined in: [nextjs/src/middleware/middleware.ts:210](https://github.com/Sitecore/content-sdk/blob/892e6b219b25d086b900f2c60290904509cfb24f/packages/nextjs/src/middleware/middleware.ts#L210)
+Defined in: [nextjs/src/middleware/middleware.ts:210](https://github.com/Sitecore/content-sdk/blob/96d421017a0d4043f36212c879624eadad25a04b/packages/nextjs/src/middleware/middleware.ts#L210)
 
 Create a rewrite response
 

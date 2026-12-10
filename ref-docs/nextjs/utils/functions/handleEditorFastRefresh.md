@@ -8,7 +8,7 @@
 
 > **handleEditorFastRefresh**(`forceReload?`): `void`
 
-Defined in: [nextjs/src/utils/utils.ts:18](https://github.com/Sitecore/content-sdk/blob/892e6b219b25d086b900f2c60290904509cfb24f/packages/nextjs/src/utils/utils.ts#L18)
+Defined in: [nextjs/src/utils/utils.ts:18](https://github.com/Sitecore/content-sdk/blob/96d421017a0d4043f36212c879624eadad25a04b/packages/nextjs/src/utils/utils.ts#L18)
 
 Since Sitecore editors do not support Fast Refresh:
 1. Subscribe on events provided by webpack.

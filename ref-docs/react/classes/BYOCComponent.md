@@ -6,7 +6,7 @@
 
 # Class: BYOCComponent
 
-Defined in: [packages/react/src/components/FEaaS/BYOCWrapper.tsx:70](https://github.com/Sitecore/content-sdk/blob/892e6b219b25d086b900f2c60290904509cfb24f/packages/react/src/components/FEaaS/BYOCWrapper.tsx#L70)
+Defined in: [packages/react/src/components/FEaaS/BYOCWrapper.tsx:70](https://github.com/Sitecore/content-sdk/blob/96d421017a0d4043f36212c879624eadad25a04b/packages/react/src/components/FEaaS/BYOCWrapper.tsx#L70)
 
 BYOCComponent facilitate the rendering of external components. It manages potential errors,
 missing components, and customization of error messages or alternative rendering components.
@@ -25,7 +25,7 @@ component props
 
 > **new BYOCComponent**(`props`): `BYOCComponent`
 
-Defined in: [packages/react/src/components/FEaaS/BYOCWrapper.tsx:73](https://github.com/Sitecore/content-sdk/blob/892e6b219b25d086b900f2c60290904509cfb24f/packages/react/src/components/FEaaS/BYOCWrapper.tsx#L73)
+Defined in: [packages/react/src/components/FEaaS/BYOCWrapper.tsx:73](https://github.com/Sitecore/content-sdk/blob/96d421017a0d4043f36212c879624eadad25a04b/packages/react/src/components/FEaaS/BYOCWrapper.tsx#L73)
 
 #### Parameters
 
@@ -89,7 +89,7 @@ Defined in: packages/react/node\_modules/@types/react/index.d.ts:970
 
 > **state**: `Readonly`\<\{ `error?`: `Error`; \}\>
 
-Defined in: [packages/react/src/components/FEaaS/BYOCWrapper.tsx:71](https://github.com/Sitecore/content-sdk/blob/892e6b219b25d086b900f2c60290904509cfb24f/packages/react/src/components/FEaaS/BYOCWrapper.tsx#L71)
+Defined in: [packages/react/src/components/FEaaS/BYOCWrapper.tsx:71](https://github.com/Sitecore/content-sdk/blob/96d421017a0d4043f36212c879624eadad25a04b/packages/react/src/components/FEaaS/BYOCWrapper.tsx#L71)
 
 #### Overrides
 
@@ -152,7 +152,7 @@ Only kept in types for backwards compatibility. Will be removed in a future majo
 
 > **componentDidCatch**(`error`): `void`
 
-Defined in: [packages/react/src/components/FEaaS/BYOCWrapper.tsx:83](https://github.com/Sitecore/content-sdk/blob/892e6b219b25d086b900f2c60290904509cfb24f/packages/react/src/components/FEaaS/BYOCWrapper.tsx#L83)
+Defined in: [packages/react/src/components/FEaaS/BYOCWrapper.tsx:83](https://github.com/Sitecore/content-sdk/blob/96d421017a0d4043f36212c879624eadad25a04b/packages/react/src/components/FEaaS/BYOCWrapper.tsx#L83)
 
 Catches exceptions generated in descendant components. Unhandled exceptions will cause
 the entire component tree to unmount.
@@ -409,7 +409,7 @@ lifecycle events from running.
 
 > **render**(): `Element`
 
-Defined in: [packages/react/src/components/FEaaS/BYOCWrapper.tsx:87](https://github.com/Sitecore/content-sdk/blob/892e6b219b25d086b900f2c60290904509cfb24f/packages/react/src/components/FEaaS/BYOCWrapper.tsx#L87)
+Defined in: [packages/react/src/components/FEaaS/BYOCWrapper.tsx:87](https://github.com/Sitecore/content-sdk/blob/96d421017a0d4043f36212c879624eadad25a04b/packages/react/src/components/FEaaS/BYOCWrapper.tsx#L87)
 
 #### Returns
 
@@ -608,7 +608,7 @@ this from being invoked.
 
 > `static` **getDerivedStateFromError**(`error`): `object`
 
-Defined in: [packages/react/src/components/FEaaS/BYOCWrapper.tsx:78](https://github.com/Sitecore/content-sdk/blob/892e6b219b25d086b900f2c60290904509cfb24f/packages/react/src/components/FEaaS/BYOCWrapper.tsx#L78)
+Defined in: [packages/react/src/components/FEaaS/BYOCWrapper.tsx:78](https://github.com/Sitecore/content-sdk/blob/96d421017a0d4043f36212c879624eadad25a04b/packages/react/src/components/FEaaS/BYOCWrapper.tsx#L78)
 
 #### Parameters
 
