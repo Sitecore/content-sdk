@@ -1,6 +1,7 @@
 ﻿'use client';
-import React, { RefAttributes, forwardRef } from 'react';
+import React, { RefAttributes, forwardRef, useEffect } from 'react';
 import { FieldMetadata, isFieldValueEmpty } from '@sitecore-content-sdk/core/layout';
+import { isJavascriptUrl } from '@sitecore-content-sdk/core/tools';
 import { withFieldMetadata } from '../enhancers/withFieldMetadata';
 import { withEmptyFieldEditingComponent } from '../enhancers/withEmptyFieldEditingComponent';
 import { DefaultEmptyFieldEditingComponentText } from './DefaultEmptyFieldEditingComponents';
@@ -56,28 +57,36 @@ export const Link: React.FC<LinkProps> = withFieldMetadata<LinkProps, HTMLAnchor
   withEmptyFieldEditingComponent<LinkProps, HTMLAnchorElement>(
     forwardRef<HTMLAnchorElement, LinkProps>(
       // eslint-disable-next-line no-unused-vars
-      ({ field, editable = true, showLinkTextWithChildrenPresent, ...otherProps }, ref) => {
+      ({ field, editable = true, showLinkTextWithChildrenPresent, href: hrefProp, ...otherProps }, ref) => {
         const children = otherProps.children as React.ReactNode;
         const dynamicField: LinkField | LinkFieldValue = field;
+        const isEmptyField = isFieldValueEmpty(dynamicField);
+        const link = !isEmptyField
+          ? (dynamicField as LinkFieldValue).href
+            ? (field as LinkFieldValue)
+            : (dynamicField as LinkField).value
+          : undefined;
+        const anchor = link && link.linktype !== 'anchor' && link.anchor ? `#${link.anchor}` : '';
+        const querystring = link?.querystring ? `?${link.querystring}` : '';
+        const fieldHref = link ? `${link.href}${querystring}${anchor}` : undefined;
+        const resolvedHref = hrefProp ?? fieldHref;
+        const blockedHref =
+          typeof resolvedHref === 'string' && isJavascriptUrl(resolvedHref) ? resolvedHref : undefined;
 
-        if (isFieldValueEmpty(dynamicField)) {
+        useEffect(() => {
+          if (blockedHref) {
+            console.error(
+              `Link blocked a javascript: URL ("${blockedHref}"). The link text is rendered without an href.`
+            );
+          }
+        }, [blockedHref]);
+
+        if (isEmptyField || !link) {
           return null;
         }
-
-        // handle link directly on field for forgetful devs
-        const link = (dynamicField as LinkFieldValue).href
-          ? (field as LinkFieldValue)
-          : (dynamicField as LinkField).value;
-
-        if (!link) {
-          return null;
-        }
-
-        const anchor = link.linktype !== 'anchor' && link.anchor ? `#${link.anchor}` : '';
-        const querystring = link.querystring ? `?${link.querystring}` : '';
 
         const anchorAttrs: { [attr: string]: unknown } = {
-          href: `${link.href}${querystring}${anchor}`,
+          ...(blockedHref ? {} : { href: resolvedHref }),
           className: link.class,
           title: link.title,
           target: link.target,

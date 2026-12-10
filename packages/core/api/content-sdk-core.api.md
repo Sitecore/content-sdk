@@ -391,6 +391,9 @@ export type EditingOptions = {
     site?: string;
 };
 
+// @internal
+export function getOmittedJavascriptUrlMessage(url: string): string;
+
 // @public
 export type EditingPreviewData = {
     site: string;
@@ -838,6 +841,9 @@ export const isEditorActive: () => boolean;
 export function isFieldValueEmpty(field: GenericFieldValue | Partial<Field> | null | undefined): field is null | undefined;
 
 // @public
+export function isJavascriptUrl(url: string): boolean;
+
+// @public
 export const isRegexOrUrl: (input: string) => "regex" | "url";
 
 // @public
@@ -1111,6 +1117,15 @@ export type PersonalizeServiceConfig = CacheOptions & {
     scope?: string;
     fetch?: typeof fetch;
     clientFactory: GraphQLRequestClientFactory;
+};
+
+// @internal
+export function omitJavascriptUrls(html: string): OmitJavascriptUrlsResult;
+
+// @internal
+export type OmitJavascriptUrlsResult = {
+    html: string;
+    omittedUrls: string[];
 };
 
 // @public
