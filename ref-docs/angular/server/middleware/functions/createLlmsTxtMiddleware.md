@@ -8,7 +8,7 @@
 
 > **createLlmsTxtMiddleware**(`options`): [`ExpressMiddleware`](../type-aliases/ExpressMiddleware.md)
 
-Defined in: [packages/angular/src/server/middleware/llms-txt-middleware.ts:26](https://github.com/Sitecore/content-sdk/blob/76dd502ab2652f4c4f2692909320eea3c3be7a51/packages/angular/src/server/middleware/llms-txt-middleware.ts#L26)
+Defined in: [packages/angular/src/server/middleware/llms-txt-middleware.ts:26](https://github.com/Sitecore/content-sdk/blob/6dbc8e69894a90d8af290864d7c54b64ecbb4c9d/packages/angular/src/server/middleware/llms-txt-middleware.ts#L26)
 
 llms.txt handler for Express. Mount at `/llms.txt`.
 Serves the llms.txt content managed via SitecoreAI for the site resolved by host name.

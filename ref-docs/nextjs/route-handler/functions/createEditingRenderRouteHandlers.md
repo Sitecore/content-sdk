@@ -8,7 +8,7 @@
 
 > **createEditingRenderRouteHandlers**(`options`): `object`
 
-Defined in: [nextjs/src/route-handler/editing-render-route-handler.ts:72](https://github.com/Sitecore/content-sdk/blob/76dd502ab2652f4c4f2692909320eea3c3be7a51/packages/nextjs/src/route-handler/editing-render-route-handler.ts#L72)
+Defined in: [nextjs/src/route-handler/editing-render-route-handler.ts:72](https://github.com/Sitecore/content-sdk/blob/6dbc8e69894a90d8af290864d7c54b64ecbb4c9d/packages/nextjs/src/route-handler/editing-render-route-handler.ts#L72)
 
 Creates a route handler for the editing render API route (e.g. '/api/editing/render')
 

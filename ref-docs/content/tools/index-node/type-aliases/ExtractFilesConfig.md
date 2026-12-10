@@ -8,7 +8,7 @@
 
 > **ExtractFilesConfig** = `object`
 
-Defined in: [content/src/tools/codegen/extract-files.ts:23](https://github.com/Sitecore/content-sdk/blob/76dd502ab2652f4c4f2692909320eea3c3be7a51/packages/content/src/tools/codegen/extract-files.ts#L23)
+Defined in: [content/src/tools/codegen/extract-files.ts:23](https://github.com/Sitecore/content-sdk/blob/6dbc8e69894a90d8af290864d7c54b64ecbb4c9d/packages/content/src/tools/codegen/extract-files.ts#L23)
 
 Configuration for the [extractFiles](../variables/extractFiles.md) build command.
 
@@ -18,7 +18,7 @@ Configuration for the [extractFiles](../variables/extractFiles.md) build command
 
 > `optional` **clientComponentMapPath?**: `string`
 
-Defined in: [content/src/tools/codegen/extract-files.ts:25](https://github.com/Sitecore/content-sdk/blob/76dd502ab2652f4c4f2692909320eea3c3be7a51/packages/content/src/tools/codegen/extract-files.ts#L25)
+Defined in: [content/src/tools/codegen/extract-files.ts:25](https://github.com/Sitecore/content-sdk/blob/6dbc8e69894a90d8af290864d7c54b64ecbb4c9d/packages/content/src/tools/codegen/extract-files.ts#L25)
 
 ***
 
@@ -26,7 +26,7 @@ Defined in: [content/src/tools/codegen/extract-files.ts:25](https://github.com/S
 
 > `optional` **componentMapPath?**: `string`
 
-Defined in: [content/src/tools/codegen/extract-files.ts:24](https://github.com/Sitecore/content-sdk/blob/76dd502ab2652f4c4f2692909320eea3c3be7a51/packages/content/src/tools/codegen/extract-files.ts#L24)
+Defined in: [content/src/tools/codegen/extract-files.ts:24](https://github.com/Sitecore/content-sdk/blob/6dbc8e69894a90d8af290864d7c54b64ecbb4c9d/packages/content/src/tools/codegen/extract-files.ts#L24)
 
 ***
 
@@ -34,7 +34,7 @@ Defined in: [content/src/tools/codegen/extract-files.ts:24](https://github.com/S
 
 > `optional` **customValidateDeployContext?**: () => `boolean`
 
-Defined in: [content/src/tools/codegen/extract-files.ts:48](https://github.com/Sitecore/content-sdk/blob/76dd502ab2652f4c4f2692909320eea3c3be7a51/packages/content/src/tools/codegen/extract-files.ts#L48)
+Defined in: [content/src/tools/codegen/extract-files.ts:48](https://github.com/Sitecore/content-sdk/blob/6dbc8e69894a90d8af290864d7c54b64ecbb4c9d/packages/content/src/tools/codegen/extract-files.ts#L48)
 
 Additional check that can only further restrict the built-in deploy context detection.
 Ignored when `enabled` is set.
@@ -53,7 +53,7 @@ Use `enabled` instead.
 
 > `optional` **enabled?**: `boolean` \| (() => `boolean`)
 
-Defined in: [content/src/tools/codegen/extract-files.ts:42](https://github.com/Sitecore/content-sdk/blob/76dd502ab2652f4c4f2692909320eea3c3be7a51/packages/content/src/tools/codegen/extract-files.ts#L42)
+Defined in: [content/src/tools/codegen/extract-files.ts:42](https://github.com/Sitecore/content-sdk/blob/6dbc8e69894a90d8af290864d7c54b64ecbb4c9d/packages/content/src/tools/codegen/extract-files.ts#L42)
 
 Controls whether code extraction runs in the current build.
 
@@ -82,7 +82,7 @@ extractFiles({ enabled: () => !!process.env.TF_BUILD })
 
 > `optional` **gatherCompanionFiles?**: (`componentFilePath`, `componentKey`) => [`ExtractedFile`](ExtractedFile.md)[]
 
-Defined in: [content/src/tools/codegen/extract-files.ts:54](https://github.com/Sitecore/content-sdk/blob/76dd502ab2652f4c4f2692909320eea3c3be7a51/packages/content/src/tools/codegen/extract-files.ts#L54)
+Defined in: [content/src/tools/codegen/extract-files.ts:54](https://github.com/Sitecore/content-sdk/blob/6dbc8e69894a90d8af290864d7c54b64ecbb4c9d/packages/content/src/tools/codegen/extract-files.ts#L54)
 
 Optional hook to gather additional source files a resolved component references
 externally (e.g. Angular `templateUrl` / `styleUrls`). Called once per resolved

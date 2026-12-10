@@ -6,7 +6,7 @@
 
 # Interface: PersonalizeGeolocation
 
-Defined in: [personalize/src/personalization/personalizer.ts:144](https://github.com/Sitecore/content-sdk/blob/76dd502ab2652f4c4f2692909320eea3c3be7a51/packages/personalize/src/personalization/personalizer.ts#L144)
+Defined in: [personalize/src/personalization/personalizer.ts:144](https://github.com/Sitecore/content-sdk/blob/6dbc8e69894a90d8af290864d7c54b64ecbb4c9d/packages/personalize/src/personalization/personalizer.ts#L144)
 
 An interface that describes the geolocation attributes.
 
@@ -16,7 +16,7 @@ An interface that describes the geolocation attributes.
 
 > `optional` **city?**: `string`
 
-Defined in: [personalize/src/personalization/personalizer.ts:150](https://github.com/Sitecore/content-sdk/blob/76dd502ab2652f4c4f2692909320eea3c3be7a51/packages/personalize/src/personalization/personalizer.ts#L150)
+Defined in: [personalize/src/personalization/personalizer.ts:150](https://github.com/Sitecore/content-sdk/blob/6dbc8e69894a90d8af290864d7c54b64ecbb4c9d/packages/personalize/src/personalization/personalizer.ts#L150)
 
 The site visitor's city.
 
@@ -28,7 +28,7 @@ Format: title case recommended.
 
 > `optional` **country?**: `string`
 
-Defined in: [personalize/src/personalization/personalizer.ts:156](https://github.com/Sitecore/content-sdk/blob/76dd502ab2652f4c4f2692909320eea3c3be7a51/packages/personalize/src/personalization/personalizer.ts#L156)
+Defined in: [personalize/src/personalization/personalizer.ts:156](https://github.com/Sitecore/content-sdk/blob/6dbc8e69894a90d8af290864d7c54b64ecbb4c9d/packages/personalize/src/personalization/personalizer.ts#L156)
 
 The site visitor's country.
 
@@ -40,7 +40,7 @@ Format: uppercase ISO 3166-1 alpha-2.
 
 > `optional` **region?**: `string`
 
-Defined in: [personalize/src/personalization/personalizer.ts:163](https://github.com/Sitecore/content-sdk/blob/76dd502ab2652f4c4f2692909320eea3c3be7a51/packages/personalize/src/personalization/personalizer.ts#L163)
+Defined in: [personalize/src/personalization/personalizer.ts:163](https://github.com/Sitecore/content-sdk/blob/6dbc8e69894a90d8af290864d7c54b64ecbb4c9d/packages/personalize/src/personalization/personalizer.ts#L163)
 
 The site visitor's region.
 Depends on the regional structure of the country.
