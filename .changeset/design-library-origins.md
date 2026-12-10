@@ -1,6 +1,4 @@
 ---
-'@sitecore-content-sdk/angular': patch
-'@sitecore-content-sdk/content': patch
 '@sitecore-content-sdk/react': patch
 '@sitecore-content-sdk/nextjs': patch
 ---

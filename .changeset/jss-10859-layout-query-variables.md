@@ -1,5 +1,4 @@
 ---
-'@sitecore-content-sdk/content': patch
 '@sitecore-content-sdk/core': patch
 ---
 
