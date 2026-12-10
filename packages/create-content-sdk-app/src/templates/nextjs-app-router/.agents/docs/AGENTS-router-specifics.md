@@ -6,7 +6,7 @@ Optional, on-demand detail. The compact guide is [AGENTS.md](../../AGENTS.md).
 
 - **URL shape:** `/[site]/[locale]/...path` (e.g. `/default/en`, `/default/en/about`). Site and locale are **in the path**; the Edge proxy rewrites incoming requests to this shape.
 - **Page component:** `src/app/[site]/[locale]/[[...path]]/page.tsx`. Receives `params: Promise<{ site, locale, path? }>`. Use `await params`; pass `site` and `locale` to `client.getPage(path ?? [], { site, locale })`.
-- **Layout hierarchy:** `app/layout.tsx` → `app/[site]/layout.tsx` (per-site; runs Bootstrap with `siteName={site}` and `draftMode()`) → `app/[site]/[locale]/[[...path]]/layout.tsx` (calls `setCachedPageParams({ site, locale })` for SSG-safe segment not-found) → page. Do not put site/locale-specific data fetching in the root layout; use the `[site]` or segment layout.
+- **Layout hierarchy:** `app/layout.tsx` (pass-through; imports global CSS) → `app/[site]/layout.tsx` (per-site; runs Bootstrap with `siteName={site}` and `draftMode()`) → `app/[site]/[locale]/layout.tsx` (renders `<html lang={locale}>`) → `app/[site]/[locale]/[[...path]]/layout.tsx` (calls `setCachedPageParams({ site, locale })` for SSG-safe segment not-found) → page. Do not put site/locale-specific data fetching in the root layout; use the `[site]` or segment layout. The root layout cannot read `[locale]`, so it must not render `<html>`.
 
 ## i18n (next-intl)
 
@@ -42,8 +42,8 @@ Optional, on-demand detail. The compact guide is [AGENTS.md](../../AGENTS.md).
 ## Not-found and error page
 
 - **Segment not-found:** `src/app/[site]/[locale]/[[...path]]/not-found.tsx`. Uses `getCachedPageParams()` from `@sitecore-content-sdk/nextjs` (set by segment `layout.tsx` via `setCachedPageParams`), then `client.getErrorPage(ErrorPage.NotFound, { site, locale })` and renders layout if a page is returned. **Do not** call `headers()` in segment not-found — it opts out of SSG.
-- **Root not-found:** `src/app/not-found.tsx` — falls back to `scConfig.defaultSite` / `scConfig.defaultLanguage` when set.
-- **Root global error:** `src/app/global-error.tsx` is a Client Component (`'use client'`) that fetches `client.getErrorPage(ErrorPage.InternalServerError, ...)` on the client. It renders the page with `src/Layout.client.tsx` (client component map only) — **do not** import `src/Layout.tsx` there, because that would pull the server component map into the client bundle.
+- **Root not-found:** `src/app/not-found.tsx` — falls back to `scConfig.defaultSite` / `scConfig.defaultLanguage` when set. Renders its own `<html lang={defaultLanguage}>` and `<body>` because it is not wrapped by the locale layout and receives no route params, so the route locale is unknown.
+- **Root global error:** `src/app/global-error.tsx` is a Client Component (`'use client'`) that fetches `client.getErrorPage(ErrorPage.InternalServerError, ...)` on the client. It renders the page with `src/Layout.client.tsx` (client component map only) — **do not** import `src/Layout.tsx` there, because that would pull the server component map into the client bundle. It also renders its own `<html>` and `<body>`, because `global-error` replaces the root layout.
 
 ## API route handlers
 
