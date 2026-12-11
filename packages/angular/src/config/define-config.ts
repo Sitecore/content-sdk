@@ -67,9 +67,12 @@ export interface AngularSitecoreConfigInput extends Omit<SitecoreConfigInput, 'm
      */
     useCookieResolution?: (req?: ExpressRequest, res?: ExpressResponse) => boolean;
     /**
-     * When this returns true, the `sc_site` query parameter selects the site for the current request.
-     * Defaults to enabled. Set this to `() => false` to ignore `?sc_site=`.
-     * `useCookieResolution` returning true still allows the query.
+     * Controls whether the `sc_site` query string parameter is honored when resolving the site.
+     * When this returns true and `?sc_site=` is present, its value is used as the site for the
+     * current request. When it returns false, `?sc_site=` is ignored and the site is resolved as
+     * usual: `sc_site` cookie (only if `useCookieResolution` allows it), then hostname, then
+     * `defaultSite`. `?sc_site=` is still honored when `useCookieResolution` returns true.
+     * Does not affect editing or preview requests.
      * @default true
      */
     useQueryResolution?: (req?: ExpressRequest, res?: ExpressResponse) => boolean;
@@ -135,10 +138,6 @@ export function defineConfig(
     ...clientEnv,
     ...getProcessEnv(),
   });
-
-  if (scConfig.multisite && !config.multisite?.useQueryResolution) {
-    scConfig.multisite.useQueryResolution = scConfig.multisite.useQueryResolution ?? (() => true);
-  }
 
   const locales = resolveLocales(angular?.locales ?? [], scConfig.defaultLanguage);
 

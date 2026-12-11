@@ -139,37 +139,6 @@ describe('defineConfig', () => {
     expect(result.angular.linkPrefetch).toEqual({ mode: 'off', delayMs: 100 });
   });
 
-  it('defaults useQueryResolution to enabled when content config omits it', () => {
-    vi.spyOn(contentConfig, 'defineConfig').mockReturnValue({
-      defaultLanguage: 'en',
-      redirects: { enabled: true, locales: [] },
-      multisite: { enabled: true, useCookieResolution: () => false },
-    } as unknown as contentConfig.SitecoreConfig);
-
-    const result = defineConfig({});
-
-    expect(result.multisite.useQueryResolution()).toBe(true);
-  });
-
-  it('keeps an explicit useQueryResolution override', () => {
-    const useQueryResolution = () => false;
-    vi.spyOn(contentConfig, 'defineConfig').mockImplementation((input) => {
-      return {
-        defaultLanguage: 'en',
-        redirects: { enabled: true, locales: [] },
-        multisite: {
-          enabled: true,
-          useCookieResolution: () => false,
-          useQueryResolution: input?.multisite?.useQueryResolution,
-        },
-      } as unknown as contentConfig.SitecoreConfig;
-    });
-
-    const result = defineConfig({ multisite: { useQueryResolution } });
-
-    expect(result.multisite.useQueryResolution).toBe(useQueryResolution);
-  });
-
   it('should apply linkPrefetch defaults independently per field', () => {
     vi.spyOn(contentConfig, 'defineConfig').mockReturnValue({
       defaultLanguage: 'en',

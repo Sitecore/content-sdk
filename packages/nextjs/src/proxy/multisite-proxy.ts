@@ -124,7 +124,8 @@ export class MultisiteProxy extends ProxyBase {
           this.config.useCookieResolution && this.config.useCookieResolution(req)
         );
         const allowQuery = Boolean(
-          (this.config.useQueryResolution && this.config.useQueryResolution(req)) || allowCookie
+          (this.config.useQueryResolution ? this.config.useQueryResolution(req) : true) ||
+            allowCookie
         );
         siteName =
           (allowQuery && req.nextUrl.searchParams.get(SITE_KEY)) ||

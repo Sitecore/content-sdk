@@ -81,10 +81,23 @@ describe('createMultisiteMiddleware', () => {
     expect(res.cookie).toHaveBeenCalledWith(SITE_KEY, 'site-a', expect.any(Object));
   });
 
-  it('ignores the sc_site query parameter when resolution flags are omitted', () => {
+  it('resolves the sc_site query parameter when useQueryResolution is omitted', () => {
     const req = createReq({ query: { [SITE_KEY]: 'site-b' } });
     createMultisiteMiddleware(createOptions())(req, createRes(), next);
+    expect(req.scParams?.siteName).toBe('site-b');
+  });
+
+  it('ignores sc_site query and cookie when both resolution flags are disabled', () => {
+    const req = createReq({
+      query: { [SITE_KEY]: 'site-b' },
+      cookies: { [SITE_KEY]: 'site-c' },
+    });
+    const res = createRes();
+    createMultisiteMiddleware(
+      createOptions({ useCookieResolution: () => false, useQueryResolution: () => false })
+    )(req, res, next);
     expect(req.scParams?.siteName).toBe('site-a');
+    expect(res.cookie).toHaveBeenCalledWith(SITE_KEY, 'site-a', expect.any(Object));
   });
 
   it('resolves the site from the cookie when useCookieResolution allows it', () => {
@@ -155,10 +168,10 @@ describe('createMultisiteMiddleware', () => {
     expect(req.scParams).toBeUndefined();
   });
 
-  it('resolves the site from the site query parameter alias', () => {
+  it('ignores the unprefixed site query parameter', () => {
     const req = createReq({ query: { site: 'site-b' } });
     createMultisiteMiddleware(createOptions())(req, createRes(), next);
-    expect(req.scParams?.siteName).toBe('site-b');
+    expect(req.scParams?.siteName).toBe('site-a');
   });
 
   it('falls back to defaultSite when hostname resolves to an empty site name', () => {

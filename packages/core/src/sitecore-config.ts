@@ -147,10 +147,12 @@ export type SitecoreConfigInput = {
      */
     useCookieResolution?: (req?: RequestInit, res?: ResponseInit) => boolean;
     /**
-     * When this returns true, the `sc_site` query parameter selects the site for the current request.
-     * Defaults to enabled, so existing `?sc_site=` behavior is unchanged. Set this to `() => false`
-     * to ignore the query and resolve the site from the hostname. `useCookieResolution` returning
-     * true still allows the query.
+     * Controls whether the `sc_site` query string parameter is honored when resolving the site.
+     * When this returns true and `?sc_site=` is present, its value is used as the site for the
+     * current request. When it returns false, `?sc_site=` is ignored and the site is resolved as
+     * usual: `sc_site` cookie (only if `useCookieResolution` allows it), then hostname, then
+     * `defaultSite`. `?sc_site=` is still honored when `useCookieResolution` returns true.
+     * Does not affect editing or preview requests.
      * @default true
      */
     useQueryResolution?: (req?: RequestInit, res?: ResponseInit) => boolean;

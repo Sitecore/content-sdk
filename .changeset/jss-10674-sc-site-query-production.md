@@ -1,8 +1,8 @@
 ---
-'@sitecore-content-sdk/core': patch
-'@sitecore-content-sdk/content': patch
-'@sitecore-content-sdk/nextjs': patch
-'@sitecore-content-sdk/angular': patch
+'@sitecore-content-sdk/core': minor
+'@sitecore-content-sdk/content': minor
+'@sitecore-content-sdk/nextjs': minor
+'@sitecore-content-sdk/angular': minor
 ---
 
-`multisite.useQueryResolution` controls whether the `sc_site` query parameter can select the site for the current request. It defaults to enabled, so existing `?sc_site=` behavior is unchanged. Set it to `() => false` to ignore the query and resolve the site from the hostname. `useCookieResolution` still controls only whether the `sc_site` cookie is read back; when it returns true, the query is also accepted, because that query is what selects the site the cookie keeps.
+`multisite.useQueryResolution` controls whether the `sc_site` query parameter is honored for the current request. It defaults to enabled, so existing `?sc_site=` behavior is unchanged. Set it to `() => false` to ignore the query. Resolution then continues as usual: the `sc_site` cookie when `useCookieResolution` allows it, then the hostname. When `useCookieResolution` returns true, the query is still honored.

@@ -98,11 +98,10 @@ export function createMultisiteMiddleware(options: MultisiteMiddlewareOptions): 
         options.useCookieResolution && options.useCookieResolution(req)
       );
       const allowQuery = Boolean(
-        (options.useQueryResolution && options.useQueryResolution(req)) || allowCookie
+        (options.useQueryResolution ? options.useQueryResolution(req) : true) || allowCookie
       );
       resolvedSite =
         (allowQuery && (query[SITE_KEY] as string | undefined)) ||
-        (query.site as string | undefined) ||
         (allowCookie && (data.cookies?.[SITE_KEY] as string | undefined)) ||
         siteResolver.getByHost(hostname).name;
 
