@@ -8,7 +8,7 @@
 
 > **SitecoreConfigInput** = `object`
 
-Defined in: [packages/core/src/sitecore-config.ts:15](https://github.com/Sitecore/content-sdk/blob/6dbc8e69894a90d8af290864d7c54b64ecbb4c9d/packages/core/src/sitecore-config.ts#L15)
+Defined in: [packages/core/src/sitecore-config.ts:15](https://github.com/Sitecore/content-sdk/blob/157dbfb7bd9ccf89ea1543033306d1847ebcc2ea/packages/core/src/sitecore-config.ts#L15)
 
 Type to be used as config input in sitecore.config
 
@@ -18,7 +18,7 @@ Type to be used as config input in sitecore.config
 
 > `optional` **api?**: `object`
 
-Defined in: [packages/core/src/sitecore-config.ts:21](https://github.com/Sitecore/content-sdk/blob/6dbc8e69894a90d8af290864d7c54b64ecbb4c9d/packages/core/src/sitecore-config.ts#L21)
+Defined in: [packages/core/src/sitecore-config.ts:21](https://github.com/Sitecore/content-sdk/blob/157dbfb7bd9ccf89ea1543033306d1847ebcc2ea/packages/core/src/sitecore-config.ts#L21)
 
 API settings required to connect to Sitecore.
 Both edge and local sets can be specified; the Content SDK app will choose
@@ -92,7 +92,7 @@ GraphQL endpoint path (appended to `apiHost` to form the full URL).
 
 > `optional` **defaultLanguage?**: `string`
 
-Defined in: [packages/core/src/sitecore-config.ts:66](https://github.com/Sitecore/content-sdk/blob/6dbc8e69894a90d8af290864d7c54b64ecbb4c9d/packages/core/src/sitecore-config.ts#L66)
+Defined in: [packages/core/src/sitecore-config.ts:66](https://github.com/Sitecore/content-sdk/blob/157dbfb7bd9ccf89ea1543033306d1847ebcc2ea/packages/core/src/sitecore-config.ts#L66)
 
 The default and fallback locale for your site.
 Ensure it aligns with the framework-specific settings used in your application.
@@ -103,7 +103,7 @@ Ensure it aligns with the framework-specific settings used in your application.
 
 > `optional` **defaultSite?**: `string`
 
-Defined in: [packages/core/src/sitecore-config.ts:70](https://github.com/Sitecore/content-sdk/blob/6dbc8e69894a90d8af290864d7c54b64ecbb4c9d/packages/core/src/sitecore-config.ts#L70)
+Defined in: [packages/core/src/sitecore-config.ts:70](https://github.com/Sitecore/content-sdk/blob/157dbfb7bd9ccf89ea1543033306d1847ebcc2ea/packages/core/src/sitecore-config.ts#L70)
 
 Your default site name. When using the multisite feature this variable defines the fallback site.
 
@@ -113,7 +113,7 @@ Your default site name. When using the multisite feature this variable defines t
 
 > `optional` **dictionary?**: `object`
 
-Defined in: [packages/core/src/sitecore-config.ts:113](https://github.com/Sitecore/content-sdk/blob/6dbc8e69894a90d8af290864d7c54b64ecbb4c9d/packages/core/src/sitecore-config.ts#L113)
+Defined in: [packages/core/src/sitecore-config.ts:113](https://github.com/Sitecore/content-sdk/blob/157dbfb7bd9ccf89ea1543033306d1847ebcc2ea/packages/core/src/sitecore-config.ts#L113)
 
 Settings for Dictionary Service
 
@@ -137,7 +137,7 @@ Configure local memory caching for Dictionary Service requests
 
 > `optional` **disableCodeGeneration?**: `boolean`
 
-Defined in: [packages/core/src/sitecore-config.ts:211](https://github.com/Sitecore/content-sdk/blob/6dbc8e69894a90d8af290864d7c54b64ecbb4c9d/packages/core/src/sitecore-config.ts#L211)
+Defined in: [packages/core/src/sitecore-config.ts:224](https://github.com/Sitecore/content-sdk/blob/157dbfb7bd9ccf89ea1543033306d1847ebcc2ea/packages/core/src/sitecore-config.ts#L224)
 
 Opt-out setting for code generation feature
 Disables code extraction procedure
@@ -148,7 +148,7 @@ Disables code extraction procedure
 
 > `optional` **editingSecret?**: `string`
 
-Defined in: [packages/core/src/sitecore-config.ts:75](https://github.com/Sitecore/content-sdk/blob/6dbc8e69894a90d8af290864d7c54b64ecbb4c9d/packages/core/src/sitecore-config.ts#L75)
+Defined in: [packages/core/src/sitecore-config.ts:75](https://github.com/Sitecore/content-sdk/blob/157dbfb7bd9ccf89ea1543033306d1847ebcc2ea/packages/core/src/sitecore-config.ts#L75)
 
 Editing secret required for Sitecore editing and preview functionality.
 Default comes from the SITECORE_EDITING_SECRET environment variable.
@@ -159,7 +159,7 @@ Default comes from the SITECORE_EDITING_SECRET environment variable.
 
 > `optional` **layout?**: `object`
 
-Defined in: [packages/core/src/sitecore-config.ts:97](https://github.com/Sitecore/content-sdk/blob/6dbc8e69894a90d8af290864d7c54b64ecbb4c9d/packages/core/src/sitecore-config.ts#L97)
+Defined in: [packages/core/src/sitecore-config.ts:97](https://github.com/Sitecore/content-sdk/blob/157dbfb7bd9ccf89ea1543033306d1847ebcc2ea/packages/core/src/sitecore-config.ts#L97)
 
 Settings for Layout Service
 
@@ -204,7 +204,7 @@ custom layout query
 
 > `optional` **multisite?**: `object`
 
-Defined in: [packages/core/src/sitecore-config.ts:126](https://github.com/Sitecore/content-sdk/blob/6dbc8e69894a90d8af290864d7c54b64ecbb4c9d/packages/core/src/sitecore-config.ts#L126)
+Defined in: [packages/core/src/sitecore-config.ts:126](https://github.com/Sitecore/content-sdk/blob/157dbfb7bd9ccf89ea1543033306d1847ebcc2ea/packages/core/src/sitecore-config.ts#L126)
 
 Settings for multisite functionality
 
@@ -234,7 +234,10 @@ true
 
 > `optional` **useCookieResolution?**: (`req?`, `res?`) => `boolean`
 
-Function used to determine if site should be resolved from sc_site cookie when present
+When this returns true, multisite resolution may read the `sc_site` cookie on a later request.
+The cookie is still written on every response so the following proxies can see the resolved site.
+Returning true also allows the `sc_site` query parameter, because that query is what selects
+the site the cookie keeps.
 
 ##### Parameters
 
@@ -247,13 +250,41 @@ Function used to determine if site should be resolved from sc_site cookie when p
 
 `boolean`
 
+#### useQueryResolution?
+
+> `optional` **useQueryResolution?**: (`req?`, `res?`) => `boolean`
+
+Controls whether the `sc_site` query string parameter is honored when resolving the site.
+When this returns true and `?sc_site=` is present, its value is used as the site for the
+current request. When it returns false, `?sc_site=` is ignored and the site is resolved as
+usual: `sc_site` cookie (only if `useCookieResolution` allows it), then hostname, then
+`defaultSite`. `?sc_site=` is still honored when `useCookieResolution` returns true.
+Does not affect editing or preview requests.
+
+##### Parameters
+
+| Parameter | Type |
+| ------ | ------ |
+| `req?` | `RequestInit` |
+| `res?` | `ResponseInit` |
+
+##### Returns
+
+`boolean`
+
+##### Default
+
+```ts
+true
+```
+
 ***
 
 ### personalize?
 
 > `optional` **personalize?**: `object`
 
-Defined in: [packages/core/src/sitecore-config.ts:151](https://github.com/Sitecore/content-sdk/blob/6dbc8e69894a90d8af290864d7c54b64ecbb4c9d/packages/core/src/sitecore-config.ts#L151)
+Defined in: [packages/core/src/sitecore-config.ts:164](https://github.com/Sitecore/content-sdk/blob/157dbfb7bd9ccf89ea1543033306d1847ebcc2ea/packages/core/src/sitecore-config.ts#L164)
 
 Settings for Personalize functionality
 
@@ -315,7 +346,7 @@ Optional Sitecore Personalize scope ID (to isolate data between environments)
 
 > `optional` **redirects?**: `object`
 
-Defined in: [packages/core/src/sitecore-config.ts:186](https://github.com/Sitecore/content-sdk/blob/6dbc8e69894a90d8af290864d7c54b64ecbb4c9d/packages/core/src/sitecore-config.ts#L186)
+Defined in: [packages/core/src/sitecore-config.ts:199](https://github.com/Sitecore/content-sdk/blob/157dbfb7bd9ccf89ea1543033306d1847ebcc2ea/packages/core/src/sitecore-config.ts#L199)
 
 Settings for redirects functionality
 
@@ -344,7 +375,7 @@ These should match those in framework-specific configuration of your app.
 
 > `optional` **retries?**: `object`
 
-Defined in: [packages/core/src/sitecore-config.ts:79](https://github.com/Sitecore/content-sdk/blob/6dbc8e69894a90d8af290864d7c54b64ecbb4c9d/packages/core/src/sitecore-config.ts#L79)
+Defined in: [packages/core/src/sitecore-config.ts:79](https://github.com/Sitecore/content-sdk/blob/157dbfb7bd9ccf89ea1543033306d1847ebcc2ea/packages/core/src/sitecore-config.ts#L79)
 
 Retry configuration applied to Layout, Dictionary and ErrorPages services
 
@@ -379,7 +410,7 @@ DefaultRetryStrategy
 
 > `optional` **rewriteMediaUrls?**: `boolean` \| ((`value`) => `string`)
 
-Defined in: [packages/core/src/sitecore-config.ts:206](https://github.com/Sitecore/content-sdk/blob/6dbc8e69894a90d8af290864d7c54b64ecbb4c9d/packages/core/src/sitecore-config.ts#L206)
+Defined in: [packages/core/src/sitecore-config.ts:219](https://github.com/Sitecore/content-sdk/blob/157dbfb7bd9ccf89ea1543033306d1847ebcc2ea/packages/core/src/sitecore-config.ts#L219)
 
 Rewrite media/content URLs in layout data and in `SitecoreClient.getData` results
 (media fields, rich text img/src, href, and other strings that contain a URL).

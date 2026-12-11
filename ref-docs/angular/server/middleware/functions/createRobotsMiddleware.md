@@ -8,7 +8,7 @@
 
 > **createRobotsMiddleware**(`options`): [`ExpressMiddleware`](../type-aliases/ExpressMiddleware.md)
 
-Defined in: [packages/angular/src/server/middleware/robots-middleware.ts:21](https://github.com/Sitecore/content-sdk/blob/6dbc8e69894a90d8af290864d7c54b64ecbb4c9d/packages/angular/src/server/middleware/robots-middleware.ts#L21)
+Defined in: [packages/angular/src/server/middleware/robots-middleware.ts:21](https://github.com/Sitecore/content-sdk/blob/157dbfb7bd9ccf89ea1543033306d1847ebcc2ea/packages/angular/src/server/middleware/robots-middleware.ts#L21)
 
 Robots.txt handler for Express. Mount at `/robots.txt`.
 

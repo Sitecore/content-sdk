@@ -8,7 +8,7 @@
 
 > `const` **SITECORE\_CLIENT\_TOKEN**: `InjectionToken`\<[`SitecoreClient`](../content/client/classes/SitecoreClient.md)\>
 
-Defined in: [packages/angular/src/lib/tokens.ts:21](https://github.com/Sitecore/content-sdk/blob/6dbc8e69894a90d8af290864d7c54b64ecbb4c9d/packages/angular/src/lib/tokens.ts#L21)
+Defined in: [packages/angular/src/lib/tokens.ts:21](https://github.com/Sitecore/content-sdk/blob/157dbfb7bd9ccf89ea1543033306d1847ebcc2ea/packages/angular/src/lib/tokens.ts#L21)
 
 Injection token for the SitecoreClient instance.
 Provided by `provideSitecoreAngular({ sitecoreConfig, sitecoreClient })` with the app-supplied client instance.

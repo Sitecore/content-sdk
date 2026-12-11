@@ -8,7 +8,7 @@
 
 > **redactSensitiveHeaders**(`headers`): `Record`\<`string`, `string` \| `string`[]\>
 
-Defined in: [packages/core/src/tools/redact-headers.ts:22](https://github.com/Sitecore/content-sdk/blob/6dbc8e69894a90d8af290864d7c54b64ecbb4c9d/packages/core/src/tools/redact-headers.ts#L22)
+Defined in: [packages/core/src/tools/redact-headers.ts:22](https://github.com/Sitecore/content-sdk/blob/157dbfb7bd9ccf89ea1543033306d1847ebcc2ea/packages/core/src/tools/redact-headers.ts#L22)
 
 **`Internal`**
 

@@ -6,7 +6,7 @@
 
 # Interface: AngularSitecoreConfigInput
 
-Defined in: [packages/angular/src/config/define-config.ts:32](https://github.com/Sitecore/content-sdk/blob/6dbc8e69894a90d8af290864d7c54b64ecbb4c9d/packages/angular/src/config/define-config.ts#L32)
+Defined in: [packages/angular/src/config/define-config.ts:32](https://github.com/Sitecore/content-sdk/blob/157dbfb7bd9ccf89ea1543033306d1847ebcc2ea/packages/angular/src/config/define-config.ts#L32)
 
 Sitecore configuration input for Angular apps. Extends the base
 SitecoreConfigInput with an `angular` section. `redirects.locales` is intentionally
@@ -23,7 +23,7 @@ source of truth for the locale list.
 
 > `optional` **angular?**: `object`
 
-Defined in: [packages/angular/src/config/define-config.ts:34](https://github.com/Sitecore/content-sdk/blob/6dbc8e69894a90d8af290864d7c54b64ecbb4c9d/packages/angular/src/config/define-config.ts#L34)
+Defined in: [packages/angular/src/config/define-config.ts:34](https://github.com/Sitecore/content-sdk/blob/157dbfb7bd9ccf89ea1543033306d1847ebcc2ea/packages/angular/src/config/define-config.ts#L34)
 
 Angular-specific configuration.
 
@@ -214,7 +214,7 @@ Configure local memory caching for Dictionary Service requests
 
 > `optional` **disableCodeGeneration?**: `boolean`
 
-Defined in: packages/core/types/sitecore-config.d.ts:203
+Defined in: packages/core/types/sitecore-config.d.ts:216
 
 Opt-out setting for code generation feature
 Disables code extraction procedure
@@ -293,7 +293,7 @@ custom layout query
 
 > `optional` **multisite?**: `object`
 
-Defined in: [packages/angular/src/config/define-config.ts:62](https://github.com/Sitecore/content-sdk/blob/6dbc8e69894a90d8af290864d7c54b64ecbb4c9d/packages/angular/src/config/define-config.ts#L62)
+Defined in: [packages/angular/src/config/define-config.ts:62](https://github.com/Sitecore/content-sdk/blob/157dbfb7bd9ccf89ea1543033306d1847ebcc2ea/packages/angular/src/config/define-config.ts#L62)
 
 #### enabled?
 
@@ -303,7 +303,8 @@ Defined in: [packages/angular/src/config/define-config.ts:62](https://github.com
 
 > `optional` **useCookieResolution?**: (`req?`, `res?`) => `boolean`
 
-Function used to determine if site should be resolved from sc_site cookie when present
+When this returns true, multisite resolution may read the `sc_site` cookie on a later request.
+Returning true also allows the `sc_site` query parameter.
 
 ##### Parameters
 
@@ -316,13 +317,41 @@ Function used to determine if site should be resolved from sc_site cookie when p
 
 `boolean`
 
+#### useQueryResolution?
+
+> `optional` **useQueryResolution?**: (`req?`, `res?`) => `boolean`
+
+Controls whether the `sc_site` query string parameter is honored when resolving the site.
+When this returns true and `?sc_site=` is present, its value is used as the site for the
+current request. When it returns false, `?sc_site=` is ignored and the site is resolved as
+usual: `sc_site` cookie (only if `useCookieResolution` allows it), then hostname, then
+`defaultSite`. `?sc_site=` is still honored when `useCookieResolution` returns true.
+Does not affect editing or preview requests.
+
+##### Parameters
+
+| Parameter | Type |
+| ------ | ------ |
+| `req?` | [`ExpressRequest`](../../server/middleware/interfaces/ExpressRequest.md) |
+| `res?` | [`ExpressResponse`](../../server/middleware/interfaces/ExpressResponse.md) |
+
+##### Returns
+
+`boolean`
+
+##### Default
+
+```ts
+true
+```
+
 ***
 
 ### personalize?
 
 > `optional` **personalize?**: `object`
 
-Defined in: packages/core/types/sitecore-config.d.ts:143
+Defined in: packages/core/types/sitecore-config.d.ts:156
 
 Settings for Personalize functionality
 
@@ -388,7 +417,7 @@ Optional Sitecore Personalize scope ID (to isolate data between environments)
 
 > `optional` **redirects?**: `object`
 
-Defined in: packages/core/types/sitecore-config.d.ts:178
+Defined in: packages/core/types/sitecore-config.d.ts:191
 
 Settings for redirects functionality
 
@@ -460,7 +489,7 @@ DefaultRetryStrategy
 
 > `optional` **rewriteMediaUrls?**: `boolean` \| ((`value`) => `string`)
 
-Defined in: packages/core/types/sitecore-config.d.ts:198
+Defined in: packages/core/types/sitecore-config.d.ts:211
 
 Rewrite media/content URLs in layout data and in `SitecoreClient.getData` results
 (media fields, rich text img/src, href, and other strings that contain a URL).
