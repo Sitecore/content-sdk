@@ -140,7 +140,10 @@ export type SitecoreConfigInput = {
      */
     enabled?: boolean;
     /**
-     * Function used to determine if site should be resolved from sc_site cookie when present
+     * When this returns true, multisite resolution may use the `sc_site` query parameter and the
+     * `sc_site` cookie. When it returns false, the site is resolved from the hostname.
+     *
+     * Next.js and Angular default this to development and Vercel preview.
      */
     useCookieResolution?: (req?: RequestInit, res?: ResponseInit) => boolean;
   };

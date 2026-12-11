@@ -91,12 +91,15 @@ export function createMultisiteMiddleware(options: MultisiteMiddlewareOptions): 
       let resolvedSite: string;
       const hostname = data.hostname || getHostname(req);
 
+      // sc_site query and cookie are honored only when useCookieResolution allows it
+      // (development and Vercel preview by default). Otherwise the hostname wins.
+      const allowSiteOverride = Boolean(
+        options.useCookieResolution && options.useCookieResolution(req)
+      );
       resolvedSite =
-        (query[SITE_KEY] as string | undefined) ||
+        (allowSiteOverride && (query[SITE_KEY] as string | undefined)) ||
         (query.site as string | undefined) ||
-        (options.useCookieResolution &&
-          options.useCookieResolution(req) &&
-          (data.cookies?.[SITE_KEY] as string | undefined)) ||
+        (allowSiteOverride && (data.cookies?.[SITE_KEY] as string | undefined)) ||
         siteResolver.getByHost(hostname).name;
 
       if (!resolvedSite) {

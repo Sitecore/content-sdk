@@ -116,14 +116,16 @@ export class MultisiteProxy extends ProxyBase {
         // and preserve the site name
         siteName = req.cookies.get(SITE_KEY)?.value!;
       } else {
-        // Site name can be forced by query string parameter or cookie
-        // 'site' is provided in draft mode by the App Router editing render route handler
+        // sc_site query and cookie are honored only when useCookieResolution allows it
+        // (development and Vercel preview by default). Otherwise the hostname wins.
+        // 'site' is provided in draft mode by the App Router editing render route handler.
+        const allowSiteOverride = Boolean(
+          this.config.useCookieResolution && this.config.useCookieResolution(req)
+        );
         siteName =
-          req.nextUrl.searchParams.get(SITE_KEY) ||
+          (allowSiteOverride && req.nextUrl.searchParams.get(SITE_KEY)) ||
           (this.isPreview(req) && req.nextUrl.searchParams.get('site')) ||
-          (this.config.useCookieResolution &&
-            this.config.useCookieResolution(req) &&
-            req.cookies.get(SITE_KEY)?.value) ||
+          (allowSiteOverride && req.cookies.get(SITE_KEY)?.value) ||
           this.siteResolver.getByHost(hostname).name;
       }
 

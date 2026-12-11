@@ -139,6 +139,45 @@ describe('defineConfig', () => {
     expect(result.angular.linkPrefetch).toEqual({ mode: 'off', delayMs: 100 });
   });
 
+  it('defaults useCookieResolution to development and Vercel preview', () => {
+    vi.spyOn(contentConfig, 'defineConfig').mockReturnValue({
+      defaultLanguage: 'en',
+      redirects: { enabled: true, locales: [] },
+      multisite: { enabled: true, useCookieResolution: () => false },
+    } as unknown as contentConfig.SitecoreConfig);
+
+    const result = defineConfig({});
+
+    vi.stubEnv('NODE_ENV', 'production');
+    vi.stubEnv('VERCEL_ENV', '');
+    expect(result.multisite.useCookieResolution()).toBe(false);
+
+    vi.stubEnv('NODE_ENV', 'development');
+    expect(result.multisite.useCookieResolution()).toBe(true);
+
+    vi.stubEnv('NODE_ENV', 'production');
+    vi.stubEnv('VERCEL_ENV', 'preview');
+    expect(result.multisite.useCookieResolution()).toBe(true);
+  });
+
+  it('keeps an explicit useCookieResolution override', () => {
+    const useCookieResolution = () => true;
+    vi.spyOn(contentConfig, 'defineConfig').mockImplementation((input) => {
+      return {
+        defaultLanguage: 'en',
+        redirects: { enabled: true, locales: [] },
+        multisite: {
+          enabled: true,
+          useCookieResolution: input?.multisite?.useCookieResolution ?? (() => false),
+        },
+      } as unknown as contentConfig.SitecoreConfig;
+    });
+
+    const result = defineConfig({ multisite: { useCookieResolution } });
+
+    expect(result.multisite.useCookieResolution).toBe(useCookieResolution);
+  });
+
   it('should apply linkPrefetch defaults independently per field', () => {
     vi.spyOn(contentConfig, 'defineConfig').mockReturnValue({
       defaultLanguage: 'en',

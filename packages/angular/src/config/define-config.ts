@@ -62,7 +62,10 @@ export interface AngularSitecoreConfigInput extends Omit<SitecoreConfigInput, 'm
   multisite?: {
     enabled?: boolean;
     /**
-     * Function used to determine if site should be resolved from sc_site cookie when present
+     * When this returns true, multisite resolution may use the `sc_site` query parameter and the
+     * `sc_site` cookie. When it returns false, the site is resolved from the hostname.
+     *
+     * Defaults to development and Vercel preview when omitted.
      */
     useCookieResolution?: (req?: ExpressRequest, res?: ExpressResponse) => boolean;
   };
@@ -85,6 +88,16 @@ const DEFAULT_ISR_CACHE = { enabled: true, revalidate: 300 } as const;
  * on render unless a consumer opts into `'hover'` or disables it with `'off'`.
  */
 const DEFAULT_LINK_PREFETCH = { mode: 'eager', delayMs: 100 } as const;
+
+/**
+ * Reads a process env var through a computed key so bundlers do not replace
+ * `NODE_ENV` or `VERCEL_ENV` at build time.
+ * @param {string} name - Environment variable name.
+ * @returns {string | undefined} The current value, if set.
+ */
+function readProcessEnv(name: string): string | undefined {
+  return process.env[name];
+}
 
 /**
  * Ensures `defaultLanguage` is present in the locales list (prepended when missing) and
@@ -127,6 +140,11 @@ export function defineConfig(
     ...clientEnv,
     ...getProcessEnv(),
   });
+
+  if (!config.multisite?.useCookieResolution && scConfig.multisite) {
+    scConfig.multisite.useCookieResolution = () =>
+      readProcessEnv('NODE_ENV') === 'development' || readProcessEnv('VERCEL_ENV') === 'preview';
+  }
 
   const locales = resolveLocales(angular?.locales ?? [], scConfig.defaultLanguage);
 

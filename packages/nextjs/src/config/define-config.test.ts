@@ -350,10 +350,22 @@ describe('defineConfig', () => {
         expect(resultConfig.multisite?.useCookieResolution).to.be.a('function');
 
         if (resultConfig.multisite?.useCookieResolution) {
-          process.env.VERCEL_ENV = 'preview';
-          expect(resultConfig.multisite.useCookieResolution()).to.be.true;
-          delete process.env.VERCEL_ENV;
-          expect(resultConfig.multisite.useCookieResolution()).to.be.false;
+          const originalNodeEnv = process.env.NODE_ENV;
+          try {
+            process.env.NODE_ENV = 'production';
+            delete process.env.VERCEL_ENV;
+            expect(resultConfig.multisite.useCookieResolution()).to.be.false;
+
+            process.env.VERCEL_ENV = 'preview';
+            expect(resultConfig.multisite.useCookieResolution()).to.be.true;
+
+            delete process.env.VERCEL_ENV;
+            process.env.NODE_ENV = 'development';
+            expect(resultConfig.multisite.useCookieResolution()).to.be.true;
+          } finally {
+            process.env.NODE_ENV = originalNodeEnv;
+            delete process.env.VERCEL_ENV;
+          }
         }
       });
 

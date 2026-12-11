@@ -54,11 +54,29 @@ describe('createMultisiteMiddleware', () => {
     expect(createMultisiteMiddleware(createOptions({ enabled: false }))).toBeTypeOf('function');
   });
 
-  it('resolves the site from the sc_site query parameter', () => {
+  it('resolves the site from the sc_site query parameter when useCookieResolution allows it', () => {
     const req = createReq({ query: { [SITE_KEY]: 'site-b' } });
-    createMultisiteMiddleware(createOptions())(req, createRes(), next);
+    createMultisiteMiddleware(createOptions({ useCookieResolution: () => true }))(
+      req,
+      createRes(),
+      next
+    );
     expect(req.scParams?.siteName).toBe('site-b');
     expect(next).toHaveBeenCalledTimes(1);
+  });
+
+  it('ignores the sc_site query parameter when useCookieResolution returns false', () => {
+    const req = createReq({ query: { [SITE_KEY]: 'site-b' } });
+    const res = createRes();
+    createMultisiteMiddleware(createOptions({ useCookieResolution: () => false }))(req, res, next);
+    expect(req.scParams?.siteName).toBe('site-a');
+    expect(res.cookie).toHaveBeenCalledWith(SITE_KEY, 'site-a', expect.any(Object));
+  });
+
+  it('ignores the sc_site query parameter when useCookieResolution is omitted', () => {
+    const req = createReq({ query: { [SITE_KEY]: 'site-b' } });
+    createMultisiteMiddleware(createOptions())(req, createRes(), next);
+    expect(req.scParams?.siteName).toBe('site-a');
   });
 
   it('resolves the site from the cookie when useCookieResolution allows it', () => {
@@ -80,7 +98,7 @@ describe('createMultisiteMiddleware', () => {
   it('writes the resolved site to the site cookie', () => {
     const req = createReq({ query: { [SITE_KEY]: 'site-b' } });
     const res = createRes();
-    createMultisiteMiddleware(createOptions())(req, res, next);
+    createMultisiteMiddleware(createOptions({ useCookieResolution: () => true }))(req, res, next);
     expect(res.cookie).toHaveBeenCalledWith(SITE_KEY, 'site-b', expect.any(Object));
   });
 
@@ -92,7 +110,7 @@ describe('createMultisiteMiddleware', () => {
   });
 
   it('is enabled by default when `enabled` is omitted', () => {
-    const req = createReq({ query: { [SITE_KEY]: 'site-b' } });
+    const req = createReq({ headers: { host: 'b.example.com' } });
     const { enabled, ...optionsWithoutEnabled } = createOptions();
     void enabled;
     createMultisiteMiddleware(optionsWithoutEnabled as MultisiteMiddlewareOptions)(
@@ -162,7 +180,11 @@ describe('createMultisiteMiddleware', () => {
 
   it('writes resolved scParams to SC_PARAMS_HEADER for SSR handoff', () => {
     const req = createReq({ query: { [SITE_KEY]: 'site-b' } });
-    createMultisiteMiddleware(createOptions())(req, createRes(), next);
+    createMultisiteMiddleware(createOptions({ useCookieResolution: () => true }))(
+      req,
+      createRes(),
+      next
+    );
     expect(req.headers?.[SC_PARAMS_HEADER]).toBe(JSON.stringify({ siteName: 'site-b' }));
   });
 
@@ -178,7 +200,11 @@ describe('createMultisiteMiddleware', () => {
         query: { [SITE_KEY]: 'site-b' },
       },
     });
-    createMultisiteMiddleware(createOptions())(req, createRes(), next);
+    createMultisiteMiddleware(createOptions({ useCookieResolution: () => true }))(
+      req,
+      createRes(),
+      next
+    );
     expect(req.scParams?.siteName).toBe('site-b');
   });
 
@@ -195,7 +221,7 @@ describe('createMultisiteMiddleware', () => {
   it('still resolves the site when response does not support cookies', () => {
     const req = createReq({ query: { [SITE_KEY]: 'site-b' } });
     const res = { setHeader: vi.fn() } as unknown as ExpressResponse;
-    createMultisiteMiddleware(createOptions())(req, res, next);
+    createMultisiteMiddleware(createOptions({ useCookieResolution: () => true }))(req, res, next);
     expect(req.scParams?.siteName).toBe('site-b');
     expect(next).toHaveBeenCalledTimes(1);
   });
