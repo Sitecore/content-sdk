@@ -62,12 +62,17 @@ export interface AngularSitecoreConfigInput extends Omit<SitecoreConfigInput, 'm
   multisite?: {
     enabled?: boolean;
     /**
-     * When this returns true, multisite resolution may use the `sc_site` query parameter and the
-     * `sc_site` cookie. When it returns false, the site is resolved from the hostname.
-     *
-     * Defaults to development and Vercel preview when omitted.
+     * When this returns true, multisite resolution may read the `sc_site` cookie on a later request.
+     * Returning true also allows the `sc_site` query parameter.
      */
     useCookieResolution?: (req?: ExpressRequest, res?: ExpressResponse) => boolean;
+    /**
+     * When this returns true, the `sc_site` query parameter selects the site for the current request.
+     * Defaults to enabled. Set this to `() => false` to ignore `?sc_site=`.
+     * `useCookieResolution` returning true still allows the query.
+     * @default true
+     */
+    useQueryResolution?: (req?: ExpressRequest, res?: ExpressResponse) => boolean;
   };
 }
 
@@ -88,16 +93,6 @@ const DEFAULT_ISR_CACHE = { enabled: true, revalidate: 300 } as const;
  * on render unless a consumer opts into `'hover'` or disables it with `'off'`.
  */
 const DEFAULT_LINK_PREFETCH = { mode: 'eager', delayMs: 100 } as const;
-
-/**
- * Reads a process env var through a computed key so bundlers do not replace
- * `NODE_ENV` or `VERCEL_ENV` at build time.
- * @param {string} name - Environment variable name.
- * @returns {string | undefined} The current value, if set.
- */
-function readProcessEnv(name: string): string | undefined {
-  return process.env[name];
-}
 
 /**
  * Ensures `defaultLanguage` is present in the locales list (prepended when missing) and
@@ -141,9 +136,8 @@ export function defineConfig(
     ...getProcessEnv(),
   });
 
-  if (!config.multisite?.useCookieResolution && scConfig.multisite) {
-    scConfig.multisite.useCookieResolution = () =>
-      readProcessEnv('NODE_ENV') === 'development' || readProcessEnv('VERCEL_ENV') === 'preview';
+  if (scConfig.multisite && !config.multisite?.useQueryResolution) {
+    scConfig.multisite.useQueryResolution = scConfig.multisite.useQueryResolution ?? (() => true);
   }
 
   const locales = resolveLocales(angular?.locales ?? [], scConfig.defaultLanguage);

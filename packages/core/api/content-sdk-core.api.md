@@ -574,6 +574,7 @@ export type SitecoreConfigInput = {
     multisite?: {
         enabled?: boolean;
         useCookieResolution?: (req?: RequestInit, res?: ResponseInit) => boolean;
+        useQueryResolution?: (req?: RequestInit, res?: ResponseInit) => boolean;
     };
     personalize?: {
         enabled?: boolean;

@@ -140,12 +140,20 @@ export type SitecoreConfigInput = {
      */
     enabled?: boolean;
     /**
-     * When this returns true, multisite resolution may use the `sc_site` query parameter and the
-     * `sc_site` cookie. When it returns false, the site is resolved from the hostname.
-     *
-     * Next.js and Angular default this to development and Vercel preview.
+     * When this returns true, multisite resolution may read the `sc_site` cookie on a later request.
+     * The cookie is still written on every response so the following proxies can see the resolved site.
+     * Returning true also allows the `sc_site` query parameter, because that query is what selects
+     * the site the cookie keeps.
      */
     useCookieResolution?: (req?: RequestInit, res?: ResponseInit) => boolean;
+    /**
+     * When this returns true, the `sc_site` query parameter selects the site for the current request.
+     * Defaults to enabled, so existing `?sc_site=` behavior is unchanged. Set this to `() => false`
+     * to ignore the query and resolve the site from the hostname. `useCookieResolution` returning
+     * true still allows the query.
+     * @default true
+     */
+    useQueryResolution?: (req?: RequestInit, res?: ResponseInit) => boolean;
   };
 
   /**

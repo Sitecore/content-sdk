@@ -808,7 +808,7 @@ describe('MultisiteProxy', () => {
       expect(nextRewriteStub).calledWith('http://localhost:3000/_site_qsFoo/styleguide');
     });
 
-    it('sc_site querystring parameter is provided and its usage enabled', async () => {
+    it('sc_site querystring parameter is resolved when query resolution is enabled', async () => {
       const req = createRequest({
         searchParams: { sc_site: 'qsFoo' },
       });
@@ -818,7 +818,11 @@ describe('MultisiteProxy', () => {
       nextRewriteStub = sinon.stub(nextjs.NextResponse, 'rewrite').returns(res);
 
       const { proxy, siteResolver } = createProxy({
-        config: { ...defaultConfig, useCookieResolution: () => true },
+        config: {
+          ...defaultConfig,
+          useCookieResolution: () => false,
+          useQueryResolution: () => true,
+        },
       });
 
       const finalRes = await proxy.handle(req, res);
@@ -852,7 +856,7 @@ describe('MultisiteProxy', () => {
       expect(nextRewriteStub).calledWith('http://localhost:3000/_site_qsFoo/styleguide');
     });
 
-    it('sc_site querystring parameter is provided and its usage disabled', async () => {
+    it('sc_site querystring parameter is resolved when cookie resolution is enabled', async () => {
       const req = createRequest({
         searchParams: { sc_site: 'qsFoo' },
       });
@@ -861,7 +865,52 @@ describe('MultisiteProxy', () => {
 
       nextRewriteStub = sinon.stub(nextjs.NextResponse, 'rewrite').returns(res);
 
-      const { proxy, siteResolver } = createProxy();
+      const { proxy, siteResolver } = createProxy({
+        config: {
+          ...defaultConfig,
+          useCookieResolution: () => true,
+          useQueryResolution: () => false,
+        },
+      });
+
+      const finalRes = await proxy.handle(req, res);
+
+      validateEndMessageDebugLog('multisite proxy end in %dms: %o', {
+        rewritePath: '/_site_qsFoo/styleguide',
+        siteName: 'qsFoo',
+        headers: {
+          'x-sc-rewrite': '/_site_qsFoo/styleguide',
+        },
+        cookies: {
+          ...res.cookies,
+          sc_site: {
+            ...defaultSiteCookieAttributes,
+            value: 'qsFoo',
+          },
+        },
+      });
+
+      expect(siteResolver.getByHost).not.called.equal(true);
+      expect(finalRes).to.deep.equal(res);
+      expect(nextRewriteStub).calledWith('http://localhost:3000/_site_qsFoo/styleguide');
+    });
+
+    it('sc_site querystring parameter is ignored when both resolution flags are disabled', async () => {
+      const req = createRequest({
+        searchParams: { sc_site: 'qsFoo' },
+      });
+
+      const res = createResponse();
+
+      nextRewriteStub = sinon.stub(nextjs.NextResponse, 'rewrite').returns(res);
+
+      const { proxy, siteResolver } = createProxy({
+        config: {
+          ...defaultConfig,
+          useCookieResolution: () => false,
+          useQueryResolution: () => false,
+        },
+      });
 
       const finalRes = await proxy.handle(req, res);
 

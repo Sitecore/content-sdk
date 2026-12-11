@@ -42,8 +42,8 @@ export const getNextFallbackConfig = (config?: SitecoreConfigInput): SitecoreCon
     multisite: {
       ...config?.multisite,
       useCookieResolution:
-        config?.multisite?.useCookieResolution ??
-        (() => process.env.VERCEL_ENV === 'preview' || process.env.NODE_ENV === 'development'),
+        config?.multisite?.useCookieResolution ?? (() => process.env.VERCEL_ENV === 'preview'),
+      useQueryResolution: config?.multisite?.useQueryResolution ?? (() => true),
     },
     personalize: {
       ...config?.personalize,

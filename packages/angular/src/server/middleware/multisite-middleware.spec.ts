@@ -54,26 +54,34 @@ describe('createMultisiteMiddleware', () => {
     expect(createMultisiteMiddleware(createOptions({ enabled: false }))).toBeTypeOf('function');
   });
 
-  it('resolves the site from the sc_site query parameter when useCookieResolution allows it', () => {
+  it('resolves the site from the sc_site query parameter when useQueryResolution allows it', () => {
     const req = createReq({ query: { [SITE_KEY]: 'site-b' } });
-    createMultisiteMiddleware(createOptions({ useCookieResolution: () => true }))(
-      req,
-      createRes(),
-      next
-    );
+    createMultisiteMiddleware(
+      createOptions({ useCookieResolution: () => false, useQueryResolution: () => true })
+    )(req, createRes(), next);
     expect(req.scParams?.siteName).toBe('site-b');
     expect(next).toHaveBeenCalledTimes(1);
   });
 
-  it('ignores the sc_site query parameter when useCookieResolution returns false', () => {
+  it('resolves the site from the sc_site query parameter when useCookieResolution allows it', () => {
+    const req = createReq({ query: { [SITE_KEY]: 'site-b' } });
+    createMultisiteMiddleware(
+      createOptions({ useCookieResolution: () => true, useQueryResolution: () => false })
+    )(req, createRes(), next);
+    expect(req.scParams?.siteName).toBe('site-b');
+  });
+
+  it('ignores the sc_site query parameter when both resolution flags are disabled', () => {
     const req = createReq({ query: { [SITE_KEY]: 'site-b' } });
     const res = createRes();
-    createMultisiteMiddleware(createOptions({ useCookieResolution: () => false }))(req, res, next);
+    createMultisiteMiddleware(
+      createOptions({ useCookieResolution: () => false, useQueryResolution: () => false })
+    )(req, res, next);
     expect(req.scParams?.siteName).toBe('site-a');
     expect(res.cookie).toHaveBeenCalledWith(SITE_KEY, 'site-a', expect.any(Object));
   });
 
-  it('ignores the sc_site query parameter when useCookieResolution is omitted', () => {
+  it('ignores the sc_site query parameter when resolution flags are omitted', () => {
     const req = createReq({ query: { [SITE_KEY]: 'site-b' } });
     createMultisiteMiddleware(createOptions())(req, createRes(), next);
     expect(req.scParams?.siteName).toBe('site-a');

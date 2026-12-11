@@ -139,7 +139,7 @@ describe('defineConfig', () => {
     expect(result.angular.linkPrefetch).toEqual({ mode: 'off', delayMs: 100 });
   });
 
-  it('defaults useCookieResolution to development and Vercel preview', () => {
+  it('defaults useQueryResolution to enabled when content config omits it', () => {
     vi.spyOn(contentConfig, 'defineConfig').mockReturnValue({
       defaultLanguage: 'en',
       redirects: { enabled: true, locales: [] },
@@ -148,34 +148,26 @@ describe('defineConfig', () => {
 
     const result = defineConfig({});
 
-    vi.stubEnv('NODE_ENV', 'production');
-    vi.stubEnv('VERCEL_ENV', '');
-    expect(result.multisite.useCookieResolution()).toBe(false);
-
-    vi.stubEnv('NODE_ENV', 'development');
-    expect(result.multisite.useCookieResolution()).toBe(true);
-
-    vi.stubEnv('NODE_ENV', 'production');
-    vi.stubEnv('VERCEL_ENV', 'preview');
-    expect(result.multisite.useCookieResolution()).toBe(true);
+    expect(result.multisite.useQueryResolution()).toBe(true);
   });
 
-  it('keeps an explicit useCookieResolution override', () => {
-    const useCookieResolution = () => true;
+  it('keeps an explicit useQueryResolution override', () => {
+    const useQueryResolution = () => false;
     vi.spyOn(contentConfig, 'defineConfig').mockImplementation((input) => {
       return {
         defaultLanguage: 'en',
         redirects: { enabled: true, locales: [] },
         multisite: {
           enabled: true,
-          useCookieResolution: input?.multisite?.useCookieResolution ?? (() => false),
+          useCookieResolution: () => false,
+          useQueryResolution: input?.multisite?.useQueryResolution,
         },
       } as unknown as contentConfig.SitecoreConfig;
     });
 
-    const result = defineConfig({ multisite: { useCookieResolution } });
+    const result = defineConfig({ multisite: { useQueryResolution } });
 
-    expect(result.multisite.useCookieResolution).toBe(useCookieResolution);
+    expect(result.multisite.useQueryResolution).toBe(useQueryResolution);
   });
 
   it('should apply linkPrefetch defaults independently per field', () => {

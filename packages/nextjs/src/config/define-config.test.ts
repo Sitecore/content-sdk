@@ -350,22 +350,30 @@ describe('defineConfig', () => {
         expect(resultConfig.multisite?.useCookieResolution).to.be.a('function');
 
         if (resultConfig.multisite?.useCookieResolution) {
-          const originalNodeEnv = process.env.NODE_ENV;
-          try {
-            process.env.NODE_ENV = 'production';
-            delete process.env.VERCEL_ENV;
-            expect(resultConfig.multisite.useCookieResolution()).to.be.false;
+          process.env.VERCEL_ENV = 'preview';
+          expect(resultConfig.multisite.useCookieResolution()).to.be.true;
+          delete process.env.VERCEL_ENV;
+          expect(resultConfig.multisite.useCookieResolution()).to.be.false;
+        }
+      });
 
-            process.env.VERCEL_ENV = 'preview';
-            expect(resultConfig.multisite.useCookieResolution()).to.be.true;
+      it('query resolution should default to enabled', () => {
+        defineConfigModule.defineConfig(defaultConfig());
+        const resultConfig = defineConfigCoreStub.getCalls()[0].args[0];
+        expect(resultConfig.multisite?.useQueryResolution).to.be.a('function');
+        if (resultConfig.multisite?.useQueryResolution) {
+          expect(resultConfig.multisite.useQueryResolution()).to.be.true;
+        }
+      });
 
-            delete process.env.VERCEL_ENV;
-            process.env.NODE_ENV = 'development';
-            expect(resultConfig.multisite.useCookieResolution()).to.be.true;
-          } finally {
-            process.env.NODE_ENV = originalNodeEnv;
-            delete process.env.VERCEL_ENV;
-          }
+      it('it should be able to override query resolution function', () => {
+        defineConfigModule.defineConfig({
+          ...defaultConfig(),
+          multisite: { useQueryResolution: () => false },
+        });
+        const resultConfig = defineConfigCoreStub.getCalls()[0].args[0];
+        if (resultConfig.multisite?.useQueryResolution) {
+          expect(resultConfig.multisite.useQueryResolution()).to.be.false;
         }
       });
 
