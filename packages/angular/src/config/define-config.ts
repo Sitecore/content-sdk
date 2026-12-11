@@ -62,9 +62,20 @@ export interface AngularSitecoreConfigInput extends Omit<SitecoreConfigInput, 'm
   multisite?: {
     enabled?: boolean;
     /**
-     * Function used to determine if site should be resolved from sc_site cookie when present
+     * When this returns true, multisite resolution may read the `sc_site` cookie on a later request.
+     * Returning true also allows the `sc_site` query parameter.
      */
     useCookieResolution?: (req?: ExpressRequest, res?: ExpressResponse) => boolean;
+    /**
+     * Controls whether the `sc_site` query string parameter is honored when resolving the site.
+     * When this returns true and `?sc_site=` is present, its value is used as the site for the
+     * current request. When it returns false, `?sc_site=` is ignored and the site is resolved as
+     * usual: `sc_site` cookie (only if `useCookieResolution` allows it), then hostname, then
+     * `defaultSite`. `?sc_site=` is still honored when `useCookieResolution` returns true.
+     * Does not affect editing or preview requests.
+     * @default true
+     */
+    useQueryResolution?: (req?: ExpressRequest, res?: ExpressResponse) => boolean;
   };
 }
 

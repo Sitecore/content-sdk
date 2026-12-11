@@ -116,14 +116,21 @@ export class MultisiteProxy extends ProxyBase {
         // and preserve the site name
         siteName = req.cookies.get(SITE_KEY)?.value!;
       } else {
-        // Site name can be forced by query string parameter or cookie
-        // 'site' is provided in draft mode by the App Router editing render route handler
+        // sc_site query is allowed by useQueryResolution (default true). useCookieResolution
+        // also allows it, because the cookie keeps the site that query selected.
+        // The cookie itself is read back only when useCookieResolution allows it.
+        // 'site' is provided in draft mode by the App Router editing render route handler.
+        const allowCookie = Boolean(
+          this.config.useCookieResolution && this.config.useCookieResolution(req)
+        );
+        const allowQuery = Boolean(
+          (this.config.useQueryResolution ? this.config.useQueryResolution(req) : true) ||
+            allowCookie
+        );
         siteName =
-          req.nextUrl.searchParams.get(SITE_KEY) ||
+          (allowQuery && req.nextUrl.searchParams.get(SITE_KEY)) ||
           (this.isPreview(req) && req.nextUrl.searchParams.get('site')) ||
-          (this.config.useCookieResolution &&
-            this.config.useCookieResolution(req) &&
-            req.cookies.get(SITE_KEY)?.value) ||
+          (allowCookie && req.cookies.get(SITE_KEY)?.value) ||
           this.siteResolver.getByHost(hostname).name;
       }
 

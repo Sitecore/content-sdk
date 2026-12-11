@@ -55,6 +55,7 @@ export const buildFallbackConfig = (env: { [key: string]: string | undefined }):
     multisite: {
       enabled: true,
       useCookieResolution: () => false,
+      useQueryResolution: () => true,
     },
     personalize: {
       enabled: env.NODE_ENV !== 'development',

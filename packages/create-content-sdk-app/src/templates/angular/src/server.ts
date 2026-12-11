@@ -135,8 +135,10 @@ const middlewareMatcher = {
 /**
  * Multisite middleware. Resolves the site for each request (sc_site query → cookie →
  * hostname → default) from the generated site list and writes it onto `req.scParams`
- * for downstream loaders and the loader cache key. Must run before the personalize
- * middleware, which reads the resolved site.
+ * for downstream loaders and the loader cache key. The query applies when
+ * `useQueryResolution` is enabled (the default) or when `useCookieResolution` is enabled.
+ * The cookie is read back only when `useCookieResolution` returns true. Must run before
+ * the personalize middleware, which reads the resolved site.
  */
 app.use(
   createMultisiteMiddleware({
