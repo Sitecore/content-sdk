@@ -1,24 +1,29 @@
 {
   "compilerOptions": {
-    "baseUrl": ".",
     "paths": {
+      "src/*": [
+        "./src/*"
+      ],
       "components/*": [
-        "src/components/*"
+        "./src/components/*"
       ],
       "lib/*": [
-        "src/lib/*"
+        "./src/lib/*"
       ],
       "temp/*": [
-        "src/temp/*"
+        "./src/temp/*"
       ],
       "assets/*": [
-        "src/assets/*"
+        "./src/assets/*"
       ],
       ".sitecore/*": [
-        ".sitecore/*"
+        "./.sitecore/*"
+      ],
+      "sitecore.config": [
+        "./sitecore.config"
       ],
       <%_ if (helper.isDev) { _%>
-      "next/*": ["node_modules/next/*"],
+      "next/*": ["./node_modules/next/*"],
       <%_ } _%>
     },
     "target": "ES2017",
@@ -31,7 +36,7 @@
     "esModuleInterop": true,
     "strictFunctionTypes": false,
     "module": "esnext",
-    "moduleResolution": "node",
+    "moduleResolution": "bundler",
     "allowSyntheticDefaultImports": true,
     "resolveJsonModule": true,
     "isolatedModules": true,

@@ -1,13 +1,15 @@
 {
   "compilerOptions": {
-    "baseUrl": ".",
     "paths": {
-      "components/*": ["src/components/*"],
-      "lib/*": ["src/lib/*"],
-      "temp/*": ["src/temp/*"],
-      "assets/*": ["src/assets/*"],
+      "src/*": ["./src/*"],
+      "components/*": ["./src/components/*"],
+      "lib/*": ["./src/lib/*"],
+      "temp/*": ["./src/temp/*"],
+      "assets/*": ["./src/assets/*"],
+      "sitecore.config": ["./sitecore.config"],
+      "next.config": ["./next.config"],
       <%_ if (helper.isDev) { _%>
-      "next/*": ["node_modules/next/*"],
+      "next/*": ["./node_modules/next/*"],
       <%_ } _%>
     },
     "target": "es5",
@@ -21,7 +23,7 @@
     "noEmit": true,
     "esModuleInterop": true,
     "module": "esnext",
-    "moduleResolution": "node",
+    "moduleResolution": "bundler",
     "resolveJsonModule": true,
     "isolatedModules": true,
     "jsx": "preserve",
