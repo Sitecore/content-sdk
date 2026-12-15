@@ -8,7 +8,7 @@
 
 > **LinkPrefetchMode** = `"eager"` \| `"hover"` \| `"off"`
 
-Defined in: [packages/angular/src/config/define-config.ts:13](https://github.com/Sitecore/content-sdk/blob/157dbfb7bd9ccf89ea1543033306d1847ebcc2ea/packages/angular/src/config/define-config.ts#L13)
+Defined in: [packages/angular/src/config/define-config.ts:13](https://github.com/Sitecore/content-sdk/blob/afa309a4067257a10e4ee809dc60571c757e0c43/packages/angular/src/config/define-config.ts#L13)
 
 Link-prefetch strategy for `scRouterLink`/`scRichText` links:
 - `'eager'` (default) — prefetch as soon as the link renders.
