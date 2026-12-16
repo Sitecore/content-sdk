@@ -8,7 +8,7 @@
 
 > **WriteImportMapArgsInternal** = [`WriteImportMapArgs`](WriteImportMapArgs.md) & `object`
 
-Defined in: [content/src/tools/codegen/import-map.ts:91](https://github.com/Sitecore/content-sdk/blob/afa309a4067257a10e4ee809dc60571c757e0c43/packages/content/src/tools/codegen/import-map.ts#L91)
+Defined in: [content/src/tools/codegen/import-map.ts:91](https://github.com/Sitecore/content-sdk/blob/b267d512075d5685634e3a174205255769ca3d1c/packages/content/src/tools/codegen/import-map.ts#L91)
 
 **`Internal`**
 

@@ -8,7 +8,7 @@
 
 > **CapabilityMetadataResolver** = (`context`) => [`CapabilityMetadata`](CapabilityMetadata.md) \| `Promise`\<[`CapabilityMetadata`](CapabilityMetadata.md)\>
 
-Defined in: [packages/core/src/capabilities.ts:19](https://github.com/Sitecore/content-sdk/blob/afa309a4067257a10e4ee809dc60571c757e0c43/packages/core/src/capabilities.ts#L19)
+Defined in: [packages/core/src/capabilities.ts:19](https://github.com/Sitecore/content-sdk/blob/b267d512075d5685634e3a174205255769ca3d1c/packages/core/src/capabilities.ts#L19)
 
 A function that resolves metadata JSON for a capability.
 

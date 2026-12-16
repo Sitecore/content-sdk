@@ -8,7 +8,7 @@
 
 > **ResolvedCapability** = `boolean` \| \{\[`key`: `string`\]: [`CapabilityMetadata`](CapabilityMetadata.md) \| `ResolvedCapability` \| `undefined`; `metadata?`: [`CapabilityMetadata`](CapabilityMetadata.md); \}
 
-Defined in: [packages/core/src/capabilities.ts:108](https://github.com/Sitecore/content-sdk/blob/afa309a4067257a10e4ee809dc60571c757e0c43/packages/core/src/capabilities.ts#L108)
+Defined in: [packages/core/src/capabilities.ts:108](https://github.com/Sitecore/content-sdk/blob/b267d512075d5685634e3a174205255769ca3d1c/packages/core/src/capabilities.ts#L108)
 
 A resolved capability written to application metadata.
 Sub-capabilities are nested directly alongside the reserved `metadata` property.
