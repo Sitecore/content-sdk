@@ -1,4 +1,9 @@
 import {
+  dedupeSitecoreCacheTags,
+  normalizeSitecoreItemIdForCacheTag,
+  sanitizeSitecoreCacheTagSegment,
+} from '@sitecore-content-sdk/content/cache';
+import {
   LoaderCacheConfig,
   LoaderCacheReadResult,
   LoaderCacheEntry,
@@ -125,42 +130,33 @@ export function evaluateCacheRead(
 
 /**
  * Sanitizes a segment for Sitecore cache keys and tags (lowercase, separators → `_`).
+ * Delegates to `sanitizeSitecoreCacheTagSegment` in `@sitecore-content-sdk/content/cache`.
  * @param {string} value - Raw segment from site, locale, path, or loader id.
  * @returns {string} Sanitized segment safe for keys and tags.
  * @internal
  */
 export function sanitizeSitecoreCacheSegment(value: string): string {
-  return value
-    .trim()
-    .toLowerCase()
-    .replace(/[/:\s]+/g, '_');
+  return sanitizeSitecoreCacheTagSegment(value);
 }
 
 /**
  * Normalizes a Sitecore item GUID for cache keys/tags.
- * Lowercases, strips braces, and canonicalizes 32-character hex GUIDs to hyphenated form
- * so layout-service ids (`{guid}`) and Experience Edge identifiers (`GUID` without hyphens)
- * produce the same `sc:item:` tag.
+ * Delegates to `normalizeSitecoreItemIdForCacheTag` in `@sitecore-content-sdk/content/cache`.
  * @param {string} itemId - Raw Sitecore item id or GUID.
  * @returns {string} Normalized id segment.
  * @internal
  */
 export function normalizeSitecoreItemIdForCacheKey(itemId: string): string {
-  const cleaned = itemId.trim().toLowerCase().replace(/[{}]/g, '');
-  const hex = cleaned.replace(/-/g, '');
-  if (/^[0-9a-f]{32}$/.test(hex)) {
-    return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
-  }
-  return cleaned;
+  return normalizeSitecoreItemIdForCacheTag(itemId);
 }
 
 /**
  * Deduplicates strings while preserving first-seen order.
+ * Delegates to `dedupeSitecoreCacheTags` in `@sitecore-content-sdk/content/cache`.
  * @param {string[]} values - Tag or key candidates.
  * @returns {string[]} Deduplicated list.
  * @internal
  */
 export function dedupeCacheStrings(values: string[]): string[] {
-  const dedupedSet = new Set<string>(values);
-  return Array.from(dedupedSet);
+  return dedupeSitecoreCacheTags(values);
 }

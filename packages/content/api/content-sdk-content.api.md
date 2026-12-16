@@ -53,12 +53,43 @@ export const buildFallbackConfig: (env: {
 }) => SitecoreConfig;
 
 // @public
+export function buildSitecoreDictionaryCacheTag(params: BuildSitecoreDictionaryCacheTagParams): string;
+
+// @public
+export type BuildSitecoreDictionaryCacheTagParams = {
+    site: string;
+    locale: string;
+};
+
+// @public
+export function buildSitecoreItemCacheTag(params: BuildSitecoreItemCacheTagParams): string;
+
+// @internal
+export function buildSitecoreItemCacheTagFromRouteData(route: RouteData | null | undefined, fallbackLocale: string): string | null;
+
+// @public
+export type BuildSitecoreItemCacheTagParams = {
+    itemId: string;
+    locale: string;
+};
+
+// @public
 export class CdpHelper {
     static getComponentFriendlyId(pageId: string, componentId: string, language: string, scope?: string): string;
     static getPageFriendlyId(pageId: string, language: string, scope?: string): string;
     static getPageVariantId(pageId: string, language: string, variantId: string, scope?: string): string;
     static normalizeScope(scope?: string): string;
 }
+
+// @public
+export type CollectSitecoreTagsFromEdgeBodyOptions = {
+    defaultLocale: string;
+    siteNames?: readonly string[];
+    onUnresolvedDictionarySite?: (identifier: string) => void;
+};
+
+// @public
+export function collectSitecoreTagsFromEdgeRevalidateRequestBody(body: SitecoreEdgeRevalidateRequestBody | null | undefined, options: CollectSitecoreTagsFromEdgeBodyOptions): string[];
 
 // @public
 export const combineImportEntries: (defaultImportEntries: ImportEntry[], generatedImportEntries: ImportEntry[]) => ImportEntry[];
@@ -223,6 +254,9 @@ const debug_2: {
     errorpages: Debugger;
 };
 export { debug_2 as debug }
+
+// @internal
+export function dedupeSitecoreCacheTags(tags: string[]): string[];
 
 // Warning: (ae-forgotten-export) The symbol "DeepPartial" needs to be exported by the entry point api-surface.d.ts
 //
@@ -537,6 +571,9 @@ export type ExtractFilesConfig = {
     gatherCompanionFiles?: (componentFilePath: string, componentKey: string) => ExtractedFile[];
 };
 
+// @public
+export function extractSitecoreEdgeContentId(identifier: string): string;
+
 // @internal
 export function fetchGeneratedComponentFromCache(id: string, token: string, edgeUrl?: string): Promise<GeneratedComponentData>;
 
@@ -842,6 +879,9 @@ export const isExperimentalFeaturesGloballyEnabled: () => boolean;
 export function isFieldValueEmpty(field: GenericFieldValue | Partial<Field> | null | undefined): field is null | undefined;
 
 // @public
+export function isSitecoreDictionaryEntryUpdate(entityDefinition?: string): boolean;
+
+// @public
 export interface Item {
     // (undocumented)
     displayName?: string;
@@ -1043,6 +1083,9 @@ export type ModuleExports = {
 
 // @public
 export function normalizePersonalizedRewrite(pathname: string): string;
+
+// @internal
+export function normalizeSitecoreItemIdForCacheTag(itemId: string): string;
 
 // @public
 export function normalizeSiteRewrite(pathname: string): string;
@@ -1313,6 +1356,9 @@ const replaceMediaUrlPrefix: (url: string, mediaUrlPrefix?: RegExp) => string;
 // @public
 export const resetEditorChromes: () => void;
 
+// @internal
+export function resolveConfiguredRevalidateSecret(secretOption: string | undefined, envValue: string | undefined): string | undefined;
+
 // @public
 export interface ResolvedPageMetadataFields {
     author?: string;
@@ -1339,6 +1385,9 @@ export function resolvePageMetadataFields(route: RouteData<PageMetadataRouteFiel
 
 // @internal
 export const resolveRedirectTarget: (existsRedirect: RedirectResult, siteLanguage: string, requestPath: string) => string;
+
+// @public
+export function resolveSitecoreDictionarySiteNameFromIdentifier(identifier: string, siteNames: readonly string[]): string | undefined;
 
 export { RetryStrategy }
 
@@ -1420,6 +1469,9 @@ export type RouterType = 'app' | 'pages';
 export const safeCompileRedirectPattern: (pattern: string) => RegExp | null;
 
 // @internal
+export function sanitizeSitecoreCacheTagSegment(value: string): string;
+
+// @internal
 export function scaffoldComponent(outputFolderPath: string, componentName: string, templateName: string, templates: ScaffoldTemplate[]): void;
 
 // @public
@@ -1454,6 +1506,9 @@ export const SITE_PREFIX = "_site_";
 
 // @internal
 export const SITECORE_CLI_MODE_ENV_VAR = "SITECORE_CLI_MODE";
+
+// @internal
+export const SITECORE_CONTENT_CACHE_TAG_PREFIX = "sc";
 
 // @public
 export type SitecoreCliConfig = DeepRequired<SitecoreCliConfigInput>;
@@ -1543,6 +1598,21 @@ export type SitecoreClientInit = Omit<SitecoreConfig, 'multisite' | 'redirects' 
 export { SitecoreConfig }
 
 export { SitecoreConfigInput }
+
+// @public
+export type SitecoreEdgeRevalidateRequestBody = {
+    invocation_id?: string;
+    updates?: SitecoreEdgeRevalidateUpdate[];
+    continues?: boolean;
+};
+
+// @public
+export type SitecoreEdgeRevalidateUpdate = {
+    identifier?: string;
+    entity_definition?: string;
+    operation?: string;
+    entity_culture?: string;
+};
 
 // @public
 export type SiteInfo = {

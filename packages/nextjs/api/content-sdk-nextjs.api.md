@@ -8,6 +8,10 @@ import { AnalyticsAdapter } from '@sitecore-content-sdk/analytics-core/internal'
 import { AppPlaceholder } from '@sitecore-content-sdk/react';
 import { AppPlaceholderProps } from '@sitecore-content-sdk/react';
 import { buildExperimentalFeaturesResponse } from '@sitecore-content-sdk/content/experimental';
+import { buildSitecoreDictionaryCacheTag } from '@sitecore-content-sdk/content/cache';
+import { BuildSitecoreDictionaryCacheTagParams } from '@sitecore-content-sdk/content/cache';
+import { buildSitecoreItemCacheTag } from '@sitecore-content-sdk/content/cache';
+import { BuildSitecoreItemCacheTagParams } from '@sitecore-content-sdk/content/cache';
 import { BYOCClientWrapper } from '@sitecore-content-sdk/react';
 import { BYOCComponent } from '@sitecore-content-sdk/react';
 import { BYOCComponentParams } from '@sitecore-content-sdk/react';
@@ -272,23 +276,13 @@ export type BotTrackingProxyConfig = SitecoreConfig_2['api']['edge'] & Omit<Prox
 
 export { buildExperimentalFeaturesResponse }
 
-// @public
-export function buildSitecoreDictionaryCacheTag(params: BuildSitecoreDictionaryCacheTagParams): string;
+export { buildSitecoreDictionaryCacheTag }
 
-// @public
-export type BuildSitecoreDictionaryCacheTagParams = {
-    site: string;
-    locale: string;
-};
+export { BuildSitecoreDictionaryCacheTagParams }
 
-// @public
-export function buildSitecoreItemCacheTag(params: BuildSitecoreItemCacheTagParams): string;
+export { buildSitecoreItemCacheTag }
 
-// @public
-export type BuildSitecoreItemCacheTagParams = {
-    itemId: string;
-    locale: string;
-};
+export { BuildSitecoreItemCacheTagParams }
 
 // @public
 export const BYOCCacheComponentsServerWrapper: (props: BYOCServerWrapperProps) => React_2.JSX.Element;
