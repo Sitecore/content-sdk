@@ -14,6 +14,7 @@
     "allowJs": true,
     "target": "es2022",
     "module": "es2022",
+    "strict": true,
     "noImplicitAny": true,
     "noImplicitReturns": true,
     "noImplicitThis": true,
@@ -26,13 +27,14 @@
     "lib": ["es2019", "dom", "esnext.asynciterable"],
     "paths": {
       "@angular/*": ["./node_modules/@angular/*"],
-      "rxjs": ["node_modules/rxjs", "./node_modules/rxjs"],
-      "lib/*": ["src/lib/*"],
-      "client/*": ["src/content-sdk/client/*"],
-      ".sitecore/*": [".sitecore/*"],
-      "components/*": ["src/app/components/*"]
+      "rxjs": ["./node_modules/rxjs"],
+      "lib/*": ["./src/lib/*"],
+      "client/*": ["./src/content-sdk/client/*"],
+      ".sitecore/*": ["./.sitecore/*"],
+      "src/*": ["./src/*"],
+      "components/*": ["./src/app/components/*"],
+      "sitecore.config": ["./sitecore.config"]
     },
-    "baseUrl": "./",
     "esModuleInterop": true
   },
   "include": [
