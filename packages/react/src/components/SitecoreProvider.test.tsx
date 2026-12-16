@@ -5,7 +5,7 @@ import { Page } from '@sitecore-content-sdk/content/client';
 import { SitecoreProvider, useSitecore } from './SitecoreProvider';
 import { WithSitecoreProps, withSitecore } from '../enhancers/withSitecore';
 import { LayoutServiceData, LayoutServicePageState } from '../index';
-import { render } from '@testing-library/react';
+import { act, render } from '@testing-library/react';
 
 describe('SitecoreProvider', () => {
   let nestedContext = {};
@@ -91,5 +91,85 @@ describe('SitecoreProvider', () => {
       ...mockPage,
       locale: 'gr',
     });
+  });
+
+  it('does not render children with the previous page when a new page is received via props', () => {
+    const renderedPages: Page[] = [];
+
+    const PageRecorder: FC = () => {
+      const { page } = useSitecore();
+      renderedPages.push(page);
+      return null;
+    };
+
+    const rendered = render(
+      <SitecoreProvider api={apiStub} componentMap={components} page={mockPage}>
+        <PageRecorder />
+      </SitecoreProvider>
+    );
+
+    renderedPages.length = 0;
+
+    const newMockPage: Page = {
+      ...mockPage,
+      layout: {
+        sitecore: {
+          ...mockLayoutData.sitecore,
+          route: { ...mockLayoutData.sitecore.route!, name: 'new-route', itemId: 'newitemid' },
+        },
+      },
+    };
+
+    rendered.rerender(
+      <SitecoreProvider api={apiStub} componentMap={components} page={newMockPage}>
+        <PageRecorder />
+      </SitecoreProvider>
+    );
+
+    expect(renderedPages).to.not.be.empty;
+    renderedPages.forEach((page) => expect(page).to.deep.equal(newMockPage));
+  });
+
+  it('keeps the page set via setPage until a different page is received via props', () => {
+    let setPage: ((value: Page) => void) | undefined;
+
+    const UpdatableComponent: FC = () => {
+      const context = useSitecore({ updatable: true });
+      setPage = context.setPage;
+      nestedContext = context.page;
+      return null;
+    };
+
+    const rendered = render(
+      <SitecoreProvider api={apiStub} componentMap={components} page={mockPage}>
+        <UpdatableComponent />
+      </SitecoreProvider>
+    );
+
+    const updatedPage: Page = { ...mockPage, locale: 'da-DK' };
+
+    act(() => setPage!(updatedPage));
+
+    expect(nestedContext).to.deep.equal(updatedPage);
+
+    // Re-render with a new but deep-equal page prop: the page set via setPage is kept
+    rendered.rerender(
+      <SitecoreProvider api={apiStub} componentMap={components} page={{ ...mockPage }}>
+        <UpdatableComponent />
+      </SitecoreProvider>
+    );
+
+    expect(nestedContext).to.deep.equal(updatedPage);
+
+    // Re-render with a different page prop: the page prop wins
+    const newMockPage: Page = { ...mockPage, locale: 'gr' };
+
+    rendered.rerender(
+      <SitecoreProvider api={apiStub} componentMap={components} page={newMockPage}>
+        <UpdatableComponent />
+      </SitecoreProvider>
+    );
+
+    expect(nestedContext).to.deep.equal(newMockPage);
   });
 });

@@ -8,7 +8,7 @@
 
 > **CapabilityMap**\<`T`\> = `Record`\<`string`, `T`\>
 
-Defined in: [packages/core/src/capabilities.ts:52](https://github.com/Sitecore/content-sdk/blob/157dbfb7bd9ccf89ea1543033306d1847ebcc2ea/packages/core/src/capabilities.ts#L52)
+Defined in: [packages/core/src/capabilities.ts:52](https://github.com/Sitecore/content-sdk/blob/afa309a4067257a10e4ee809dc60571c757e0c43/packages/core/src/capabilities.ts#L52)
 
 A named map of capabilities.
 
