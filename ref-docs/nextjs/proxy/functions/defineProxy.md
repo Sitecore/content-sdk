@@ -8,7 +8,7 @@
 
 > **defineProxy**(...`proxies`): `object`
 
-Defined in: [nextjs/src/proxy/proxy.ts:280](https://github.com/Sitecore/content-sdk/blob/afa309a4067257a10e4ee809dc60571c757e0c43/packages/nextjs/src/proxy/proxy.ts#L280)
+Defined in: [nextjs/src/proxy/proxy.ts:280](https://github.com/Sitecore/content-sdk/blob/b267d512075d5685634e3a174205255769ca3d1c/packages/nextjs/src/proxy/proxy.ts#L280)
 
 Define a proxy with a list of proxy handlers
 

@@ -8,7 +8,7 @@
 
 > **useSitecore**(`options?`): [`SitecoreProviderState`](../interfaces/SitecoreProviderState.md)
 
-Defined in: [packages/react/src/components/SitecoreProvider.tsx:153](https://github.com/Sitecore/content-sdk/blob/afa309a4067257a10e4ee809dc60571c757e0c43/packages/react/src/components/SitecoreProvider.tsx#L153)
+Defined in: [packages/react/src/components/SitecoreProvider.tsx:153](https://github.com/Sitecore/content-sdk/blob/b267d512075d5685634e3a174205255769ca3d1c/packages/react/src/components/SitecoreProvider.tsx#L153)
 
 This hook grants acсess to the current Sitecore page and api.
 
