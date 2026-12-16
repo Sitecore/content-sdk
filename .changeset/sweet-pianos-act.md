@@ -2,4 +2,4 @@
 'create-content-sdk-app': patch
 ---
 
-Remove deprecated `baseUrl` and `moduleResolution: "node"` from the Next.js starter tsconfig. Use relative `paths` and `moduleResolution: "bundler"`.
+[nextjs][nextjs-app-router][nextjs-app-router-cache-components][angular] Remove deprecated `baseUrl` from the starter tsconfigs. Next.js starters use relative `paths`, `moduleResolution: "bundler"`, `jsx: "react-jsx"`, and `target: "ES2017"`.
