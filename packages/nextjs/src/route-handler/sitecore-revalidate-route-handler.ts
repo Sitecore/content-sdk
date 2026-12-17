@@ -1,30 +1,16 @@
 import {
   collectSitecoreTagsFromEdgeRevalidateRequestBody,
+  resolveConfiguredRevalidateSecret,
   type SitecoreEdgeRevalidateRequestBody,
-} from '../cache/sitecore-edge-webhook-revalidation';
-import { dedupeSitecoreCacheTags } from '../cache/sitecore-cache-tags';
-import debug from '../debug';
+} from '@sitecore-content-sdk/content/cache';
+import type { SiteInfo } from '@sitecore-content-sdk/content/site';
 import { secretsEqual } from '@sitecore-content-sdk/core/node-tools';
 import { revalidateTag } from 'next/cache';
 import { NextRequest, NextResponse } from 'next/server';
-import type { SiteInfo } from '@sitecore-content-sdk/content/site';
+import debug from '../debug';
 
 const DEFAULT_SECRET_ENV_VAR = 'SITECORE_REVALIDATE_SECRET';
 const DEFAULT_SECRET_HEADER = 'x-revalidate-secret';
-
-/**
- * Returns a non-empty trimmed secret, or `undefined` when unset or whitespace-only.
- * @param {string | undefined} secretOption - Explicit secret from handler options.
- * @param {string | undefined} envValue - Secret from `process.env` (e.g. `SITECORE_REVALIDATE_SECRET`).
- */
-function resolveConfiguredRevalidateSecret(
-  secretOption: string | undefined,
-  envValue: string | undefined
-): string | undefined {
-  const raw = secretOption !== undefined ? secretOption : envValue;
-  const trimmed = raw?.trim();
-  return trimmed || undefined;
-}
 
 /**
  * Second argument to Next.js `revalidateTag` (cache profile: e.g. `"max"` or `{ expire }`).
@@ -128,9 +114,10 @@ export function createSitecoreRevalidateRouteHandler(
         defaultLocale,
       });
 
-      const tags = dedupeSitecoreCacheTags(
-        collectSitecoreTagsFromEdgeRevalidateRequestBody(webhookBody, { defaultLocale, siteNames })
-      );
+      const tags = collectSitecoreTagsFromEdgeRevalidateRequestBody(webhookBody, {
+        defaultLocale,
+        siteNames,
+      });
 
       if (tags.length === 0) {
         debug.revalidate(
@@ -139,7 +126,8 @@ export function createSitecoreRevalidateRouteHandler(
         );
         return NextResponse.json(
           {
-            error: 'Provide non-empty `updates` (with identifiers) that resolve to at least one cache tag.',
+            error:
+              'Provide non-empty `updates` (with identifiers) that resolve to at least one cache tag.',
           },
           { status: 400 }
         );

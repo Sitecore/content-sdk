@@ -1,32 +1,17 @@
-import type { SiteInfo } from '@sitecore-content-sdk/content/site';
-import { ExpressMiddleware, ExpressNextFunction, ExpressRequest, ExpressResponse } from './models';
-import { LoaderCache } from '../../loaders/models';
-import { dedupeCacheStrings } from '../cache/utils';
 import {
   collectSitecoreTagsFromEdgeRevalidateRequestBody,
+  resolveConfiguredRevalidateSecret,
   type SitecoreEdgeRevalidateRequestBody,
-} from './sitecore-edge-webhook-revalidation';
-import { readProcessEnv } from '../utils';
+} from '@sitecore-content-sdk/content/cache';
+import type { SiteInfo } from '@sitecore-content-sdk/content/site';
 import { secretsEqual } from '@sitecore-content-sdk/core/node-tools';
+import { LoaderCache } from '../../loaders/models';
+import { readProcessEnv } from '../utils';
+import { ExpressMiddleware, ExpressNextFunction, ExpressRequest, ExpressResponse } from './models';
+
 const DEFAULT_SECRET_ENV_VAR = 'SITECORE_REVALIDATE_SECRET';
 const DEFAULT_SECRET_HEADER = 'x-revalidate-secret';
 const DEFAULT_ENDPOINT = '/api/revalidate';
-
-/**
- * Returns a non-empty trimmed secret, or `undefined` when unset or whitespace-only.
- * @param {string | undefined} secretOption - Explicit secret from handler options.
- * @param {string | undefined} envValue - Secret from `process.env` (e.g. `SITECORE_REVALIDATE_SECRET`).
- * @returns {string | undefined} The resolved secret
- * @internal
- */
-export function resolveConfiguredRevalidateSecret(
-  secretOption: string | undefined,
-  envValue: string | undefined
-): string | undefined {
-  const raw = secretOption !== undefined ? secretOption : envValue;
-  const trimmed = raw?.trim();
-  return trimmed || undefined;
-}
 
 /**
  * Options for {@link createSitecoreRevalidateMiddleware}.
@@ -99,13 +84,15 @@ export function createSitecoreRevalidateMiddleware(
 
       const webhookBody = body as SitecoreEdgeRevalidateRequestBody;
 
-      const tags = dedupeCacheStrings(
-        collectSitecoreTagsFromEdgeRevalidateRequestBody(webhookBody, { defaultLocale, siteNames })
-      );
+      const tags = collectSitecoreTagsFromEdgeRevalidateRequestBody(webhookBody, {
+        defaultLocale,
+        siteNames,
+      });
 
       if (tags.length === 0) {
         res.status(400).json({
-          error: 'Provide non-empty `updates` (with identifiers) that resolve to at least one cache tag.',
+          error:
+            'Provide non-empty `updates` (with identifiers) that resolve to at least one cache tag.',
         });
         return;
       }

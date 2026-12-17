@@ -13,6 +13,7 @@ export * from '../config-cli';
 export * from '../editing';
 export * from '../experimental';
 export * from '../codegen';
+export * from '../cache';
 export * from '../client';
 export * from '../i18n';
 export * from '../layout';

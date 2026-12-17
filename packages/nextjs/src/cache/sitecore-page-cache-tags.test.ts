@@ -1,7 +1,7 @@
 import { expect } from 'chai';
 import type { RouteData } from '@sitecore-content-sdk/content/layout';
 import { collectSitecorePageCacheTags } from './sitecore-page-cache-tags';
-import { SITECORE_CONTENT_CACHE_TAG_PREFIX } from './sitecore-cache-tags';
+import { SITECORE_CONTENT_CACHE_TAG_PREFIX } from '@sitecore-content-sdk/content/cache';
 
 describe('collectSitecorePageCacheTags', () => {
   const base = {
