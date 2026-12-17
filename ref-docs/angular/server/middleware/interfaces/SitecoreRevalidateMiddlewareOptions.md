@@ -6,7 +6,7 @@
 
 # Interface: SitecoreRevalidateMiddlewareOptions
 
-Defined in: [packages/angular/src/server/middleware/sitecore-revalidate-middleware.ts:35](https://github.com/Sitecore/content-sdk/blob/afa309a4067257a10e4ee809dc60571c757e0c43/packages/angular/src/server/middleware/sitecore-revalidate-middleware.ts#L35)
+Defined in: [packages/angular/src/server/middleware/sitecore-revalidate-middleware.ts:20](https://github.com/Sitecore/content-sdk/blob/f81eea6062d09159d530ff45bf5cf78c4e90999c/packages/angular/src/server/middleware/sitecore-revalidate-middleware.ts#L20)
 
 Options for [createSitecoreRevalidateMiddleware](../functions/createSitecoreRevalidateMiddleware.md).
 
@@ -16,7 +16,7 @@ Options for [createSitecoreRevalidateMiddleware](../functions/createSitecoreReva
 
 > **cache**: [`LoaderCache`](../../../loaders/interfaces/LoaderCache.md)
 
-Defined in: [packages/angular/src/server/middleware/sitecore-revalidate-middleware.ts:37](https://github.com/Sitecore/content-sdk/blob/afa309a4067257a10e4ee809dc60571c757e0c43/packages/angular/src/server/middleware/sitecore-revalidate-middleware.ts#L37)
+Defined in: [packages/angular/src/server/middleware/sitecore-revalidate-middleware.ts:22](https://github.com/Sitecore/content-sdk/blob/f81eea6062d09159d530ff45bf5cf78c4e90999c/packages/angular/src/server/middleware/sitecore-revalidate-middleware.ts#L22)
 
 Shared cache instance from createLoaderCache call
 
@@ -26,7 +26,7 @@ Shared cache instance from createLoaderCache call
 
 > `optional` **defaultLocale?**: `string`
 
-Defined in: [packages/angular/src/server/middleware/sitecore-revalidate-middleware.ts:41](https://github.com/Sitecore/content-sdk/blob/afa309a4067257a10e4ee809dc60571c757e0c43/packages/angular/src/server/middleware/sitecore-revalidate-middleware.ts#L41)
+Defined in: [packages/angular/src/server/middleware/sitecore-revalidate-middleware.ts:26](https://github.com/Sitecore/content-sdk/blob/f81eea6062d09159d530ff45bf5cf78c4e90999c/packages/angular/src/server/middleware/sitecore-revalidate-middleware.ts#L26)
 
 Locale fallback when an update has no `entity_culture`; default `'en'`.
 
@@ -36,7 +36,7 @@ Locale fallback when an update has no `entity_culture`; default `'en'`.
 
 > `optional` **endpoint?**: `string`
 
-Defined in: [packages/angular/src/server/middleware/sitecore-revalidate-middleware.ts:49](https://github.com/Sitecore/content-sdk/blob/afa309a4067257a10e4ee809dc60571c757e0c43/packages/angular/src/server/middleware/sitecore-revalidate-middleware.ts#L49)
+Defined in: [packages/angular/src/server/middleware/sitecore-revalidate-middleware.ts:34](https://github.com/Sitecore/content-sdk/blob/f81eea6062d09159d530ff45bf5cf78c4e90999c/packages/angular/src/server/middleware/sitecore-revalidate-middleware.ts#L34)
 
 Endpoint path; default `/api/revalidate`.
 
@@ -46,7 +46,7 @@ Endpoint path; default `/api/revalidate`.
 
 > `optional` **secret?**: `string`
 
-Defined in: [packages/angular/src/server/middleware/sitecore-revalidate-middleware.ts:39](https://github.com/Sitecore/content-sdk/blob/afa309a4067257a10e4ee809dc60571c757e0c43/packages/angular/src/server/middleware/sitecore-revalidate-middleware.ts#L39)
+Defined in: [packages/angular/src/server/middleware/sitecore-revalidate-middleware.ts:24](https://github.com/Sitecore/content-sdk/blob/f81eea6062d09159d530ff45bf5cf78c4e90999c/packages/angular/src/server/middleware/sitecore-revalidate-middleware.ts#L24)
 
 Default: `process.env.SITECORE_REVALIDATE_SECRET`
 
@@ -56,7 +56,7 @@ Default: `process.env.SITECORE_REVALIDATE_SECRET`
 
 > `optional` **sites?**: `SiteInfo`[]
 
-Defined in: [packages/angular/src/server/middleware/sitecore-revalidate-middleware.ts:47](https://github.com/Sitecore/content-sdk/blob/afa309a4067257a10e4ee809dc60571c757e0c43/packages/angular/src/server/middleware/sitecore-revalidate-middleware.ts#L47)
+Defined in: [packages/angular/src/server/middleware/sitecore-revalidate-middleware.ts:32](https://github.com/Sitecore/content-sdk/blob/f81eea6062d09159d530ff45bf5cf78c4e90999c/packages/angular/src/server/middleware/sitecore-revalidate-middleware.ts#L32)
 
 Sites list (e.g. from `.sitecore/sites.json`), used to resolve which site a Dictionary entry
 update (`entity_definition: "DictionaryEntry"`) belongs to, so only that site's

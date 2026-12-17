@@ -2,9 +2,9 @@ import { normalizePersonalizedRewrite } from '@sitecore-content-sdk/content/pers
 import type { RouteData } from '@sitecore-content-sdk/content/layout';
 import {
   buildSitecoreItemCacheTagFromRouteData,
-  buildSitecoreRouteCacheTag,
   dedupeSitecoreCacheTags,
-} from './sitecore-cache-tags';
+} from '@sitecore-content-sdk/content/cache';
+import { buildSitecoreRouteCacheTag } from './sitecore-cache-tags';
 
 /** @param {string} pathname - Raw pathname (may omit leading slash). */
 function normalizePathname(pathname: string): string {

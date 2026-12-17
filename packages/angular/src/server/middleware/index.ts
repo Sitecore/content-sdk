@@ -5,15 +5,15 @@ export {
 export {
   createSitecoreRevalidateMiddleware,
   type SitecoreRevalidateMiddlewareOptions,
-  resolveConfiguredRevalidateSecret,
 } from './sitecore-revalidate-middleware';
 export {
+  resolveConfiguredRevalidateSecret,
   collectSitecoreTagsFromEdgeRevalidateRequestBody,
   extractSitecoreEdgeContentId,
   type SitecoreEdgeRevalidateRequestBody,
   type SitecoreEdgeRevalidateUpdate,
   type CollectSitecoreTagsFromEdgeBodyOptions,
-} from './sitecore-edge-webhook-revalidation';
+} from '@sitecore-content-sdk/content/cache';
 export {
   createEditingConfigMiddleware,
   normalizeImportedMetadata,

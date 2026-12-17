@@ -18,6 +18,7 @@
     "experimental.d.ts",
     "layout.d.ts",
     "media.d.ts",
+    "cache.d.ts",
     "client.d.ts",
     "i18n.d.ts",
     "site.d.ts",

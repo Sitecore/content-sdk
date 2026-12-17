@@ -9,7 +9,9 @@ describe('createSitecoreRevalidateRouteHandler', () => {
   let revalidateTagStub: sinon.SinonStub;
   let debugRevalidateStub: sinon.SinonStub;
   let nextResponseJsonStub: sinon.SinonStub;
-  let module: { createSitecoreRevalidateRouteHandler: typeof import('./sitecore-revalidate-route-handler').createSitecoreRevalidateRouteHandler };
+  let module: {
+    createSitecoreRevalidateRouteHandler: typeof import('./sitecore-revalidate-route-handler').createSitecoreRevalidateRouteHandler;
+  };
 
   const createReq = (params: { headers?: Record<string, string>; body?: unknown }) => {
     const { headers = {}, body = {} } = params;
@@ -22,10 +24,12 @@ describe('createSitecoreRevalidateRouteHandler', () => {
   beforeEach(() => {
     revalidateTagStub = sandbox.stub();
     debugRevalidateStub = sandbox.stub();
-    nextResponseJsonStub = sandbox.stub().callsFake((body: unknown, init?: { status?: number }) => ({
-      status: init?.status ?? 200,
-      body,
-    }));
+    nextResponseJsonStub = sandbox
+      .stub()
+      .callsFake((body: unknown, init?: { status?: number }) => ({
+        status: init?.status ?? 200,
+        body,
+      }));
 
     module = proxyquireNoCallThru('./sitecore-revalidate-route-handler', {
       '../debug': {
@@ -48,7 +52,9 @@ describe('createSitecoreRevalidateRouteHandler', () => {
     const handler = module.createSitecoreRevalidateRouteHandler({ defaultLocale: 'en' });
     const res = await handler.POST(
       createReq({
-        body: { updates: [{ identifier: '71B0BA0716214254AEE4429B1A970C8B', entity_culture: 'en' }] },
+        body: {
+          updates: [{ identifier: '71B0BA0716214254AEE4429B1A970C8B', entity_culture: 'en' }],
+        },
       })
     );
 
@@ -61,7 +67,9 @@ describe('createSitecoreRevalidateRouteHandler', () => {
     const handler = module.createSitecoreRevalidateRouteHandler({ defaultLocale: 'en' });
     const res = await handler.POST(
       createReq({
-        body: { updates: [{ identifier: '71B0BA0716214254AEE4429B1A970C8B', entity_culture: 'en' }] },
+        body: {
+          updates: [{ identifier: '71B0BA0716214254AEE4429B1A970C8B', entity_culture: 'en' }],
+        },
       })
     );
 
@@ -74,7 +82,9 @@ describe('createSitecoreRevalidateRouteHandler', () => {
     const handler = module.createSitecoreRevalidateRouteHandler();
     const res = await handler.POST(
       createReq({
-        body: { updates: [{ identifier: '71B0BA0716214254AEE4429B1A970C8B', entity_culture: 'en' }] },
+        body: {
+          updates: [{ identifier: '71B0BA0716214254AEE4429B1A970C8B', entity_culture: 'en' }],
+        },
       })
     );
 
@@ -88,7 +98,9 @@ describe('createSitecoreRevalidateRouteHandler', () => {
     const res = await handler.POST(
       createReq({
         headers: { 'x-revalidate-secret': 'wrong' },
-        body: { updates: [{ identifier: '71B0BA0716214254AEE4429B1A970C8B', entity_culture: 'en' }] },
+        body: {
+          updates: [{ identifier: '71B0BA0716214254AEE4429B1A970C8B', entity_culture: 'en' }],
+        },
       })
     );
 
@@ -102,7 +114,9 @@ describe('createSitecoreRevalidateRouteHandler', () => {
     const res = await handler.POST(
       createReq({
         headers: { 'x-revalidate-secret': 'expected-but-longer' },
-        body: { updates: [{ identifier: '71B0BA0716214254AEE4429B1A970C8B', entity_culture: 'en' }] },
+        body: {
+          updates: [{ identifier: '71B0BA0716214254AEE4429B1A970C8B', entity_culture: 'en' }],
+        },
       })
     );
 
@@ -119,7 +133,9 @@ describe('createSitecoreRevalidateRouteHandler', () => {
     const res = await handler.POST(
       createReq({
         headers: { 'x-revalidate-secret': sentSecret },
-        body: { updates: [{ identifier: '71B0BA0716214254AEE4429B1A970C8B', entity_culture: 'en' }] },
+        body: {
+          updates: [{ identifier: '71B0BA0716214254AEE4429B1A970C8B', entity_culture: 'en' }],
+        },
       })
     );
 
@@ -135,7 +151,9 @@ describe('createSitecoreRevalidateRouteHandler', () => {
     const res = await handler.POST(
       createReq({
         headers: { 'x-revalidate-secret': expectedSecret },
-        body: { updates: [{ identifier: '71B0BA0716214254AEE4429B1A970C8B', entity_culture: 'en' }] },
+        body: {
+          updates: [{ identifier: '71B0BA0716214254AEE4429B1A970C8B', entity_culture: 'en' }],
+        },
       })
     );
 
@@ -157,7 +175,7 @@ describe('createSitecoreRevalidateRouteHandler', () => {
     expect(revalidateTagStub.called).to.equal(false);
   });
 
-  it('should handle webhook updates and echo invocation metadata', async () => {
+  it('should revalidate duplicate webhook updates once and echo invocation metadata', async () => {
     process.env.SITECORE_REVALIDATE_SECRET = 'expected';
     const handler = module.createSitecoreRevalidateRouteHandler({ defaultLocale: 'en' });
     const res = await handler.POST(
@@ -171,6 +189,7 @@ describe('createSitecoreRevalidateRouteHandler', () => {
               identifier: '71B0BA0716214254AEE4429B1A970C8B-media',
               entity_culture: 'en',
             },
+            { identifier: '71B0BA0716214254AEE4429B1A970C8B', entity_culture: 'en' },
           ],
         },
       })
@@ -180,6 +199,7 @@ describe('createSitecoreRevalidateRouteHandler', () => {
     expect(revalidateTagStub.calledOnce).to.equal(true);
     expect(res.body).to.deep.include({
       revalidated: true,
+      tagsCount: 1,
       invocation_id: 'inv-1',
       continues: true,
     });
@@ -212,7 +232,7 @@ describe('createSitecoreRevalidateRouteHandler', () => {
     );
   });
 
-  it('should resolve a Dictionary entry update to that site\'s dictionary tag only', async () => {
+  it("should resolve a Dictionary entry update to that site's dictionary tag only", async () => {
     process.env.SITECORE_REVALIDATE_SECRET = 'expected';
     const handler = module.createSitecoreRevalidateRouteHandler({
       defaultLocale: 'en',

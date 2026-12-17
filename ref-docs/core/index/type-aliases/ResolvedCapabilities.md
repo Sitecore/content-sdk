@@ -8,6 +8,6 @@
 
 > **ResolvedCapabilities** = [`CapabilityMap`](CapabilityMap.md)\<[`ResolvedCapability`](ResolvedCapability.md)\>
 
-Defined in: [packages/core/src/capabilities.ts:119](https://github.com/Sitecore/content-sdk/blob/afa309a4067257a10e4ee809dc60571c757e0c43/packages/core/src/capabilities.ts#L119)
+Defined in: [packages/core/src/capabilities.ts:119](https://github.com/Sitecore/content-sdk/blob/f81eea6062d09159d530ff45bf5cf78c4e90999c/packages/core/src/capabilities.ts#L119)
 
 Resolved capabilities written to the `capabilities` section of application metadata.

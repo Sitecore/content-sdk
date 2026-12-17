@@ -6,4 +6,7 @@ export { createLoaderCache } from './loader-cache';
 // buildSitecoreItemCacheTag is added as an exception, since it is common to
 // perform GraphQL for additional Sitecore data and wanting it to expire on
 // publish.
-export { buildSitecoreItemCacheTag, type BuildSitecoreItemCacheTagParams } from './cache-tags';
+export {
+  buildSitecoreItemCacheTag,
+  type BuildSitecoreItemCacheTagParams,
+} from '@sitecore-content-sdk/content/cache';

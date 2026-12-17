@@ -8,7 +8,7 @@
 
 > **ExperimentalFeatureStatus** = [`ExperimentalFeatureData`](ExperimentalFeatureData.md) & `object`
 
-Defined in: [content/src/experimental-features/types.ts:28](https://github.com/Sitecore/content-sdk/blob/afa309a4067257a10e4ee809dc60571c757e0c43/packages/content/src/experimental-features/types.ts#L28)
+Defined in: [content/src/experimental-features/types.ts:28](https://github.com/Sitecore/content-sdk/blob/f81eea6062d09159d530ff45bf5cf78c4e90999c/packages/content/src/experimental-features/types.ts#L28)
 
 Experimental feature metadata including whether it is currently enabled.
 
