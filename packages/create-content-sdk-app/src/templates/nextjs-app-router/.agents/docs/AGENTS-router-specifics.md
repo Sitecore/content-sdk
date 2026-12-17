@@ -21,7 +21,7 @@ Optional, on-demand detail. The compact guide is [AGENTS.md](../../AGENTS.md).
 - **Proxy chain (order is critical):** `defineProxy(preview, botTracking, locale, multisite, redirects, personalize).exec(req)`:
   - **PreviewProxy** — authorizes preview requests on the internal editing host; no-op elsewhere.
   - **BotTrackingProxy** — bot detection.
-  - **LocaleProxy** — runs before multisite; uses `sites` and `routing.locales` from `src/i18n/routing.ts`. Required for App Router so locale is set before multisite.
+  - **LocaleProxy** — runs before multisite; uses `sites` and `routing.locales` from `src/i18n/routing.ts`. Required for App Router so locale is set before multisite. When the path has no locale, an editing or preview request uses the `language` from the editing params header (`sc_lang`) instead of the default language.
   - **AppRouterMultisiteProxy** — rewrites to `/[site]/[locale]/[...path]`; uses `scConfig.multisite`.
   - **RedirectsProxy** — redirects; uses `scConfig.redirects`, `scConfig.api.edge`, `scConfig.api.local`.
   - **PersonalizeProxy** — personalization; uses `scConfig.personalize`; often disabled in dev.
@@ -32,7 +32,7 @@ Optional, on-demand detail. The compact guide is [AGENTS.md](../../AGENTS.md).
 
 - **Page data:** In the page (or a Server Component), use `client.getPage(path ?? [], { site, locale })`. For preview, use `draftMode()`; if `draft.isEnabled`, `const previewData = client.getPreviewData(await headers())`, then `client.getPreview(previewData)` or `client.getDesignLibraryData(previewData)`; otherwise use `getPage` with `site` and `locale`.
 - **SSG:** In `generateStaticParams`, call `client.getAppRouterStaticParams(sites, routing.locales)` (sites from `.sitecore/sites.json`) only when `process.env.NODE_ENV !== 'development'` and `scConfig.generateStaticPaths` is true. Otherwise return `[]` (local dev, editing hosts, or `GENERATE_STATIC_PATHS=false`). Do not synthesize a fallback param (e.g. `{ site: 'default', locale, path: [] }`).
-- **Metadata:** `generateMetadata` in the same segment can call `client.getPage(path ?? [], { site, locale })` and derive `title` (e.g. from route fields). Next.js will cache as appropriate.
+- **Metadata:** `generateMetadata` in the same segment calls `client.getPage(path ?? [], { site, locale })` outside editing, and `client.getPreview` / `client.getDesignLibraryData` when draft mode is enabled, so the title matches the rendered page.
 
 ## Server vs Client components
 

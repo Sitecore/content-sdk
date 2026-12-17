@@ -34,7 +34,7 @@ export default async function Page({ params, searchParams }: PageProps) {
   setRequestLocale(`${site}_${locale}`);
 
   // Draft/preview first so editing is not blocked by locale-dependent cached lookups.
-  // Editing often resolves language via query string, while [locale] may fall back to defaultLanguage.
+  // LocaleProxy rewrites editing requests to the sc_lang segment when the path has none.
   const draft = await draftMode();
 
   let page;

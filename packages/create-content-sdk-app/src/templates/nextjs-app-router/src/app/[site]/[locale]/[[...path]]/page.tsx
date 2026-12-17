@@ -69,11 +69,26 @@ export const generateStaticParams = async () => {
   return [];
 };
 <% } -%>
-// Metadata fields for the page.
+// Metadata fields for the page. In editing, use the preview page so the title
+// matches the rendered language instead of a getPage call for the route locale.
 export const generateMetadata = async ({ params }: PageProps): Promise<Metadata> => {
   const { path, site, locale } = await params;
 
-  // The same call as for rendering the page. Should be cached by default react behavior
-  const page = await client.getPage(path ?? [], { site, locale });
+  const draft = await draftMode();
+
+  let page;
+  if (draft.isEnabled) {
+    const headers = await nextHeaders();
+    const previewData = client.getPreviewData(headers);
+
+    if (isDesignLibraryPreviewData(previewData)) {
+      page = await client.getDesignLibraryData(previewData);
+    } else {
+      page = await client.getPreview(previewData);
+    }
+  } else {
+    page = await client.getPage(path ?? [], { site, locale });
+  }
+
   return getPageMetadata(page?.layout.sitecore.route);
 };

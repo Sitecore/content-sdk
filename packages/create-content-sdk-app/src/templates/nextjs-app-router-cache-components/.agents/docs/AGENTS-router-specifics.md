@@ -21,7 +21,7 @@ Optional, on-demand detail. The compact guide is [AGENTS.md](../../AGENTS.md).
 - **Proxy chain (order is critical):** `defineProxy(preview, botTracking, locale, multisite, redirects, personalize).exec(req)`:
   - **PreviewProxy** — authorizes preview requests on the internal editing host; no-op elsewhere.
   - **BotTrackingProxy** — bot detection.
-  - **LocaleProxy** — uses `sites` and `routing.locales` from `src/i18n/routing.ts`. Required for App Router so locale is set before multisite.
+  - **LocaleProxy** — uses `sites` and `routing.locales` from `src/i18n/routing.ts`. Required for App Router so locale is set before multisite. When the path has no locale, an editing or preview request uses the `language` from the editing params header (`sc_lang`) instead of the default language.
   - **AppRouterMultisiteProxy** — rewrites to `/[site]/[locale]/[...path]`; uses `scConfig.multisite`.
   - **RedirectsProxy** — redirects; uses `scConfig.redirects`, `scConfig.api.edge`, `scConfig.api.local`.
   - **PersonalizeProxy** — personalization; uses `scConfig.personalize`; often disabled in dev.

@@ -5,6 +5,7 @@ import sinon, { spy } from 'sinon';
 import nextjs, { NextRequest, NextResponse } from 'next/server';
 import debug from '../debug';
 import { LocaleProxy } from './locale-proxy';
+import { EDITING_PARAMS_HEADER } from '../editing/constants';
 import { REWRITE_HEADER_NAME, LOCALE_HEADER_NAME } from './proxy';
 import type { SuccessfulLocaleProxyExecution } from './locale-proxy';
 import { isSuccessfulProxyExecution } from './utils';
@@ -263,6 +264,125 @@ describe('LocaleProxy', () => {
 
       expect(finalRes.headers.get(LOCALE_HEADER_NAME)).to.equal('de-DE');
       expect(finalRes.headers.get(REWRITE_HEADER_NAME)).to.equal('/de-DE/about');
+    });
+
+    it('should rewrite with the editing language when the path has no locale', async () => {
+      const { proxy } = createProxy({
+        config: { ...defaultConfig, locales: ['en', 'da-DK'] },
+      });
+
+      const req = createRequest({
+        nextUrl: {
+          pathname: '/',
+        },
+        headerValues: {
+          [EDITING_PARAMS_HEADER]: JSON.stringify({ language: 'da-DK', mode: 'edit' }),
+        },
+      });
+
+      const res = createResponse();
+
+      nextRewriteStub = sinon.stub(nextjs.NextResponse, 'rewrite').returns(res);
+
+      const finalRes = await proxy.handle(req, res);
+
+      expect(finalRes.headers.get(LOCALE_HEADER_NAME)).to.equal('da-DK');
+      expect(finalRes.headers.get(REWRITE_HEADER_NAME)).to.equal('/da-DK');
+    });
+
+    it('should use the configured locale spelling when the editing language differs in case', async () => {
+      const { proxy } = createProxy({
+        config: { ...defaultConfig, locales: ['en', 'da-DK'] },
+      });
+
+      const req = createRequest({
+        nextUrl: {
+          pathname: '/about',
+        },
+        headerValues: {
+          [EDITING_PARAMS_HEADER]: JSON.stringify({ language: 'da-dk', mode: 'edit' }),
+        },
+      });
+
+      const res = createResponse();
+
+      nextRewriteStub = sinon.stub(nextjs.NextResponse, 'rewrite').returns(res);
+
+      const finalRes = await proxy.handle(req, res);
+
+      validateDebugLog('using editing language: %s', 'da-DK');
+      expect(finalRes.headers.get(LOCALE_HEADER_NAME)).to.equal('da-DK');
+      expect(finalRes.headers.get(REWRITE_HEADER_NAME)).to.equal('/da-DK/about');
+    });
+
+    it('should keep an editing language that is not a configured locale as is', async () => {
+      const { proxy } = createProxy({
+        config: { ...defaultConfig, locales: ['en', 'da-DK'] },
+      });
+
+      const req = createRequest({
+        nextUrl: {
+          pathname: '/about',
+        },
+        headerValues: {
+          [EDITING_PARAMS_HEADER]: JSON.stringify({ language: 'fr-FR', mode: 'edit' }),
+        },
+      });
+
+      const res = createResponse();
+
+      nextRewriteStub = sinon.stub(nextjs.NextResponse, 'rewrite').returns(res);
+
+      const finalRes = await proxy.handle(req, res);
+
+      expect(finalRes.headers.get(LOCALE_HEADER_NAME)).to.equal('fr-FR');
+      expect(finalRes.headers.get(REWRITE_HEADER_NAME)).to.equal('/fr-FR/about');
+    });
+
+    it('should keep the path locale when it disagrees with the editing language', async () => {
+      const { proxy } = createProxy({
+        config: { ...defaultConfig, locales: ['en', 'da-DK'] },
+      });
+
+      const req = createRequest({
+        nextUrl: {
+          pathname: '/da-DK',
+        },
+        headerValues: {
+          [EDITING_PARAMS_HEADER]: JSON.stringify({ language: 'en', mode: 'edit' }),
+        },
+      });
+
+      const res = createResponse();
+
+      const finalRes = await proxy.handle(req, res);
+
+      expect(finalRes.headers.get(LOCALE_HEADER_NAME)).to.equal('da-DK');
+      expect(finalRes.headers.get(REWRITE_HEADER_NAME)).to.equal(undefined);
+    });
+
+    it('should fall back to the default language when the editing params header is not usable', async () => {
+      const { proxy } = createProxy({
+        config: { ...defaultConfig, locales: ['en', 'da-DK'] },
+      });
+
+      const req = createRequest({
+        nextUrl: {
+          pathname: '/about',
+        },
+        headerValues: {
+          [EDITING_PARAMS_HEADER]: '{',
+        },
+      });
+
+      const res = createResponse();
+
+      nextRewriteStub = sinon.stub(nextjs.NextResponse, 'rewrite').returns(res);
+
+      const finalRes = await proxy.handle(req, res);
+
+      expect(finalRes.headers.get(LOCALE_HEADER_NAME)).to.equal('en');
+      expect(finalRes.headers.get(REWRITE_HEADER_NAME)).to.equal('/en/about');
     });
   });
 
