@@ -1,8 +1,10 @@
 import type { LoaderContext } from '../../loaders/models';
 import { CacheKeyDimensions } from './models';
 import { dimensionsFromContext } from './utils';
-import { sanitizeSitecoreCacheSegment } from './utils';
-import { SITECORE_CONTENT_CACHE_TAG_PREFIX } from './cache-tags';
+import {
+  sanitizeSitecoreCacheTagSegment,
+  SITECORE_CONTENT_CACHE_TAG_PREFIX,
+} from '@sitecore-content-sdk/content/cache';
 
 /** Prefix for OSR-aligned loader cache keys (`sc:loader:…`). @internal */
 export const CACHE_KEY_PREFIX = `${SITECORE_CONTENT_CACHE_TAG_PREFIX}:loader`;
@@ -53,10 +55,10 @@ export function serializeLoaderCacheKey(dimensions: CacheKeyDimensions): string 
  * @internal
  */
 export function buildPageCacheKey(dimensions: CacheKeyDimensions): string {
-  const site = sanitizeSitecoreCacheSegment(dimensions.site);
-  const locale = sanitizeSitecoreCacheSegment(dimensions.locale);
+  const site = sanitizeSitecoreCacheTagSegment(dimensions.site);
+  const locale = sanitizeSitecoreCacheTagSegment(dimensions.locale);
   const variantIdSection = dimensions.variantId
-    ? `:${sanitizeSitecoreCacheSegment(dimensions.variantId)}`
+    ? `:${sanitizeSitecoreCacheTagSegment(dimensions.variantId)}`
     : '';
   return `${CACHE_KEY_PREFIX}:page:${site}:${locale}${variantIdSection}:${dimensions.pathKey}`;
 }
@@ -68,8 +70,8 @@ export function buildPageCacheKey(dimensions: CacheKeyDimensions): string {
  * @internal
  */
 export function buildDictionaryCacheKey(dimensions: CacheKeyDimensions): string {
-  const site = sanitizeSitecoreCacheSegment(dimensions.site);
-  const locale = sanitizeSitecoreCacheSegment(dimensions.locale);
+  const site = sanitizeSitecoreCacheTagSegment(dimensions.site);
+  const locale = sanitizeSitecoreCacheTagSegment(dimensions.locale);
   return `${CACHE_KEY_PREFIX}:dictionary:${site}:${locale}`;
 }
 
@@ -81,11 +83,11 @@ export function buildDictionaryCacheKey(dimensions: CacheKeyDimensions): string 
  * @internal
  */
 export function buildGenericLoaderCacheKey(dimensions: CacheKeyDimensions): string {
-  const loaderId = sanitizeSitecoreCacheSegment(dimensions.loaderId);
-  const site = sanitizeSitecoreCacheSegment(dimensions.site);
-  const locale = sanitizeSitecoreCacheSegment(dimensions.locale);
+  const loaderId = sanitizeSitecoreCacheTagSegment(dimensions.loaderId);
+  const site = sanitizeSitecoreCacheTagSegment(dimensions.site);
+  const locale = sanitizeSitecoreCacheTagSegment(dimensions.locale);
   const variantIdSection = dimensions.variantId
-    ? `:${sanitizeSitecoreCacheSegment(dimensions.variantId)}`
+    ? `:${sanitizeSitecoreCacheTagSegment(dimensions.variantId)}`
     : '';
   return `${CACHE_KEY_PREFIX}:${loaderId}:${site}:${locale}${variantIdSection}:${dimensions.pathKey}`;
 }

@@ -3,6 +3,7 @@ import {
   buildSitecoreItemCacheTag,
   dedupeSitecoreCacheTags,
 } from './cache-tags';
+import debug from '../debug';
 
 /**
  * One content change entry as commonly seen in Experience Edge / Content Operations payloads.
@@ -51,7 +52,7 @@ const DICTIONARY_ENTRY_ENTITY_DEFINITION = 'DictionaryEntry';
  * Whether a webhook update row is a Dictionary entry change (`entity_definition: "DictionaryEntry"`).
  * @param {string} [entityDefinition] - `entity_definition` from a webhook update row.
  * @returns {boolean} `true` only for the exact Experience Edge value `DictionaryEntry`.
- * @public
+ * @internal
  */
 export function isSitecoreDictionaryEntryUpdate(entityDefinition?: string): boolean {
   return entityDefinition === DICTIONARY_ENTRY_ENTITY_DEFINITION;
@@ -68,7 +69,7 @@ export function isSitecoreDictionaryEntryUpdate(entityDefinition?: string): bool
  * @param {string} identifier - Raw `identifier` from a Dictionary entry update row.
  * @param {string[]} siteNames - Configured site names (e.g. from `.sitecore/sites.json`).
  * @returns {string | undefined} The matched site name, or `undefined` when no configured site name prefixes `identifier`.
- * @public
+ * @internal
  */
 export function resolveSitecoreDictionarySiteNameFromIdentifier(
   identifier: string,
@@ -128,12 +129,6 @@ export type CollectSitecoreTagsFromEdgeBodyOptions = {
    * an identifier matches none of them), that update's Dictionary tag is skipped rather than guessed.
    */
   siteNames?: readonly string[];
-  /**
-   * Called when a Dictionary entry update cannot be matched to a configured site.
-   * Receives the normalized (trimmed, lowercased) identifier, which may be empty.
-   * Framework wrappers use this to keep their existing debug log. The shared collector does not log.
-   */
-  onUnresolvedDictionarySite?: (identifier: string) => void;
 };
 
 /**
@@ -141,10 +136,11 @@ export type CollectSitecoreTagsFromEdgeBodyOptions = {
  *
  * **`updates`** rows resolve to **`sc:item:…`** (locale from `entity_culture` or `defaultLocale`), except
  * rows where `entity_definition` is `"DictionaryEntry"`, which resolve to **`sc:dict:…`** scoped to the
- * site resolved from the identifier (see {@link resolveSitecoreDictionarySiteNameFromIdentifier}) and the
- * same locale. Route/variant tags are not inferred. Unmatched Dictionary entry updates are skipped.
+ * site whose configured name prefixes the identifier and the same locale. Route/variant tags are
+ * not inferred. Unmatched Dictionary entry updates are skipped
+ * and logged on the `revalidate` debug namespace.
  * @param {SitecoreEdgeRevalidateRequestBody | null | undefined} body - Webhook JSON body (updates).
- * @param {CollectSitecoreTagsFromEdgeBodyOptions} options - Default locale, site names, and an optional skip callback.
+ * @param {CollectSitecoreTagsFromEdgeBodyOptions} options - Default locale and site names for Dictionary entry updates.
  * @returns {string[]} Deduplicated cache tags. Empty strings are removed.
  * @public
  */
@@ -152,7 +148,7 @@ export function collectSitecoreTagsFromEdgeRevalidateRequestBody(
   body: SitecoreEdgeRevalidateRequestBody | null | undefined,
   options: CollectSitecoreTagsFromEdgeBodyOptions
 ): string[] {
-  const { defaultLocale, siteNames = [], onUnresolvedDictionarySite } = options;
+  const { defaultLocale, siteNames = [] } = options;
   const siteNamesByLengthDesc = sortSiteNamesByLengthDesc(siteNames);
   const out: string[] = [];
 
@@ -166,7 +162,10 @@ export function collectSitecoreTagsFromEdgeRevalidateRequestBody(
         : undefined;
 
       if (!site) {
-        onUnresolvedDictionarySite?.(identifier);
+        debug.revalidate(
+          'sitecore revalidate: could not resolve site for Dictionary entry identifier %o, skipping',
+          identifier
+        );
         continue;
       }
 

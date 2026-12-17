@@ -1,6 +1,12 @@
 /* eslint-disable jsdoc/require-jsdoc */
 import { inspect } from 'util';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import * as sharedCache from '@sitecore-content-sdk/content/cache';
+import {
+  collectSitecoreTagsFromEdgeRevalidateRequestBody,
+  extractSitecoreEdgeContentId,
+  resolveConfiguredRevalidateSecret,
+} from './index';
 import debug from '../../debug';
 import { createSitecoreRevalidateMiddleware } from './sitecore-revalidate-middleware';
 import { createLoaderCache } from '../cache/loader-cache';
@@ -18,6 +24,16 @@ function createMockRes() {
     json: ReturnType<typeof vi.fn>;
   };
 }
+
+describe('public revalidation exports', () => {
+  it('preserves the collector, identifier extractor, and secret resolver exports', () => {
+    expect(collectSitecoreTagsFromEdgeRevalidateRequestBody).toBe(
+      sharedCache.collectSitecoreTagsFromEdgeRevalidateRequestBody
+    );
+    expect(extractSitecoreEdgeContentId).toBe(sharedCache.extractSitecoreEdgeContentId);
+    expect(resolveConfiguredRevalidateSecret).toBe(sharedCache.resolveConfiguredRevalidateSecret);
+  });
+});
 
 describe('createSitecoreRevalidateMiddleware', () => {
   let cache: ReturnType<typeof createLoaderCache>;
@@ -53,7 +69,7 @@ describe('createSitecoreRevalidateMiddleware', () => {
     delete process.env.SITECORE_REVALIDATE_SECRET;
   });
 
-  it('marks entries stale on item publish webhook', async () => {
+  it('marks entries stale once for duplicate item updates in a publish webhook', async () => {
     const middleware = createSitecoreRevalidateMiddleware({ cache, defaultLocale: 'en' });
     const res = createMockRes();
 
@@ -64,7 +80,10 @@ describe('createSitecoreRevalidateMiddleware', () => {
         url: '/api/revalidate',
         headers: {},
         body: {
-          updates: [{ identifier: '71B0BA0716214254AEE4429B1A970C8B', entity_culture: 'en' }],
+          updates: [
+            { identifier: '71B0BA0716214254AEE4429B1A970C8B', entity_culture: 'en' },
+            { identifier: '71B0BA0716214254AEE4429B1A970C8B-media', entity_culture: 'en' },
+          ],
         },
         query: {},
       } as ExpressRequest,
@@ -77,8 +96,8 @@ describe('createSitecoreRevalidateMiddleware', () => {
     expect(res.json).toHaveBeenCalledWith(
       expect.objectContaining({
         revalidated: true,
-        tagsCount: expect.any(Number),
-        marked: expect.any(Number),
+        tagsCount: 1,
+        marked: 1,
         invocation_id: null,
         continues: false,
         durationMs: expect.any(Number),
@@ -155,10 +174,18 @@ describe('createSitecoreRevalidateMiddleware', () => {
       const okRes = createMockRes();
       const rejectedRes = createMockRes();
 
-      await middleware(createRequest({ 'x-revalidate-secret': ['wrong', 'expected'] }), rejectedRes, next);
+      await middleware(
+        createRequest({ 'x-revalidate-secret': ['wrong', 'expected'] }),
+        rejectedRes,
+        next
+      );
       expect(rejectedRes.status).toHaveBeenCalledWith(401);
 
-      await middleware(createRequest({ 'x-revalidate-secret': ['expected', 'wrong'] }), okRes, next);
+      await middleware(
+        createRequest({ 'x-revalidate-secret': ['expected', 'wrong'] }),
+        okRes,
+        next
+      );
       expect(okRes.status).toHaveBeenCalledWith(200);
     });
 
@@ -184,7 +211,11 @@ describe('createSitecoreRevalidateMiddleware', () => {
 
       try {
         await middleware(createRequest({ 'x-revalidate-secret': sentSecret }), rejectedRes, next);
-        await middleware(createRequest({ 'x-revalidate-secret': expectedSecret }), authorizedRes, next);
+        await middleware(
+          createRequest({ 'x-revalidate-secret': expectedSecret }),
+          authorizedRes,
+          next
+        );
 
         expect(rejectedRes.status).toHaveBeenCalledWith(401);
         expect(authorizedRes.status).toHaveBeenCalledWith(200);
@@ -269,7 +300,8 @@ describe('createSitecoreRevalidateMiddleware', () => {
 
     expect(res.status).toHaveBeenCalledWith(400);
     expect(res.json).toHaveBeenCalledWith({
-      error: 'Provide non-empty `updates` (with identifiers) that resolve to at least one cache tag.',
+      error:
+        'Provide non-empty `updates` (with identifiers) that resolve to at least one cache tag.',
     });
   });
 
@@ -316,7 +348,7 @@ describe('createSitecoreRevalidateMiddleware', () => {
     expect((await cache.get(dictKey)).kind).not.toBe('stale');
   });
 
-  it('marks only the resolved site\'s dictionary entry stale on a Dictionary entry webhook', async () => {
+  it("marks only the resolved site's dictionary entry stale on a Dictionary entry webhook", async () => {
     const dictBuilt = buildCacheKey(
       'dictionary',
       makeLoaderContext({

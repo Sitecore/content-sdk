@@ -14,8 +14,6 @@ export {
   type SitecoreEdgeRevalidateUpdate,
   type SitecoreEdgeRevalidateRequestBody,
   extractSitecoreEdgeContentId,
-  isSitecoreDictionaryEntryUpdate,
-  resolveSitecoreDictionarySiteNameFromIdentifier,
   type CollectSitecoreTagsFromEdgeBodyOptions,
   collectSitecoreTagsFromEdgeRevalidateRequestBody,
 } from './edge-revalidation';

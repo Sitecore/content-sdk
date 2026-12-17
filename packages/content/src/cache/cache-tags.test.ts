@@ -33,7 +33,7 @@ describe('sitecore cache tags', () => {
     });
 
     it('leaves non-GUID identifiers after brace strip and lowercase', () => {
-      expect(normalizeSitecoreItemIdForCacheTag('{ABC-123}')).to.equal('abc-123');
+      expect(normalizeSitecoreItemIdForCacheTag(' {ABC-123} ')).to.equal('abc-123');
     });
   });
 
@@ -99,6 +99,29 @@ describe('sitecore cache tags', () => {
       expect(
         buildSitecoreItemCacheTagFromRouteData({ itemId: 'item-1' } as RouteData, 'fr-CA')
       ).to.equal(`${SITECORE_CONTENT_CACHE_TAG_PREFIX}:item:item-1:fr-ca`);
+    });
+
+    it('ignores route.itemVersion', () => {
+      expect(
+        buildSitecoreItemCacheTagFromRouteData(
+          {
+            itemId: '{A1111111-1111-1111-1111-111111111111}',
+            itemLanguage: 'fr-FR',
+            itemVersion: 2,
+            placeholders: {},
+          } as RouteData,
+          'en-US'
+        )
+      ).to.equal('sc:item:a1111111-1111-1111-1111-111111111111:fr-fr');
+    });
+
+    it('falls back to the provided locale and hyphenates unhyphenated item ids', () => {
+      expect(
+        buildSitecoreItemCacheTagFromRouteData(
+          { itemId: 'a1111111111111111111111111111111', placeholders: {} } as RouteData,
+          'en-US'
+        )
+      ).to.equal('sc:item:a1111111-1111-1111-1111-111111111111:en-us');
     });
   });
 

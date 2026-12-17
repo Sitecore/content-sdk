@@ -210,7 +210,7 @@ export {
   type BuildSitecoreDictionaryCacheTagParams,
   buildSitecoreItemCacheTag,
   type BuildSitecoreItemCacheTagParams,
-} from './cache/sitecore-cache-tags';
+} from '@sitecore-content-sdk/content/cache';
 
 export {
   collectSitecorePageCacheTags,

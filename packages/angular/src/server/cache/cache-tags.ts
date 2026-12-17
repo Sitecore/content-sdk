@@ -2,37 +2,22 @@ import type { Page } from '@sitecore-content-sdk/content/client';
 import {
   SITECORE_CONTENT_CACHE_TAG_PREFIX,
   buildSitecoreDictionaryCacheTag,
-  buildSitecoreItemCacheTag,
   buildSitecoreItemCacheTagFromRouteData,
   dedupeSitecoreCacheTags,
   sanitizeSitecoreCacheTagSegment,
   type BuildSitecoreDictionaryCacheTagParams,
-  type BuildSitecoreItemCacheTagParams,
 } from '@sitecore-content-sdk/content/cache';
 import type { CacheKeyDimensions } from './models';
 
-export {
-  SITECORE_CONTENT_CACHE_TAG_PREFIX,
-  buildSitecoreItemCacheTag,
-  type BuildSitecoreItemCacheTagParams,
-  buildSitecoreDictionaryCacheTag,
-  buildSitecoreItemCacheTagFromRouteData,
-};
-
-/**
- * Site and locale segments for Angular dictionary cache tags.
- * Same shape as {@link BuildSitecoreDictionaryCacheTagParams}.
- * @internal
- */
-export type SitecoreDictionaryCacheTagParams = BuildSitecoreDictionaryCacheTagParams;
-
 /**
  * Loader-cache self-tag for the dictionary loader: `sc:loader:dictionary:<site>:<locale>`.
- * @param {SitecoreDictionaryCacheTagParams} params - Site and locale segments.
+ * @param {BuildSitecoreDictionaryCacheTagParams} params - Site and locale segments.
  * @returns {string} Loader dictionary self-tag (same shape as the cache key).
  * @internal
  */
-export function buildLoaderDictionaryCacheTag(params: SitecoreDictionaryCacheTagParams): string {
+export function buildLoaderDictionaryCacheTag(
+  params: BuildSitecoreDictionaryCacheTagParams
+): string {
   const site = sanitizeSitecoreCacheTagSegment(params.site);
   const locale = sanitizeSitecoreCacheTagSegment(params.locale);
   return `${SITECORE_CONTENT_CACHE_TAG_PREFIX}:loader:dictionary:${site}:${locale}`;

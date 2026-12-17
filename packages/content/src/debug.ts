@@ -17,6 +17,7 @@ const debug = {
   personalize: debugModule(`${debugNamespace}:personalize`),
   locale: debugModule(`${debugNamespace}:locale`),
   errorpages: debugModule(`${debugNamespace}:errorpages`),
+  revalidate: debugModule(`${debugNamespace}:revalidate`),
 };
 
 export default debug;

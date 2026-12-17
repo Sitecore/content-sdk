@@ -1,8 +1,4 @@
-import {
-  dedupeSitecoreCacheTags,
-  normalizeSitecoreItemIdForCacheTag,
-  sanitizeSitecoreCacheTagSegment,
-} from '@sitecore-content-sdk/content/cache';
+import { sanitizeSitecoreCacheTagSegment } from '@sitecore-content-sdk/content/cache';
 import {
   LoaderCacheConfig,
   LoaderCacheReadResult,
@@ -46,7 +42,7 @@ export function urlToPathKey(url: string, locale?: string): string {
   if (segments.length === 0) {
     return '_';
   }
-  return segments.map((segment) => sanitizeSitecoreCacheSegment(segment)).join('/');
+  return segments.map((segment) => sanitizeSitecoreCacheTagSegment(segment)).join('/');
 }
 
 /**
@@ -126,37 +122,4 @@ export function evaluateCacheRead(
     return { kind: 'stale', value: entry.value, cacheKey };
   }
   return { kind: 'hit', value: entry.value, cacheKey };
-}
-
-/**
- * Sanitizes a segment for Sitecore cache keys and tags (lowercase, separators → `_`).
- * Delegates to `sanitizeSitecoreCacheTagSegment` in `@sitecore-content-sdk/content/cache`.
- * @param {string} value - Raw segment from site, locale, path, or loader id.
- * @returns {string} Sanitized segment safe for keys and tags.
- * @internal
- */
-export function sanitizeSitecoreCacheSegment(value: string): string {
-  return sanitizeSitecoreCacheTagSegment(value);
-}
-
-/**
- * Normalizes a Sitecore item GUID for cache keys/tags.
- * Delegates to `normalizeSitecoreItemIdForCacheTag` in `@sitecore-content-sdk/content/cache`.
- * @param {string} itemId - Raw Sitecore item id or GUID.
- * @returns {string} Normalized id segment.
- * @internal
- */
-export function normalizeSitecoreItemIdForCacheKey(itemId: string): string {
-  return normalizeSitecoreItemIdForCacheTag(itemId);
-}
-
-/**
- * Deduplicates strings while preserving first-seen order.
- * Delegates to `dedupeSitecoreCacheTags` in `@sitecore-content-sdk/content/cache`.
- * @param {string[]} values - Tag or key candidates.
- * @returns {string[]} Deduplicated list.
- * @internal
- */
-export function dedupeCacheStrings(values: string[]): string[] {
-  return dedupeSitecoreCacheTags(values);
 }

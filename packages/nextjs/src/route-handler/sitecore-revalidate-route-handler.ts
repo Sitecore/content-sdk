@@ -1,13 +1,12 @@
-import { resolveConfiguredRevalidateSecret } from '@sitecore-content-sdk/content/cache';
+import {
+  collectSitecoreTagsFromEdgeRevalidateRequestBody,
+  resolveConfiguredRevalidateSecret,
+  type SitecoreEdgeRevalidateRequestBody,
+} from '@sitecore-content-sdk/content/cache';
 import type { SiteInfo } from '@sitecore-content-sdk/content/site';
 import { secretsEqual } from '@sitecore-content-sdk/core/node-tools';
 import { revalidateTag } from 'next/cache';
 import { NextRequest, NextResponse } from 'next/server';
-import {
-  collectSitecoreTagsFromEdgeRevalidateRequestBody,
-  type SitecoreEdgeRevalidateRequestBody,
-} from '../cache/sitecore-edge-webhook-revalidation';
-import { dedupeSitecoreCacheTags } from '../cache/sitecore-cache-tags';
 import debug from '../debug';
 
 const DEFAULT_SECRET_ENV_VAR = 'SITECORE_REVALIDATE_SECRET';
@@ -115,9 +114,10 @@ export function createSitecoreRevalidateRouteHandler(
         defaultLocale,
       });
 
-      const tags = dedupeSitecoreCacheTags(
-        collectSitecoreTagsFromEdgeRevalidateRequestBody(webhookBody, { defaultLocale, siteNames })
-      );
+      const tags = collectSitecoreTagsFromEdgeRevalidateRequestBody(webhookBody, {
+        defaultLocale,
+        siteNames,
+      });
 
       if (tags.length === 0) {
         debug.revalidate(

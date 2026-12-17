@@ -1,4 +1,6 @@
 import { expect } from 'chai';
+import sinon from 'sinon';
+import debug from '../debug';
 import {
   collectSitecoreTagsFromEdgeRevalidateRequestBody,
   extractSitecoreEdgeContentId,
@@ -58,6 +60,30 @@ describe('sitecore edge webhook revalidation', () => {
       ).to.equal('my-site-2');
     });
 
+    it('matches overlapping site names independently of input order', () => {
+      for (const siteNames of [
+        ['test', 'test-2'],
+        ['test-2', 'test'],
+      ]) {
+        expect(
+          resolveSitecoreDictionarySiteNameFromIdentifier(
+            'test-2-1a1905a154414da3883fd9ca7074b128-value-en',
+            siteNames
+          )
+        ).to.equal('test-2');
+        expect(
+          resolveSitecoreDictionarySiteNameFromIdentifier(
+            'test-1a1905a154414da3883fd9ca7074b128-value-en',
+            siteNames
+          )
+        ).to.equal('test');
+      }
+    });
+
+    it('returns undefined for a blank identifier', () => {
+      expect(resolveSitecoreDictionarySiteNameFromIdentifier('  ', ['test'])).to.equal(undefined);
+    });
+
     it('returns undefined when no configured site name matches or siteNames is empty', () => {
       expect(
         resolveSitecoreDictionarySiteNameFromIdentifier(
@@ -103,6 +129,35 @@ describe('sitecore edge webhook revalidation', () => {
   });
 
   describe('collectSitecoreTagsFromEdgeRevalidateRequestBody', () => {
+    const sandbox = sinon.createSandbox();
+    let revalidateStub: sinon.SinonStub;
+
+    beforeEach(() => {
+      revalidateStub = sandbox.stub(debug, 'revalidate');
+    });
+
+    afterEach(() => {
+      sandbox.restore();
+    });
+
+    it('returns no tags when the body or updates are missing', () => {
+      for (const body of [undefined, null, {}, { updates: [] }]) {
+        expect(
+          collectSitecoreTagsFromEdgeRevalidateRequestBody(body, { defaultLocale: 'en' })
+        ).to.deep.equal([]);
+      }
+      expect(revalidateStub.called).to.equal(false);
+    });
+
+    it('skips item updates with missing or blank identifiers', () => {
+      expect(
+        collectSitecoreTagsFromEdgeRevalidateRequestBody(
+          { updates: [{}, { identifier: '' }, { identifier: '  ' }] },
+          { defaultLocale: 'en' }
+        )
+      ).to.deep.equal([]);
+    });
+
     it('maps updates to sc:item tags using entity_culture', () => {
       const tags = collectSitecoreTagsFromEdgeRevalidateRequestBody(
         {
@@ -171,13 +226,12 @@ describe('sitecore edge webhook revalidation', () => {
       expect(tags).to.deep.equal(['sc:dict:iki-vercel-site:en-gb']);
     });
 
-    it('skips an unmatched Dictionary entry and reports the identifier', () => {
-      const unresolved: string[] = [];
+    it('skips an unmatched Dictionary entry and logs the normalized identifier', () => {
       const tags = collectSitecoreTagsFromEdgeRevalidateRequestBody(
         {
           updates: [
             {
-              identifier: 'unknown-site-1a1905a154414da3883fd9ca7074b128-test 5555-en-gb',
+              identifier: '  UNKNOWN-SITE-1a1905a154414da3883fd9ca7074b128-test 5555-en-gb  ',
               entity_definition: 'DictionaryEntry',
               entity_culture: 'en-GB',
             },
@@ -186,13 +240,61 @@ describe('sitecore edge webhook revalidation', () => {
         {
           defaultLocale: 'en',
           siteNames: ['iki-vercel-site'],
-          onUnresolvedDictionarySite: (identifier) => unresolved.push(identifier),
         }
       );
       expect(tags).to.deep.equal([]);
-      expect(unresolved).to.deep.equal([
-        'unknown-site-1a1905a154414da3883fd9ca7074b128-test 5555-en-gb',
+      expect(
+        revalidateStub.calledOnceWithExactly(
+          'sitecore revalidate: could not resolve site for Dictionary entry identifier %o, skipping',
+          'unknown-site-1a1905a154414da3883fd9ca7074b128-test 5555-en-gb'
+        )
+      ).to.equal(true);
+    });
+
+    it('skips and logs Dictionary entries with missing or blank identifiers', () => {
+      expect(
+        collectSitecoreTagsFromEdgeRevalidateRequestBody(
+          {
+            updates: [
+              { entity_definition: 'DictionaryEntry' },
+              { entity_definition: 'DictionaryEntry', identifier: '  ' },
+            ],
+          },
+          { defaultLocale: 'en', siteNames: ['test'] }
+        )
+      ).to.deep.equal([]);
+      expect(revalidateStub.callCount).to.equal(2);
+      expect(
+        revalidateStub.alwaysCalledWithExactly(
+          'sitecore revalidate: could not resolve site for Dictionary entry identifier %o, skipping',
+          ''
+        )
+      ).to.equal(true);
+    });
+
+    it('dedupes item and dictionary tags in first-seen order with overlapping site names', () => {
+      const tags = collectSitecoreTagsFromEdgeRevalidateRequestBody(
+        {
+          updates: [
+            { identifier: '{71B0BA07-1621-4254-AEE4-429B1A970C8B}', entity_culture: 'en' },
+            {
+              identifier: 'test-2-folder-first-en',
+              entity_definition: 'DictionaryEntry',
+              entity_culture: '  ',
+            },
+            { identifier: '71B0BA0716214254AEE4429B1A970C8B-MEDIA', entity_culture: ' EN ' },
+            { identifier: 'test-2-folder-second-en', entity_definition: 'DictionaryEntry' },
+            { identifier: 'test-folder-first-en', entity_definition: 'DictionaryEntry' },
+          ],
+        },
+        { defaultLocale: 'en', siteNames: ['test', 'test-2'] }
+      );
+      expect(tags).to.deep.equal([
+        'sc:item:71b0ba07-1621-4254-aee4-429b1a970c8b:en',
+        'sc:dict:test-2:en',
+        'sc:dict:test:en',
       ]);
+      expect(revalidateStub.called).to.equal(false);
     });
 
     it('does not add a dictionary tag for a non-dictionary update', () => {

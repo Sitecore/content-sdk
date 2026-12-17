@@ -85,7 +85,6 @@ export class CdpHelper {
 export type CollectSitecoreTagsFromEdgeBodyOptions = {
     defaultLocale: string;
     siteNames?: readonly string[];
-    onUnresolvedDictionarySite?: (identifier: string) => void;
 };
 
 // @public
@@ -252,6 +251,7 @@ const debug_2: {
     personalize: Debugger;
     locale: Debugger;
     errorpages: Debugger;
+    revalidate: Debugger;
 };
 export { debug_2 as debug }
 
@@ -879,9 +879,6 @@ export const isExperimentalFeaturesGloballyEnabled: () => boolean;
 export function isFieldValueEmpty(field: GenericFieldValue | Partial<Field> | null | undefined): field is null | undefined;
 
 // @public
-export function isSitecoreDictionaryEntryUpdate(entityDefinition?: string): boolean;
-
-// @public
 export interface Item {
     // (undocumented)
     displayName?: string;
@@ -1385,9 +1382,6 @@ export function resolvePageMetadataFields(route: RouteData<PageMetadataRouteFiel
 
 // @internal
 export const resolveRedirectTarget: (existsRedirect: RedirectResult, siteLanguage: string, requestPath: string) => string;
-
-// @public
-export function resolveSitecoreDictionarySiteNameFromIdentifier(identifier: string, siteNames: readonly string[]): string | undefined;
 
 export { RetryStrategy }
 

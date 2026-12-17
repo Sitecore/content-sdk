@@ -1,26 +1,7 @@
 import {
   SITECORE_CONTENT_CACHE_TAG_PREFIX,
   sanitizeSitecoreCacheTagSegment,
-  normalizeSitecoreItemIdForCacheTag,
-  buildSitecoreItemCacheTag,
-  type BuildSitecoreItemCacheTagParams,
-  buildSitecoreDictionaryCacheTag,
-  type BuildSitecoreDictionaryCacheTagParams,
-  buildSitecoreItemCacheTagFromRouteData,
-  dedupeSitecoreCacheTags,
 } from '@sitecore-content-sdk/content/cache';
-
-export {
-  SITECORE_CONTENT_CACHE_TAG_PREFIX,
-  sanitizeSitecoreCacheTagSegment,
-  normalizeSitecoreItemIdForCacheTag,
-  buildSitecoreItemCacheTag,
-  type BuildSitecoreItemCacheTagParams,
-  buildSitecoreDictionaryCacheTag,
-  type BuildSitecoreDictionaryCacheTagParams,
-  buildSitecoreItemCacheTagFromRouteData,
-  dedupeSitecoreCacheTags,
-};
 
 /**
  * Parameters for {@link buildSitecoreRouteCacheTag}.
