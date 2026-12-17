@@ -163,7 +163,7 @@ export function collectSitecoreTagsFromEdgeRevalidateRequestBody(
 
       if (!site) {
         debug.revalidate(
-          'sitecore revalidate: could not resolve site for Dictionary entry identifier %o, skipping',
+          'could not resolve site for Dictionary entry identifier %o, skipping',
           identifier
         );
         continue;
