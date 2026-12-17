@@ -245,7 +245,7 @@ describe('sitecore edge webhook revalidation', () => {
       expect(tags).to.deep.equal([]);
       expect(
         revalidateStub.calledOnceWithExactly(
-          'sitecore revalidate: could not resolve site for Dictionary entry identifier %o, skipping',
+          'could not resolve site for Dictionary entry identifier %o, skipping',
           'unknown-site-1a1905a154414da3883fd9ca7074b128-test 5555-en-gb'
         )
       ).to.equal(true);
@@ -266,7 +266,7 @@ describe('sitecore edge webhook revalidation', () => {
       expect(revalidateStub.callCount).to.equal(2);
       expect(
         revalidateStub.alwaysCalledWithExactly(
-          'sitecore revalidate: could not resolve site for Dictionary entry identifier %o, skipping',
+          'could not resolve site for Dictionary entry identifier %o, skipping',
           ''
         )
       ).to.equal(true);
