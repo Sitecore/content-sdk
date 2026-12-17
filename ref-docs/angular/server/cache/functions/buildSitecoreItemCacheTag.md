@@ -8,9 +8,9 @@
 
 > **buildSitecoreItemCacheTag**(`params`): `string`
 
-Defined in: [packages/angular/src/server/cache/cache-tags.ts:34](https://github.com/Sitecore/content-sdk/blob/b267d512075d5685634e3a174205255769ca3d1c/packages/angular/src/server/cache/cache-tags.ts#L34)
+Defined in: packages/content/types/cache/cache-tags.d.ts:42
 
-Builds an item-scoped revalidation tag: `sc:item:<id>:<locale>`.
+Tag for a layout/route item (and anything else keyed the same way). Use for item-level invalidation.
 
 ## Parameters
 
@@ -22,4 +22,4 @@ Builds an item-scoped revalidation tag: `sc:item:<id>:<locale>`.
 
 `string`
 
-Sitecore item cache tag.
+`sc:item:<id>:<locale>`.

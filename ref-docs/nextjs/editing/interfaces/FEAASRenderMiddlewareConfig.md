@@ -6,7 +6,7 @@
 
 # Interface: FEAASRenderMiddlewareConfig
 
-Defined in: [nextjs/src/editing/feaas-render-middleware.ts:18](https://github.com/Sitecore/content-sdk/blob/b267d512075d5685634e3a174205255769ca3d1c/packages/nextjs/src/editing/feaas-render-middleware.ts#L18)
+Defined in: [nextjs/src/editing/feaas-render-middleware.ts:18](https://github.com/Sitecore/content-sdk/blob/f81eea6062d09159d530ff45bf5cf78c4e90999c/packages/nextjs/src/editing/feaas-render-middleware.ts#L18)
 
 Configuration for `FEAASRenderMiddleware`.
 
@@ -16,7 +16,7 @@ Configuration for `FEAASRenderMiddleware`.
 
 > `optional` **pageUrl?**: `string`
 
-Defined in: [nextjs/src/editing/feaas-render-middleware.ts:24](https://github.com/Sitecore/content-sdk/blob/b267d512075d5685634e3a174205255769ca3d1c/packages/nextjs/src/editing/feaas-render-middleware.ts#L24)
+Defined in: [nextjs/src/editing/feaas-render-middleware.ts:24](https://github.com/Sitecore/content-sdk/blob/f81eea6062d09159d530ff45bf5cf78c4e90999c/packages/nextjs/src/editing/feaas-render-middleware.ts#L24)
 
 Defines FEAAS page route to render.
 This may be necessary for certain custom Next.js routing configurations.

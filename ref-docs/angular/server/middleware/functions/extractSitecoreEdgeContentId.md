@@ -8,9 +8,10 @@
 
 > **extractSitecoreEdgeContentId**(`identifier`): `string`
 
-Defined in: [packages/angular/src/server/middleware/sitecore-edge-webhook-revalidation.ts:31](https://github.com/Sitecore/content-sdk/blob/b267d512075d5685634e3a174205255769ca3d1c/packages/angular/src/server/middleware/sitecore-edge-webhook-revalidation.ts#L31)
+Defined in: packages/content/types/cache/edge-revalidation.d.ts:28
 
-Strips Experience Edge style suffixes from an `identifier`.
+Strips Experience Edge style suffixes from an `identifier` so the value can be used as an item id in cache tags.
+Handles `{GUID}`, `{GUID}-media`, `{GUID}-layout` style strings.
 
 ## Parameters
 
@@ -21,3 +22,5 @@ Strips Experience Edge style suffixes from an `identifier`.
 ## Returns
 
 `string`
+
+Identifier with a trailing `-media` or `-layout` suffix removed. Empty when `identifier` is not a string.

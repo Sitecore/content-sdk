@@ -8,7 +8,7 @@
 
 > **BYOCCacheComponentsServerWrapper**(`props`): `Element`
 
-Defined in: [nextjs/src/components/BYOCCacheComponentsServerWrapper.tsx:23](https://github.com/Sitecore/content-sdk/blob/b267d512075d5685634e3a174205255769ca3d1c/packages/nextjs/src/components/BYOCCacheComponentsServerWrapper.tsx#L23)
+Defined in: [nextjs/src/components/BYOCCacheComponentsServerWrapper.tsx:23](https://github.com/Sitecore/content-sdk/blob/f81eea6062d09159d530ff45bf5cf78c4e90999c/packages/nextjs/src/components/BYOCCacheComponentsServerWrapper.tsx#L23)
 
 BYOC server component for Cache Components apps. Requires `cacheComponents: true`.
 When `ComponentDataOverride` defines a data source with a `url`, the data is fetched at request time

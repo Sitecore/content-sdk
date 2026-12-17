@@ -6,7 +6,7 @@
 
 # Interface: CreateExperimentalFeaturesMiddlewareOptions
 
-Defined in: [packages/angular/src/server/middleware/experimental-features-middleware.ts:20](https://github.com/Sitecore/content-sdk/blob/b267d512075d5685634e3a174205255769ca3d1c/packages/angular/src/server/middleware/experimental-features-middleware.ts#L20)
+Defined in: [packages/angular/src/server/middleware/experimental-features-middleware.ts:20](https://github.com/Sitecore/content-sdk/blob/f81eea6062d09159d530ff45bf5cf78c4e90999c/packages/angular/src/server/middleware/experimental-features-middleware.ts#L20)
 
 Options for [createExperimentalFeaturesMiddleware](../functions/createExperimentalFeaturesMiddleware.md).
 
@@ -16,6 +16,6 @@ Options for [createExperimentalFeaturesMiddleware](../functions/createExperiment
 
 > `optional` **endpoint?**: `string`
 
-Defined in: [packages/angular/src/server/middleware/experimental-features-middleware.ts:22](https://github.com/Sitecore/content-sdk/blob/b267d512075d5685634e3a174205255769ca3d1c/packages/angular/src/server/middleware/experimental-features-middleware.ts#L22)
+Defined in: [packages/angular/src/server/middleware/experimental-features-middleware.ts:22](https://github.com/Sitecore/content-sdk/blob/f81eea6062d09159d530ff45bf5cf78c4e90999c/packages/angular/src/server/middleware/experimental-features-middleware.ts#L22)
 
 Endpoint path; default `/api/editing/experimental`.

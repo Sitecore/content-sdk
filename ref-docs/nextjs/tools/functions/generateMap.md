@@ -8,7 +8,7 @@
 
 > **generateMap**(`params`): `void`
 
-Defined in: [nextjs/src/tools/generate-map.ts:193](https://github.com/Sitecore/content-sdk/blob/b267d512075d5685634e3a174205255769ca3d1c/packages/nextjs/src/tools/generate-map.ts#L193)
+Defined in: [nextjs/src/tools/generate-map.ts:193](https://github.com/Sitecore/content-sdk/blob/f81eea6062d09159d530ff45bf5cf78c4e90999c/packages/nextjs/src/tools/generate-map.ts#L193)
 
 Generate and write componentMap.ts files based on provided params.
 

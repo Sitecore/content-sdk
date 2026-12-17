@@ -8,7 +8,7 @@
 
 > **BuildSitecoreItemCacheTagParams** = `object`
 
-Defined in: [packages/angular/src/server/cache/cache-tags.ts:21](https://github.com/Sitecore/content-sdk/blob/b267d512075d5685634e3a174205255769ca3d1c/packages/angular/src/server/cache/cache-tags.ts#L21)
+Defined in: packages/content/types/cache/cache-tags.d.ts:30
 
 Parameters for [buildSitecoreItemCacheTag](../functions/buildSitecoreItemCacheTag.md).
 
@@ -18,7 +18,7 @@ Parameters for [buildSitecoreItemCacheTag](../functions/buildSitecoreItemCacheTa
 
 > **itemId**: `string`
 
-Defined in: [packages/angular/src/server/cache/cache-tags.ts:23](https://github.com/Sitecore/content-sdk/blob/b267d512075d5685634e3a174205255769ca3d1c/packages/angular/src/server/cache/cache-tags.ts#L23)
+Defined in: packages/content/types/cache/cache-tags.d.ts:32
 
 Sitecore item GUID or content id.
 
@@ -28,6 +28,6 @@ Sitecore item GUID or content id.
 
 > **locale**: `string`
 
-Defined in: [packages/angular/src/server/cache/cache-tags.ts:25](https://github.com/Sitecore/content-sdk/blob/b267d512075d5685634e3a174205255769ca3d1c/packages/angular/src/server/cache/cache-tags.ts#L25)
+Defined in: packages/content/types/cache/cache-tags.d.ts:34
 
 Locale/culture for the item tag.

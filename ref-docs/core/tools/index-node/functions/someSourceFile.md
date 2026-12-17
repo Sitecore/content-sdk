@@ -8,7 +8,7 @@
 
 > **someSourceFile**(`context`, `predicate`): `boolean`
 
-Defined in: [packages/core/src/tools/capabilities/filter-utils.ts:17](https://github.com/Sitecore/content-sdk/blob/b267d512075d5685634e3a174205255769ca3d1c/packages/core/src/tools/capabilities/filter-utils.ts#L17)
+Defined in: [packages/core/src/tools/capabilities/filter-utils.ts:17](https://github.com/Sitecore/content-sdk/blob/f81eea6062d09159d530ff45bf5cf78c4e90999c/packages/core/src/tools/capabilities/filter-utils.ts#L17)
 
 **`Internal`**
 

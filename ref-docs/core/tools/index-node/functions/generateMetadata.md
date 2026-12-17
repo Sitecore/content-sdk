@@ -8,7 +8,7 @@
 
 > **generateMetadata**(`config?`): (`args?`) => `Promise`\<`void`\>
 
-Defined in: [packages/core/src/tools/metadata/generateMetadata.ts:47](https://github.com/Sitecore/content-sdk/blob/b267d512075d5685634e3a174205255769ca3d1c/packages/core/src/tools/metadata/generateMetadata.ts#L47)
+Defined in: [packages/core/src/tools/metadata/generateMetadata.ts:47](https://github.com/Sitecore/content-sdk/blob/f81eea6062d09159d530ff45bf5cf78c4e90999c/packages/core/src/tools/metadata/generateMetadata.ts#L47)
 
 Generate application metadata
 
