@@ -97,6 +97,42 @@ describe('StudioComponentServerWrapper', () => {
   });
 
   describe('path extraction (extractVariantPathFromComponentRef)', () => {
+    [
+      { variant: 'imageonleft', fieldNames: 'ImageOnLeft' },
+      { variant: 'sample', fieldNames: 'Sample' },
+      { variant: 'Sample', fieldNames: 'sample' },
+      { variant: 'sample', fieldNames: 'SAMPLE' },
+      { variant: 'default', fieldNames: 'Default' },
+    ].forEach(({ variant, fieldNames }) => {
+      it(`matches "${fieldNames}" to "${variant}" without changing URL casing`, async () => {
+        const path = `api/media/v2/delivery/AbC/component/DeF/${variant}`;
+        const result = await StudioComponentServerWrapper({
+          componentRef: `api/media/v2/delivery/AbC/component/DeF/default | ${path}`,
+          fieldNames,
+        });
+
+        expect(result).to.not.be.null;
+        assert.calledOnceWithExactly(fetcherGetStub, `https://edge.example.com/mms/${path}`);
+        assert.notCalled(consoleWarnStub);
+      });
+    });
+
+    [undefined, 'unknown'].forEach((fieldNames) => {
+      it(`falls back to a mixed-case default variant when fieldNames is ${fieldNames}`, async () => {
+        const result = await StudioComponentServerWrapper({
+          componentRef: 'org/components/Hero/Default | org/components/Hero/sample',
+          fieldNames,
+        });
+
+        expect(result).to.not.be.null;
+        assert.calledOnceWithExactly(
+          fetcherGetStub,
+          'https://edge.example.com/mms/org/components/Hero/Default'
+        );
+        assert.notCalled(consoleWarnStub);
+      });
+    });
+
     it('uses the path whose last segment matches fieldNames', async () => {
       const result = await StudioComponentServerWrapper({
         componentRef: 'org/components/hero/mobile | org/components/hero/desktop',
