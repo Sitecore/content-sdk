@@ -132,11 +132,14 @@ export class LocaleProxy extends ProxyBase {
 
   /**
    * Language of an editing or preview render, from the editing params header.
+   * Only trusted on draft-mode requests from the editing render handler.
    * Only letters, digits, '-' and '_' are allowed. Uses the configured locale's casing when it matches.
    * @param {NextRequest} req request
    * @returns {string | undefined} the editing language if present
    */
   protected getEditingLanguage(req: NextRequest): string | undefined {
+    if (!this.isPreview(req)) return undefined;
+
     const packed = req.headers.get(EDITING_PARAMS_HEADER);
 
     if (!packed) return undefined;

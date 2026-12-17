@@ -6,6 +6,7 @@ import nextjs, { NextRequest, NextResponse } from 'next/server';
 import debug from '../debug';
 import { LocaleProxy } from './locale-proxy';
 import { EDITING_PARAMS_HEADER } from '../editing/constants';
+import { PREVIEW_COOKIES } from '../editing/utils';
 import { REWRITE_HEADER_NAME, LOCALE_HEADER_NAME } from './proxy';
 import type { SuccessfulLocaleProxyExecution } from './locale-proxy';
 import { isSuccessfulProxyExecution } from './utils';
@@ -166,6 +167,7 @@ describe('LocaleProxy', () => {
   });
 
   describe('request passed', () => {
+    const previewCookies = { [PREVIEW_COOKIES.PRERENDER_BYPASS]: 'bypass-token' };
     let nextRewriteStub = sinon.stub();
 
     afterEach(() => {
@@ -275,6 +277,7 @@ describe('LocaleProxy', () => {
         nextUrl: {
           pathname: '/',
         },
+        cookieValues: previewCookies,
         headerValues: {
           [EDITING_PARAMS_HEADER]: JSON.stringify({ language: 'da-DK', mode: 'edit' }),
         },
@@ -299,6 +302,7 @@ describe('LocaleProxy', () => {
         nextUrl: {
           pathname: '/about',
         },
+        cookieValues: previewCookies,
         headerValues: {
           [EDITING_PARAMS_HEADER]: JSON.stringify({ language: 'da-dk', mode: 'edit' }),
         },
@@ -324,6 +328,7 @@ describe('LocaleProxy', () => {
         nextUrl: {
           pathname: '/about',
         },
+        cookieValues: previewCookies,
         headerValues: {
           [EDITING_PARAMS_HEADER]: JSON.stringify({ language: 'fr-FR', mode: 'edit' }),
         },
@@ -348,6 +353,7 @@ describe('LocaleProxy', () => {
         nextUrl: {
           pathname: '/da-DK',
         },
+        cookieValues: previewCookies,
         headerValues: {
           [EDITING_PARAMS_HEADER]: JSON.stringify({ language: 'en', mode: 'edit' }),
         },
@@ -361,6 +367,30 @@ describe('LocaleProxy', () => {
       expect(finalRes.headers.get(REWRITE_HEADER_NAME)).to.equal(undefined);
     });
 
+    it('should ignore the editing params header when the request is not in preview', async () => {
+      const { proxy } = createProxy({
+        config: { ...defaultConfig, locales: ['en', 'da-DK'] },
+      });
+
+      const req = createRequest({
+        nextUrl: {
+          pathname: '/about',
+        },
+        headerValues: {
+          [EDITING_PARAMS_HEADER]: JSON.stringify({ language: 'da-DK', mode: 'edit' }),
+        },
+      });
+
+      const res = createResponse();
+
+      nextRewriteStub = sinon.stub(nextjs.NextResponse, 'rewrite').returns(res);
+
+      const finalRes = await proxy.handle(req, res);
+
+      expect(finalRes.headers.get(LOCALE_HEADER_NAME)).to.equal('en');
+      expect(finalRes.headers.get(REWRITE_HEADER_NAME)).to.equal('/en/about');
+    });
+
     it('should fall back to the default language when the editing params header is not usable', async () => {
       const { proxy } = createProxy({
         config: { ...defaultConfig, locales: ['en', 'da-DK'] },
@@ -370,6 +400,7 @@ describe('LocaleProxy', () => {
         nextUrl: {
           pathname: '/about',
         },
+        cookieValues: previewCookies,
         headerValues: {
           [EDITING_PARAMS_HEADER]: '{',
         },
