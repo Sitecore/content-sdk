@@ -103,14 +103,14 @@ function extractVariantPathFromComponentRef(
   const paths = componentRef.split('|').reduce((acc, part) => {
     const path = part.trim();
     const segments = path.split('/');
-    const variant = segments[segments.length - 1];
+    const variant = segments[segments.length - 1].toLowerCase();
 
     acc.set(variant, path);
 
     return acc;
   }, new Map<string, string>());
 
-  const path = paths.get(fieldNames) || paths.get('default') || null;
+  const path = paths.get(fieldNames.toLowerCase()) || paths.get('default') || null;
 
   if (!path) {
     console.warn(
