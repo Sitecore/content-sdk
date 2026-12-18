@@ -5,7 +5,7 @@ import { withEmptyFieldEditingComponent } from '../enhancers/withEmptyFieldEditi
 import { DefaultEmptyFieldEditingComponentText } from './DefaultEmptyFieldEditingComponents';
 import { EditableFieldProps } from './sharedTypes';
 import { FieldMetadata, isFieldValueEmpty } from '@sitecore-content-sdk/core/layout';
-import { omitJavascriptUrls } from '@sitecore-content-sdk/core';
+import { omitJavascriptUrls } from '@sitecore-content-sdk/core/tools';
 import { useOmittedJavascriptUrlLog } from './use-omitted-javascript-url-log';
 
 /**

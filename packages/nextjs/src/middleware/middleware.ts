@@ -1,9 +1,6 @@
 ﻿import { SITE_KEY, SiteInfo, SiteResolver } from '@sitecore-content-sdk/core/site';
-import {
-  debug,
-  GraphQLRequestClientFactory,
-  redactSensitiveHeaders,
-} from '@sitecore-content-sdk/core';
+import { debug, GraphQLRequestClientFactory } from '@sitecore-content-sdk/core';
+import { redactSensitiveHeaders } from '@sitecore-content-sdk/core/tools';
 import { NextRequest, NextFetchEvent, NextResponse } from 'next/server';
 import {
   createGraphQLClientFactory,

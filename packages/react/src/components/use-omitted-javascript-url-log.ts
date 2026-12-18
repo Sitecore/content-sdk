@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { getOmittedJavascriptUrlMessage } from '@sitecore-content-sdk/core';
+import { getOmittedJavascriptUrlMessage } from '@sitecore-content-sdk/core/tools';
 
 /**
  * Logs javascript: URLs removed from field HTML once per mounted component,

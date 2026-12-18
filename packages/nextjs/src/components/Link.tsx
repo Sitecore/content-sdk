@@ -7,7 +7,7 @@ import {
   LinkField,
   LinkProps as ReactLinkProps,
 } from '@sitecore-content-sdk/react';
-import { isJavascriptUrl } from '@sitecore-content-sdk/core';
+import { isJavascriptUrl } from '@sitecore-content-sdk/core/tools';
 
 /**
  * The list of NextLink props to be supported by the Link component.
