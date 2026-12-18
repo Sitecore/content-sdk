@@ -4,6 +4,10 @@
   "main": "dist/cjs/index.js",
   "module": "dist/esm/index.js",
   "sideEffects": false,
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Sitecore/content-sdk"
+  },
   "publishConfig": {
     "access": "public",
     "registry": "https://registry.npmjs.org/"
