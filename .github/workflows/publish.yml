@@ -53,6 +53,9 @@ jobs:
           node-version: 22
           registry-url: https://registry.npmjs.org/
 
+      - name: Install npm with OIDC support
+        run: npm install --global npm@11.5.1
+
       - name: Install dependencies
         run: |
           yarn cache clean --all
@@ -102,6 +105,9 @@ jobs:
         with:
           node-version: 22
           registry-url: https://registry.npmjs.org/
+
+      - name: Install npm with OIDC support
+        run: npm install --global npm@11.5.1
 
       - name: Install dependencies
         run: |
