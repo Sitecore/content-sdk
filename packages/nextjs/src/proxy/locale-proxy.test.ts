@@ -131,7 +131,6 @@ describe('LocaleProxy', () => {
 
       validateDebugLog('locale proxy start: %o', {
         pathname,
-        locale: 'en',
       });
 
       const message = 'skipped (locale proxy is disabled)';
@@ -164,6 +163,26 @@ describe('LocaleProxy', () => {
       await test('/_next/webpack', proxy);
       await test('/crazypath/luna', proxy);
     });
+
+    it('should not resolve the editing language for skipped requests', async () => {
+      const { proxy } = createProxy({ config: { locales: ['en', 'da-DK'] } });
+
+      const req = createRequest({
+        nextUrl: {
+          pathname: '/api/layout/render',
+        },
+        cookieValues: { [PREVIEW_COOKIES.PRERENDER_BYPASS]: 'bypass-token' },
+        headerValues: {
+          [EDITING_PARAMS_HEADER]: JSON.stringify({ language: 'da-DK', mode: 'edit' }),
+        },
+      });
+
+      await proxy.handle(req, res);
+
+      expect(debugSpy.args.find((log) => log[0] === 'using editing language: %s')).to.equal(
+        undefined
+      );
+    });
   });
 
   describe('request passed', () => {
@@ -193,7 +212,6 @@ describe('LocaleProxy', () => {
 
       validateDebugLog('locale proxy start: %o', {
         pathname: '/de-DE/about',
-        locale: 'de-DE',
       });
 
       validateDebugLog('locale proxy end, no rewrite: %o', {
@@ -223,7 +241,6 @@ describe('LocaleProxy', () => {
 
       validateDebugLog('locale proxy start: %o', {
         pathname: '/about',
-        locale: 'en',
       });
 
       validateDebugLog('locale proxy end, with rewrite: %o', {
@@ -255,7 +272,6 @@ describe('LocaleProxy', () => {
 
       validateDebugLog('locale proxy start: %o', {
         pathname: '/about',
-        locale: 'de-DE',
       });
 
       validateDebugLog('locale proxy end, with rewrite: %o', {
@@ -389,6 +405,40 @@ describe('LocaleProxy', () => {
 
       expect(finalRes.headers.get(LOCALE_HEADER_NAME)).to.equal('en');
       expect(finalRes.headers.get(REWRITE_HEADER_NAME)).to.equal('/en/about');
+    });
+
+    [
+      { name: 'a path traversal value', header: { language: '../x', mode: 'edit' } },
+      { name: 'a value with a space', header: { language: 'zh CN', mode: 'edit' } },
+      { name: 'a value with an underscore', header: { language: 'zh_CN', mode: 'edit' } },
+      { name: 'a numeric value', header: { language: 123, mode: 'edit' } },
+      { name: 'a null value', header: { language: null, mode: 'edit' } },
+      { name: 'no language', header: { mode: 'edit' } },
+    ].forEach(({ name, header }) => {
+      it(`should fall back to the default language when the editing language is ${name}`, async () => {
+        const { proxy } = createProxy({
+          config: { ...defaultConfig, locales: ['en', 'zh-CN'] },
+        });
+
+        const req = createRequest({
+          nextUrl: {
+            pathname: '/about',
+          },
+          cookieValues: previewCookies,
+          headerValues: {
+            [EDITING_PARAMS_HEADER]: JSON.stringify(header),
+          },
+        });
+
+        const res = createResponse();
+
+        nextRewriteStub = sinon.stub(nextjs.NextResponse, 'rewrite').returns(res);
+
+        const finalRes = await proxy.handle(req, res);
+
+        expect(finalRes.headers.get(LOCALE_HEADER_NAME)).to.equal('en');
+        expect(finalRes.headers.get(REWRITE_HEADER_NAME)).to.equal('/en/about');
+      });
     });
 
     it('should fall back to the default language when the editing params header is not usable', async () => {

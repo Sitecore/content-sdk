@@ -56,18 +56,18 @@ export class LocaleProxy extends ProxyBase {
   ): Promise<NextResponse> => {
     try {
       const pathname = this.getPathname(req, res);
-      const localeFromPath = this.getLocaleFromPath(pathname);
-      const locale = localeFromPath || this.getEditingLanguage(req) || this.getLanguage(req, res);
 
       debug.locale('locale proxy start: %o', {
         pathname,
-        locale,
       });
 
       if (this.disabled(req, res)) {
         debug.locale('skipped (locale proxy is disabled)');
         return res;
       }
+
+      const localeFromPath = this.getLocaleFromPath(pathname);
+      const locale = localeFromPath || this.getEditingLanguage(req) || this.getLanguage(req, res);
 
       if (!localeFromPath) {
         // locale is not present in path, we need to rewrite to include the locale segment
@@ -133,7 +133,7 @@ export class LocaleProxy extends ProxyBase {
   /**
    * Language of an editing or preview render, from the editing params header.
    * Only trusted on draft-mode requests from the editing render handler.
-   * Only letters, digits, '-' and '_' are allowed. Uses the configured locale's casing when it matches.
+   * Only letters, digits and '-' are allowed. Uses the configured locale's casing when it matches.
    * @param {NextRequest} req request
    * @returns {string | undefined} the editing language if present
    */
@@ -147,7 +147,7 @@ export class LocaleProxy extends ProxyBase {
     try {
       const language = (JSON.parse(packed) as { language?: unknown }).language;
 
-      if (typeof language !== 'string' || !/^[A-Za-z0-9_-]+$/.test(language)) {
+      if (typeof language !== 'string' || !/^[A-Za-z0-9-]+$/.test(language)) {
         return undefined;
       }
 
