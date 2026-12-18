@@ -25,7 +25,8 @@ export type Debugger = debug.Debugger;
 // with a `DEBUG_MULTILINE` environment variable.
 if (
   isServer() &&
-  process?.env?.DEBUG_MULTILINE === 'true' &&
+  typeof process !== 'undefined' &&
+  process.env.DEBUG_MULTILINE === 'true' &&
   debug.formatters.o &&
   debug.formatters.O
 ) {

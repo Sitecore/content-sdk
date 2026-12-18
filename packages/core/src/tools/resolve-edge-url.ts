@@ -47,10 +47,10 @@ export function resolveEdgeUrl(edgeUrl?: string): string {
     return normalizeUrl(explicit);
   }
 
-  const runtimeEnv = typeof process !== 'undefined' ? process.env : {};
-
   // Check for custom hostname env var
-  const hostnameEnvVar = normalizeEnvValue(runtimeEnv[SITECORE_EDGE_PLATFORM_HOSTNAME_ENV]);
+  const hostnameEnvVar = normalizeEnvValue(
+    typeof process !== 'undefined' ? process.env[SITECORE_EDGE_PLATFORM_HOSTNAME_ENV] : undefined
+  );
   if (hostnameEnvVar) {
     return normalizeHostnameToUrl(hostnameEnvVar);
   }
