@@ -8,7 +8,7 @@
 
 > **getQueryParamsForPropagation**(`query`): `object`
 
-Defined in: [nextjs/src/editing/utils.ts:180](https://github.com/Sitecore/content-sdk/blob/f81eea6062d09159d530ff45bf5cf78c4e90999c/packages/nextjs/src/editing/utils.ts#L180)
+Defined in: [nextjs/src/editing/utils.ts:180](https://github.com/Sitecore/content-sdk/blob/6afcb43ddaeb5f0df25dc81ae97ffb72c7c9ac3b/packages/nextjs/src/editing/utils.ts#L180)
 
 **`Internal`**
 

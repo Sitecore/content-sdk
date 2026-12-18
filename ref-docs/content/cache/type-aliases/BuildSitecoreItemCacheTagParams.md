@@ -8,7 +8,7 @@
 
 > **BuildSitecoreItemCacheTagParams** = `object`
 
-Defined in: [content/src/cache/cache-tags.ts:49](https://github.com/Sitecore/content-sdk/blob/f81eea6062d09159d530ff45bf5cf78c4e90999c/packages/content/src/cache/cache-tags.ts#L49)
+Defined in: [content/src/cache/cache-tags.ts:49](https://github.com/Sitecore/content-sdk/blob/6afcb43ddaeb5f0df25dc81ae97ffb72c7c9ac3b/packages/content/src/cache/cache-tags.ts#L49)
 
 Parameters for [buildSitecoreItemCacheTag](../functions/buildSitecoreItemCacheTag.md).
 
@@ -18,7 +18,7 @@ Parameters for [buildSitecoreItemCacheTag](../functions/buildSitecoreItemCacheTa
 
 > **itemId**: `string`
 
-Defined in: [content/src/cache/cache-tags.ts:51](https://github.com/Sitecore/content-sdk/blob/f81eea6062d09159d530ff45bf5cf78c4e90999c/packages/content/src/cache/cache-tags.ts#L51)
+Defined in: [content/src/cache/cache-tags.ts:51](https://github.com/Sitecore/content-sdk/blob/6afcb43ddaeb5f0df25dc81ae97ffb72c7c9ac3b/packages/content/src/cache/cache-tags.ts#L51)
 
 Sitecore item GUID or content id.
 
@@ -28,6 +28,6 @@ Sitecore item GUID or content id.
 
 > **locale**: `string`
 
-Defined in: [content/src/cache/cache-tags.ts:53](https://github.com/Sitecore/content-sdk/blob/f81eea6062d09159d530ff45bf5cf78c4e90999c/packages/content/src/cache/cache-tags.ts#L53)
+Defined in: [content/src/cache/cache-tags.ts:53](https://github.com/Sitecore/content-sdk/blob/6afcb43ddaeb5f0df25dc81ae97ffb72c7c9ac3b/packages/content/src/cache/cache-tags.ts#L53)
 
 Locale/culture for the item tag.

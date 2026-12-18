@@ -8,7 +8,7 @@
 
 > **buildSitecoreItemCacheTagFromRouteData**(`route`, `fallbackLocale`): `string` \| `null`
 
-Defined in: [content/src/cache/cache-tags.ts:101](https://github.com/Sitecore/content-sdk/blob/f81eea6062d09159d530ff45bf5cf78c4e90999c/packages/content/src/cache/cache-tags.ts#L101)
+Defined in: [content/src/cache/cache-tags.ts:101](https://github.com/Sitecore/content-sdk/blob/6afcb43ddaeb5f0df25dc81ae97ffb72c7c9ac3b/packages/content/src/cache/cache-tags.ts#L101)
 
 **`Internal`**
 

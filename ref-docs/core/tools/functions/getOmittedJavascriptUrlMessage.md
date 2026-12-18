@@ -8,7 +8,7 @@
 
 > **getOmittedJavascriptUrlMessage**(`url`): `string`
 
-Defined in: [packages/core/src/tools/omit-javascript-urls.ts:98](https://github.com/Sitecore/content-sdk/blob/f81eea6062d09159d530ff45bf5cf78c4e90999c/packages/core/src/tools/omit-javascript-urls.ts#L98)
+Defined in: [packages/core/src/tools/omit-javascript-urls.ts:98](https://github.com/Sitecore/content-sdk/blob/6afcb43ddaeb5f0df25dc81ae97ffb72c7c9ac3b/packages/core/src/tools/omit-javascript-urls.ts#L98)
 
 **`Internal`**
 

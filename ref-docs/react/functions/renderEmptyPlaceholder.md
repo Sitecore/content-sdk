@@ -8,7 +8,7 @@
 
 > **renderEmptyPlaceholder**(`node`): `Element`
 
-Defined in: [packages/react/src/components/Placeholder/placeholder-utils.tsx:117](https://github.com/Sitecore/content-sdk/blob/f81eea6062d09159d530ff45bf5cf78c4e90999c/packages/react/src/components/Placeholder/placeholder-utils.tsx#L117)
+Defined in: [packages/react/src/components/Placeholder/placeholder-utils.tsx:117](https://github.com/Sitecore/content-sdk/blob/6afcb43ddaeb5f0df25dc81ae97ffb72c7c9ac3b/packages/react/src/components/Placeholder/placeholder-utils.tsx#L117)
 
 Renders the placeholder when it is empty. The required CSS styles are applied to the placeholder in edit mode.
 

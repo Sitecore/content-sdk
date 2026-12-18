@@ -8,7 +8,7 @@
 
 > `const` **SITECORE\_CONTENT\_CACHE\_TAG\_PREFIX**: `"sc"` = `'sc'`
 
-Defined in: [content/src/cache/cache-tags.ts:8](https://github.com/Sitecore/content-sdk/blob/f81eea6062d09159d530ff45bf5cf78c4e90999c/packages/content/src/cache/cache-tags.ts#L8)
+Defined in: [content/src/cache/cache-tags.ts:8](https://github.com/Sitecore/content-sdk/blob/6afcb43ddaeb5f0df25dc81ae97ffb72c7c9ac3b/packages/content/src/cache/cache-tags.ts#L8)
 
 **`Internal`**
 

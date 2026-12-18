@@ -8,7 +8,7 @@
 
 > **createSitecoreRevalidateMiddleware**(`options`): [`ExpressMiddleware`](../type-aliases/ExpressMiddleware.md)
 
-Defined in: [packages/angular/src/server/middleware/sitecore-revalidate-middleware.ts:51](https://github.com/Sitecore/content-sdk/blob/f81eea6062d09159d530ff45bf5cf78c4e90999c/packages/angular/src/server/middleware/sitecore-revalidate-middleware.ts#L51)
+Defined in: [packages/angular/src/server/middleware/sitecore-revalidate-middleware.ts:51](https://github.com/Sitecore/content-sdk/blob/6afcb43ddaeb5f0df25dc81ae97ffb72c7c9ac3b/packages/angular/src/server/middleware/sitecore-revalidate-middleware.ts#L51)
 
 Express middleware aligned with other frameworks' `createSitecoreRevalidateRouteHandler`.
 

@@ -8,7 +8,7 @@
 
 > **omitJavascriptUrls**(`html`): [`OmitJavascriptUrlsResult`](../type-aliases/OmitJavascriptUrlsResult.md)
 
-Defined in: [packages/core/src/tools/omit-javascript-urls.ts:68](https://github.com/Sitecore/content-sdk/blob/f81eea6062d09159d530ff45bf5cf78c4e90999c/packages/core/src/tools/omit-javascript-urls.ts#L68)
+Defined in: [packages/core/src/tools/omit-javascript-urls.ts:68](https://github.com/Sitecore/content-sdk/blob/6afcb43ddaeb5f0df25dc81ae97ffb72c7c9ac3b/packages/core/src/tools/omit-javascript-urls.ts#L68)
 
 **`Internal`**
 
