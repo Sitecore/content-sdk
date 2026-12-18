@@ -19,6 +19,8 @@ on:
 # Canary snapshot must run in a separate job with its own checkout so changesets still exist.
 jobs:
   stable-release-prep:
+    permissions:
+      id-token: write
     runs-on: ubuntu-latest
     env:
       YARN_ENABLE_IMMUTABLE_INSTALLS: false
@@ -49,6 +51,7 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
+          registry-url: https://registry.npmjs.org/
 
       - name: Install dependencies
         run: |
@@ -69,22 +72,6 @@ jobs:
             echo "No API doc changes to commit"
           fi
 
-      - name: Creating .npmrc
-        run: |
-          NPM_REGISTRY_LEGACY="${NPM_REGISTRY_LEGACY%/}"
-          NPM_REGISTRY_LEGACY="${NPM_REGISTRY_LEGACY}/"
-          write_npmrc() {
-            {
-              echo "@sitecore-content-sdk:registry=https://$NPM_REGISTRY_LEGACY"
-              echo "registry=https://$NPM_REGISTRY_LEGACY"
-              echo "//$NPM_REGISTRY:_authToken=$NPM_TOKEN"
-            } > "$1"
-          }
-          write_npmrc "$GITHUB_WORKSPACE/.npmrc"
-        env:
-          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
-          NPM_REGISTRY: ${{ secrets.NPM_REGISTRY_LEGACY }}
-
       - name: Prepare and Process Changesets Release
         id: changesets
         uses: changesets/action@v1
@@ -94,12 +81,12 @@ jobs:
           commit: '[release][ci] Version bump and changelog'
           title: ${{ github.ref_name == 'dev' && '[csdk] latest release' || format('[csdk] patch release - {0}', github.ref_name) }}
         env:
-          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
-          NPM_REGISTRY: ${{ secrets.NPM_REGISTRY_LEGACY }}
           GITHUB_TOKEN: ${{ steps.generate-token.outputs.token }}
           npm_config_ignore_scripts: true # skip lifecycle scripts to avoid running build again during changeset:publish
 
   canary-snapshot:
+    permissions:
+      id-token: write
     runs-on: ubuntu-latest
     env:
       YARN_ENABLE_IMMUTABLE_INSTALLS: false
@@ -114,6 +101,7 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
+          registry-url: https://registry.npmjs.org/
 
       - name: Install dependencies
         run: |
@@ -123,22 +111,6 @@ jobs:
       - name: Build packages
         run: npm run build
 
-      - name: Creating .npmrc
-        run: |
-          NPM_REGISTRY_LEGACY="${NPM_REGISTRY_LEGACY%/}"
-          NPM_REGISTRY_LEGACY="${NPM_REGISTRY_LEGACY}/"
-          write_npmrc() {
-            {
-              echo "@sitecore-content-sdk:registry=https://$NPM_REGISTRY_LEGACY"
-              echo "registry=https://$NPM_REGISTRY_LEGACY "
-              echo "//$NPM_REGISTRY_LEGACY:_authToken=$NPM_TOKEN"
-            } > "$1"
-          }
-          write_npmrc "$GITHUB_WORKSPACE/.npmrc"
-        env:
-          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
-          NPM_REGISTRY: ${{ secrets.NPM_REGISTRY_LEGACY }}
-
       - name: Pre-release canary publish
         id: canary_snapshot
         run: yarn changeset:cascade-snapshot-version
@@ -146,11 +118,6 @@ jobs:
       - name: Publish canary snapshot packages to npm
         if: steps.canary_snapshot.outputs.snapshot_publish == 'true'
         env:
-          PR_NPM_TAG: ${{ steps.snapshot_tag.outputs.tag_pr }}
-          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
-          NPM_REGISTRY: ${{ secrets.NPM_REGISTRY_LEGACY }}
-          GITHUB_TOKEN: ${{ steps.generate-token.outputs.token }}
           npm_config_ignore_scripts: true # skip lifecycle scripts to avoid running build again during changeset:publish
         run: |
-          NPM_TAG="ver1-canary"
           yarn changeset:publish --tag ver1-canary --no-git-tag
