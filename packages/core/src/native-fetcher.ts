@@ -1,6 +1,6 @@
 import debuggers, { Debugger } from './debug';
 import TimeoutPromise from './utils/timeout-promise';
-import { redactSensitiveHeaders } from './tools/redact-headers';
+import { redactSensitiveHeaders } from './redact-headers';
 
 export type NativeDataFetcherOptions = {
   /**
