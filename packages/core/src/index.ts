@@ -25,3 +25,10 @@ export { HTMLLink, RetryStrategy, GenericGraphQLClientError, StaticPath } from '
 export { constants };
 export { form };
 export { defineConfig } from './config';
+export { redactSensitiveHeaders, REDACTED_HEADER_VALUE } from './redact-headers';
+export { isJavascriptUrl } from './utils/utils';
+export {
+  omitJavascriptUrls,
+  getOmittedJavascriptUrlMessage,
+  OmitJavascriptUrlsResult,
+} from './omit-javascript-urls';
