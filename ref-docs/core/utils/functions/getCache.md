@@ -8,7 +8,7 @@
 
 > **getCache**\<`T`\>(`key`): `undefined` \| `T`
 
-Defined in: [packages/core/src/utils/globalCache.ts:28](https://github.com/Sitecore/content-sdk/blob/96d421017a0d4043f36212c879624eadad25a04b/packages/core/src/utils/globalCache.ts#L28)
+Defined in: [packages/core/src/utils/globalCache.ts:28](https://github.com/Sitecore/content-sdk/blob/640285f546170dbe0046e904f602baadcf4eac8f/packages/core/src/utils/globalCache.ts#L28)
 
 **`Internal`**
 

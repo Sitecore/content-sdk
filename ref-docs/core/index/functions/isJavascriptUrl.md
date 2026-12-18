@@ -2,13 +2,13 @@
 
 ***
 
-[@sitecore-content-sdk/core](../../README.md) / [tools](../README.md) / isJavascriptUrl
+[@sitecore-content-sdk/core](../../README.md) / [index](../README.md) / isJavascriptUrl
 
 # Function: isJavascriptUrl()
 
 > **isJavascriptUrl**(`url`): `boolean`
 
-Defined in: [packages/core/src/utils/utils.ts:255](https://github.com/Sitecore/content-sdk/blob/96d421017a0d4043f36212c879624eadad25a04b/packages/core/src/utils/utils.ts#L255)
+Defined in: [packages/core/src/utils/utils.ts:255](https://github.com/Sitecore/content-sdk/blob/640285f546170dbe0046e904f602baadcf4eac8f/packages/core/src/utils/utils.ts#L255)
 
 **`Internal`**
 

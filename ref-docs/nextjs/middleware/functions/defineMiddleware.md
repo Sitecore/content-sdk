@@ -8,7 +8,7 @@
 
 > **defineMiddleware**(...`middlewares`): `object`
 
-Defined in: [nextjs/src/middleware/middleware.ts:235](https://github.com/Sitecore/content-sdk/blob/96d421017a0d4043f36212c879624eadad25a04b/packages/nextjs/src/middleware/middleware.ts#L235)
+Defined in: [nextjs/src/middleware/middleware.ts:238](https://github.com/Sitecore/content-sdk/blob/640285f546170dbe0046e904f602baadcf4eac8f/packages/nextjs/src/middleware/middleware.ts#L238)
 
 Define a middleware with a list of middlewares
 

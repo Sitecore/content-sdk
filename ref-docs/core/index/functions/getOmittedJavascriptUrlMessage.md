@@ -2,13 +2,13 @@
 
 ***
 
-[@sitecore-content-sdk/core](../../README.md) / [tools](../README.md) / getOmittedJavascriptUrlMessage
+[@sitecore-content-sdk/core](../../README.md) / [index](../README.md) / getOmittedJavascriptUrlMessage
 
 # Function: getOmittedJavascriptUrlMessage()
 
 > **getOmittedJavascriptUrlMessage**(`url`): `string`
 
-Defined in: [packages/core/src/tools/omit-javascript-urls.ts:98](https://github.com/Sitecore/content-sdk/blob/96d421017a0d4043f36212c879624eadad25a04b/packages/core/src/tools/omit-javascript-urls.ts#L98)
+Defined in: [packages/core/src/omit-javascript-urls.ts:98](https://github.com/Sitecore/content-sdk/blob/640285f546170dbe0046e904f602baadcf4eac8f/packages/core/src/omit-javascript-urls.ts#L98)
 
 **`Internal`**
 

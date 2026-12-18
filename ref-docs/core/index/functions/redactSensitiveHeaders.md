@@ -2,13 +2,13 @@
 
 ***
 
-[@sitecore-content-sdk/core](../../README.md) / [tools](../README.md) / redactSensitiveHeaders
+[@sitecore-content-sdk/core](../../README.md) / [index](../README.md) / redactSensitiveHeaders
 
 # Function: redactSensitiveHeaders()
 
 > **redactSensitiveHeaders**(`headers`): `Record`\<`string`, `string` \| `string`[]\>
 
-Defined in: [packages/core/src/tools/redact-headers.ts:16](https://github.com/Sitecore/content-sdk/blob/96d421017a0d4043f36212c879624eadad25a04b/packages/core/src/tools/redact-headers.ts#L16)
+Defined in: [packages/core/src/redact-headers.ts:16](https://github.com/Sitecore/content-sdk/blob/640285f546170dbe0046e904f602baadcf4eac8f/packages/core/src/redact-headers.ts#L16)
 
 **`Internal`**
 

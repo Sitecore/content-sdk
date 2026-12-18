@@ -8,7 +8,7 @@
 
 > **isFieldValueEmpty**(`field`): field is undefined \| null
 
-Defined in: [packages/core/src/layout/utils.ts:119](https://github.com/Sitecore/content-sdk/blob/96d421017a0d4043f36212c879624eadad25a04b/packages/core/src/layout/utils.ts#L119)
+Defined in: [packages/core/src/layout/utils.ts:119](https://github.com/Sitecore/content-sdk/blob/640285f546170dbe0046e904f602baadcf4eac8f/packages/core/src/layout/utils.ts#L119)
 
 Determines if the passed in field object's value is empty.
 

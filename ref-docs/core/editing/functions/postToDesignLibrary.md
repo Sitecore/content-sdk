@@ -8,7 +8,7 @@
 
 > **postToDesignLibrary**(`evt`): `void`
 
-Defined in: [packages/core/src/editing/design-library.ts:280](https://github.com/Sitecore/content-sdk/blob/96d421017a0d4043f36212c879624eadad25a04b/packages/core/src/editing/design-library.ts#L280)
+Defined in: [packages/core/src/editing/design-library.ts:280](https://github.com/Sitecore/content-sdk/blob/640285f546170dbe0046e904f602baadcf4eac8f/packages/core/src/editing/design-library.ts#L280)
 
 **`Internal`**
 

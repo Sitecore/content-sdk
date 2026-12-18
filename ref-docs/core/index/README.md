@@ -37,13 +37,19 @@
 - [HTMLLink](type-aliases/HTMLLink.md)
 - [NativeDataFetcherConfig](type-aliases/NativeDataFetcherConfig.md)
 - [NativeDataFetcherError](type-aliases/NativeDataFetcherError.md)
+- [OmitJavascriptUrlsResult](type-aliases/OmitJavascriptUrlsResult.md)
 - [StaticPath](type-aliases/StaticPath.md)
 
 ## Variables
 
 - [debug](variables/debug.md)
+- [REDACTED\_HEADER\_VALUE](variables/REDACTED_HEADER_VALUE.md)
 
 ## Functions
 
 - [defineConfig](functions/defineConfig.md)
 - [enableDebug](functions/enableDebug.md)
+- [getOmittedJavascriptUrlMessage](functions/getOmittedJavascriptUrlMessage.md)
+- [isJavascriptUrl](functions/isJavascriptUrl.md)
+- [omitJavascriptUrls](functions/omitJavascriptUrls.md)
+- [redactSensitiveHeaders](functions/redactSensitiveHeaders.md)
