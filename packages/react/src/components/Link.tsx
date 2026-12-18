@@ -1,7 +1,7 @@
 ﻿'use client';
 import React, { RefAttributes, forwardRef, useEffect } from 'react';
 import { FieldMetadata, isFieldValueEmpty } from '@sitecore-content-sdk/core/layout';
-import { isJavascriptUrl } from '@sitecore-content-sdk/core';
+import { isJavascriptUrl } from '@sitecore-content-sdk/core/tools';
 import { withFieldMetadata } from '../enhancers/withFieldMetadata';
 import { withEmptyFieldEditingComponent } from '../enhancers/withEmptyFieldEditingComponent';
 import { DefaultEmptyFieldEditingComponentText } from './DefaultEmptyFieldEditingComponents';
@@ -57,10 +57,7 @@ export const Link: React.FC<LinkProps> = withFieldMetadata<LinkProps, HTMLAnchor
   withEmptyFieldEditingComponent<LinkProps, HTMLAnchorElement>(
     forwardRef<HTMLAnchorElement, LinkProps>(
       // eslint-disable-next-line no-unused-vars
-      (
-        { field, editable = true, showLinkTextWithChildrenPresent, href: hrefProp, ...otherProps },
-        ref
-      ) => {
+      ({ field, editable = true, showLinkTextWithChildrenPresent, href: hrefProp, ...otherProps }, ref) => {
         const children = otherProps.children as React.ReactNode;
         const dynamicField: LinkField | LinkFieldValue = field;
         const isEmptyField = isFieldValueEmpty(dynamicField);
@@ -74,9 +71,7 @@ export const Link: React.FC<LinkProps> = withFieldMetadata<LinkProps, HTMLAnchor
         const fieldHref = link ? `${link.href}${querystring}${anchor}` : undefined;
         const resolvedHref = hrefProp ?? fieldHref;
         const blockedHref =
-          typeof resolvedHref === 'string' && isJavascriptUrl(resolvedHref)
-            ? resolvedHref
-            : undefined;
+          typeof resolvedHref === 'string' && isJavascriptUrl(resolvedHref) ? resolvedHref : undefined;
 
         useEffect(() => {
           if (blockedHref) {
