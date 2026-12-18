@@ -21,7 +21,7 @@ Optional, on-demand detail. The compact guide is [AGENTS.md](../../AGENTS.md).
 - **Proxy chain (order is critical):** `defineProxy(preview, botTracking, locale, multisite, redirects, personalize).exec(req)`:
   - **PreviewProxy** — authorizes preview requests on the internal editing host; no-op elsewhere.
   - **BotTrackingProxy** — bot detection.
-  - **LocaleProxy** — uses `sites` and `routing.locales` from `src/i18n/routing.ts`. Required for App Router so locale is set before multisite.
+  - **LocaleProxy** — uses `sites` and `routing.locales` from `src/i18n/routing.ts`. Required for App Router so locale is set before multisite. When the path has no locale, an editing or preview request uses the `language` from the editing params header (`sc_lang`) instead of the default language. This only applies to preview (draft-mode) requests. The editing language must be listed in `routing.locales`, otherwise the dictionary falls back to the default locale.
   - **AppRouterMultisiteProxy** — rewrites to `/[site]/[locale]/[...path]`; uses `scConfig.multisite`.
   - **RedirectsProxy** — redirects; uses `scConfig.redirects`, `scConfig.api.edge`, `scConfig.api.local`.
   - **PersonalizeProxy** — personalization; uses `scConfig.personalize`; often disabled in dev.
@@ -30,11 +30,11 @@ Optional, on-demand detail. The compact guide is [AGENTS.md](../../AGENTS.md).
 
 ## Data fetching and preview
 
-- **Page data:** In the page (or a Server Component), use `getSitecorePage({ site, locale, path: path ?? [] })` from `src/lib/cache/get-sitecore-page.ts`. For preview, use `draftMode()`; if `draft.isEnabled`, call `client.getPreview(editingParams)` or `client.getDesignLibraryData(editingParams)` **directly on the SDK client** (preview must stay dynamic, not cached).
+- **Page data:** In the page (or a Server Component), use `getSitecorePage({ site, locale, path: path ?? [] })` from `src/lib/cache/get-sitecore-page.ts`. For preview, use `draftMode()`; if `draft.isEnabled`, `const previewData = client.getPreviewData(await headers())`, then call `client.getPreview(previewData)` or `client.getDesignLibraryData(previewData)` **directly on the SDK client** (preview must stay dynamic, not cached).
 - **Dictionary:** Use `getSitecoreDictionary({ site, locale })` from `src/lib/cache/get-sitecore-dictionary.ts` (not `client.getDictionary` directly). This applies the `sc:dict:{site}:{locale}` tag so dictionary updates can be invalidated by webhook.
 - **404 content:** Use `getSitecoreErrorPage({ site, locale, code: ErrorPage.NotFound })` from `src/lib/cache/get-sitecore-error-page.ts`. 500 content (in `global-error.tsx`) calls `client.getErrorPage(ErrorPage.InternalServerError, ...)` directly since `global-error.tsx` is a Client Component.
 - **SSG:** In `generateStaticParams`, call `client.getAppRouterStaticParams(sites, routing.locales)` (sites from `.sitecore/sites.json`) only when `process.env.NODE_ENV !== 'development'` and `scConfig.generateStaticPaths` is true. When `generateStaticPaths` is false, return one param `{ site: BUILD_VALIDATION_SITE, locale, path: [] }` from `src/lib/sitecore-build-validation.ts` (`_DEFAULT_`) — a **build-only placeholder**, not a real Sitecore site. Cache Components forbids `return []` ([empty-generate-static-params](https://nextjs.org/docs/messages/empty-generate-static-params)). The catch-all page must call `isBuildValidationSite(site)` and skip Edge (seed `setCachedPageParams`, then `notFound()`); `generateMetadata` must skip Edge for the same site. Do not use `sites[0]` or hardcoded `'default'` for this fallback.
-- **Metadata:** `generateMetadata` in the same segment calls `getSitecorePage` (except for `BUILD_VALIDATION_SITE`) so it hits the same cache entry as the page render. Segment `not-found.tsx` skips Edge when `isBuildValidationSite(resolvedSite)`.
+- **Metadata:** `generateMetadata` in the same segment uses the same React `cache()`-wrapped helper as the page (`getSitecorePage`, or the preview calls in draft mode; except for `BUILD_VALIDATION_SITE`) so it hits the same cache entry and preview is requested only once. Segment `not-found.tsx` skips Edge when `isBuildValidationSite(resolvedSite)`.
 
 ## On-demand revalidation (`POST /api/revalidate`)
 

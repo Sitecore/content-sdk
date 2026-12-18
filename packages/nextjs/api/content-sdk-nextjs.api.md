@@ -788,6 +788,7 @@ export class LocaleProxy extends ProxyBase {
     protected config: LocaleProxyConfig;
     // (undocumented)
     protected disabled(req: NextRequest, res: NextResponse): boolean | undefined;
+    protected getEditingLanguage(req: NextRequest): string | undefined;
     protected getLocaleFromPath(path: string): string | undefined;
     // (undocumented)
     handle: (req: NextRequest, res: NextResponse, proxiesContext?: ProxiesContext) => Promise<NextResponse>;

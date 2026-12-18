@@ -2,6 +2,7 @@
 
 import { NextResponse, NextRequest } from 'next/server';
 import { getLocaleRewrite } from '@sitecore-content-sdk/content/i18n';
+import { EDITING_PARAMS_HEADER } from '../editing/constants';
 import { ProxyBase, ProxyBaseConfig, LOCALE_HEADER_NAME } from './proxy';
 import debug from '../debug';
 import { FailedProxyExecution, ProxiesContext, SuccessfulProxyExecution } from './types';
@@ -55,18 +56,18 @@ export class LocaleProxy extends ProxyBase {
   ): Promise<NextResponse> => {
     try {
       const pathname = this.getPathname(req, res);
-      const localeFromPath = this.getLocaleFromPath(pathname);
-      const locale = localeFromPath || this.getLanguage(req, res);
 
       debug.locale('locale proxy start: %o', {
         pathname,
-        locale,
       });
 
       if (this.disabled(req, res)) {
         debug.locale('skipped (locale proxy is disabled)');
         return res;
       }
+
+      const localeFromPath = this.getLocaleFromPath(pathname);
+      const locale = localeFromPath || this.getEditingLanguage(req) || this.getLanguage(req, res);
 
       if (!localeFromPath) {
         // locale is not present in path, we need to rewrite to include the locale segment
@@ -127,6 +128,39 @@ export class LocaleProxy extends ProxyBase {
   protected disabled(req: NextRequest, res: NextResponse): boolean | undefined {
     // ignore files
     return req.nextUrl.pathname.includes('.') || super.disabled(req, res);
+  }
+
+  /**
+   * Language of an editing or preview render, from the editing params header.
+   * Only trusted on draft-mode requests from the editing render handler.
+   * Only letters, digits and '-' are allowed. Uses the configured locale's casing when it matches.
+   * @param {NextRequest} req request
+   * @returns {string | undefined} the editing language if present
+   */
+  protected getEditingLanguage(req: NextRequest): string | undefined {
+    if (!this.isPreview(req)) return undefined;
+
+    const packed = req.headers.get(EDITING_PARAMS_HEADER);
+
+    if (!packed) return undefined;
+
+    try {
+      const language = (JSON.parse(packed) as { language?: unknown }).language;
+
+      if (typeof language !== 'string' || !/^[A-Za-z0-9-]+$/.test(language)) {
+        return undefined;
+      }
+
+      const normalized = language.toLowerCase();
+      const editingLanguage =
+        this.config.locales.find((locale) => locale.toLowerCase() === normalized) ?? language;
+
+      debug.locale('using editing language: %s', editingLanguage);
+
+      return editingLanguage;
+    } catch {
+      return undefined;
+    }
   }
 
   /**

@@ -1,4 +1,5 @@
 import { isDesignLibraryPreviewData } from '@sitecore-content-sdk/nextjs/editing';
+import { cache } from 'react';
 import { notFound } from 'next/navigation';
 import { draftMode, headers as nextHeaders } from 'next/headers';
 import { Metadata } from 'next';
@@ -19,15 +20,12 @@ type PageProps = {
   params: Promise<{ site: string; locale: string; path?: string[]; [key: string]: string | string[] | undefined }>;
 };
 
-export default async function Page({ params }: PageProps) {
-  const { site, locale, path } = await params;
-
-  // Set site and locale to be available in src/i18n/request.ts for fetching the dictionary
-  setRequestLocale(`${site}_${locale}`);
-
+// Fetches the page data from Sitecore. In draft mode (editing/preview) it uses the preview page.
+// Wrapped in React cache() so Page and generateMetadata share a single request.
+// The path is passed as a string so the cache key is stable.
+const getPageData = cache(async (site: string, locale: string, pathKey: string) => {
   const draft = await draftMode();
 
-  // Fetch the page data from Sitecore
   let page;
   if (draft.isEnabled) {
     const headers = await nextHeaders();
@@ -39,8 +37,20 @@ export default async function Page({ params }: PageProps) {
       page = await client.getPreview(previewData);
     }
   } else {
-    page = await client.getPage(path ?? [], { site, locale });
+    page = await client.getPage(pathKey ? pathKey.split('/') : [], { site, locale });
   }
+
+  return page;
+});
+
+export default async function Page({ params }: PageProps) {
+  const { site, locale, path } = await params;
+
+  // Set site and locale to be available in src/i18n/request.ts for fetching the dictionary
+  setRequestLocale(`${site}_${locale}`);
+
+  // Fetch the page data from Sitecore
+  const page = await getPageData(site, locale, (path ?? []).join('/'));
 
   // If the page is not found, return a 404
   if (!page) {
@@ -69,11 +79,12 @@ export const generateStaticParams = async () => {
   return [];
 };
 <% } -%>
-// Metadata fields for the page.
+// Metadata fields for the page. Uses the same cached call as the page render,
+// so in editing the title matches the rendered (preview) page.
 export const generateMetadata = async ({ params }: PageProps): Promise<Metadata> => {
   const { path, site, locale } = await params;
 
-  // The same call as for rendering the page. Should be cached by default react behavior
-  const page = await client.getPage(path ?? [], { site, locale });
+  const page = await getPageData(site, locale, (path ?? []).join('/'));
+
   return getPageMetadata(page?.layout.sitecore.route);
 };
