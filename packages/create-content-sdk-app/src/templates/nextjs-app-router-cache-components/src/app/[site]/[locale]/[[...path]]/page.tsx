@@ -2,7 +2,7 @@ import { isDesignLibraryPreviewData } from '@sitecore-content-sdk/nextjs/editing
 import { setCachedPageParams, getPageMetadata } from '@sitecore-content-sdk/nextjs';
 import { cache } from 'react';
 import { notFound } from 'next/navigation';
-import { draftMode } from 'next/headers';
+import { draftMode, headers as nextHeaders } from 'next/headers';
 import { Metadata } from 'next';
 <% if (prerender === 'SSG') { -%>
 import { SiteInfo } from '@sitecore-content-sdk/nextjs';
@@ -20,35 +20,32 @@ import { setRequestLocale } from 'next-intl/server';
 
 type PageProps = {
   params: Promise<{ site: string; locale: string; path?: string[]; [key: string]: string | string[] | undefined }>;
-  searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
-};
-
-// Resolves the editing params key in draft mode only, so searchParams is not read (and the page
-// stays static) for regular visits.
-const getEditingParamsKey = async (searchParams: PageProps['searchParams']) => {
-  const draft = await draftMode();
-
-  return draft.isEnabled ? JSON.stringify(await searchParams) : undefined;
 };
 
 // Fetches the page data from Sitecore. In draft mode (editing/preview) it uses the preview page,
 // otherwise the cached page. Wrapped in React cache() so Page and generateMetadata share a single
-// request. Arguments are strings so the cache key is stable.
-const getPageData = cache(
-  async (site: string, locale: string, pathKey: string, editingParamsKey?: string) => {
-    if (editingParamsKey) {
-      const editingParams = JSON.parse(editingParamsKey);
+// request. The path is passed as a string so the cache key is stable.
+const getPageData = cache(async (site: string, locale: string, pathKey: string) => {
+  const draft = await draftMode();
 
-      return isDesignLibraryPreviewData(editingParams)
-        ? await client.getDesignLibraryData(editingParams)
-        : await client.getPreview(editingParams);
+  let page;
+  if (draft.isEnabled) {
+    const headers = await nextHeaders();
+    const previewData = client.getPreviewData(headers);
+
+    if (isDesignLibraryPreviewData(previewData)) {
+      page = await client.getDesignLibraryData(previewData);
+    } else {
+      page = await client.getPreview(previewData);
     }
-
-    return await getSitecorePage({ site, locale, path: pathKey ? pathKey.split('/') : [] });
+  } else {
+    page = await getSitecorePage({ site, locale, path: pathKey ? pathKey.split('/') : [] });
   }
-);
 
-export default async function Page({ params, searchParams }: PageProps) {
+  return page;
+});
+
+export default async function Page({ params }: PageProps) {
   const { site, locale, path } = await params;
 
   if (isBuildValidationSite(site)) {
@@ -61,12 +58,7 @@ export default async function Page({ params, searchParams }: PageProps) {
 
   // Draft/preview first so editing is not blocked by locale-dependent cached lookups.
   // LocaleProxy rewrites editing requests to the sc_lang segment when the path has none.
-  const page = await getPageData(
-    site,
-    locale,
-    (path ?? []).join('/'),
-    await getEditingParamsKey(searchParams)
-  );
+  const page = await getPageData(site, locale, (path ?? []).join('/'));
 
   // If the page is not found, return a 404
   if (!page) {
@@ -103,19 +95,14 @@ export const generateStaticParams = async () => {
 };
 <% } -%>
 // Metadata fields for the page. Uses the same cached call as the page render, so the <title> matches the body.
-export const generateMetadata = async ({ params, searchParams }: PageProps): Promise<Metadata> => {
+export const generateMetadata = async ({ params }: PageProps): Promise<Metadata> => {
   const { path, site, locale } = await params;
 
   if (isBuildValidationSite(site)) {
     return { title: 'Page' };
   }
 
-  const page = await getPageData(
-    site,
-    locale,
-    (path ?? []).join('/'),
-    await getEditingParamsKey(searchParams)
-  );
+  const page = await getPageData(site, locale, (path ?? []).join('/'));
 
   return getPageMetadata(page?.layout.sitecore.route);
 };

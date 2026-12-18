@@ -32,7 +32,7 @@ Optional, on-demand detail. The compact guide is [AGENTS.md](../../AGENTS.md).
 ## Catch-all route
 
 - **Where:** `src/app/[site]/[locale]/[[...path]]/page.tsx`. This is the **only** page component that renders Sitecore content; the optional `[[...path]]` segment captures the content path.
-- **Flow:** `params` is a Promise (Next.js 15+) — `await params` to get `{ site, locale, path? }`. When `draftMode().isEnabled`, use `client.getPreview(editingParams)` or `client.getDesignLibraryData(editingParams)` from `searchParams` (preview is dynamic, not cached). Otherwise use `getSitecorePage({ site, locale, path: path ?? [] })`. Call `setRequestLocale(\`${site}_${locale}\`)` at the top of the page for next-intl.
+- **Flow:** `params` is a Promise (Next.js 15+) — `await params` to get `{ site, locale, path? }`. When `draftMode().isEnabled`, use `client.getPreview(previewData)` or `client.getDesignLibraryData(previewData)`, with `previewData` from `client.getPreviewData(await headers())` (preview is dynamic, not cached). Otherwise use `getSitecorePage({ site, locale, path: path ?? [] })`. Call `setRequestLocale(\`${site}_${locale}\`)` at the top of the page for next-intl.
 - **`generateMetadata`** also goes through `getSitecorePage` so it shares the same cache entry as the page render.
 - **Do not:** Add another catch-all or page at a different path for Sitecore pages; keep this single entry point.
 
@@ -45,5 +45,5 @@ Optional, on-demand detail. The compact guide is [AGENTS.md](../../AGENTS.md).
 ## Component maps, editing, env
 
 - **Component maps:** `.sitecore/component-map.ts` (Server) and `.sitecore/component-map.client.ts` (Client) — auto-generated from `src/components/`. Do not edit manually unless needed.
-- **Editing/preview:** Use `draftMode()` in Server Components; when enabled, use `client.getPreview(searchParams)` or `client.getDesignLibraryData(searchParams)` **directly** (do not route preview through the cache helpers). Editing API routes live under `src/app/api/editing/`.
+- **Editing/preview:** Use `draftMode()` in Server Components; when enabled, use `client.getPreview(previewData)` or `client.getDesignLibraryData(previewData)` **directly**, with `previewData` from `client.getPreviewData(await headers())` (do not route preview through the cache helpers). Editing API routes live under `src/app/api/editing/`.
 - **Env:** All config via environment variables in `sitecore.config.ts`. Document vars in `.env.example` (or `.env.remote.example` / `.env.container.example`); never commit `.env` or `.env.local`. `SITECORE_REVALIDATE_SECRET` is optional (see `.env.*.example` comments).

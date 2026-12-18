@@ -26,16 +26,21 @@ type PageProps = {
 const getPageData = cache(async (site: string, locale: string, pathKey: string) => {
   const draft = await draftMode();
 
+  let page;
   if (draft.isEnabled) {
     const headers = await nextHeaders();
     const previewData = client.getPreviewData(headers);
 
-    return isDesignLibraryPreviewData(previewData)
-      ? await client.getDesignLibraryData(previewData)
-      : await client.getPreview(previewData);
+    if (isDesignLibraryPreviewData(previewData)) {
+      page = await client.getDesignLibraryData(previewData);
+    } else {
+      page = await client.getPreview(previewData);
+    }
+  } else {
+    page = await client.getPage(pathKey ? pathKey.split('/') : [], { site, locale });
   }
 
-  return await client.getPage(pathKey ? pathKey.split('/') : [], { site, locale });
+  return page;
 });
 
 export default async function Page({ params }: PageProps) {
