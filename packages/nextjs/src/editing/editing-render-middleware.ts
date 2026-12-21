@@ -29,6 +29,9 @@ import {
 import type { AllowedQueryParams } from './types';
 import { EDITING_PARAMS_HEADER } from './constants';
 
+// Seconds. Must outlive PreviewProxy's layout fetch, or Next.js silently renders the page as published.
+const PREVIEW_DATA_MAX_AGE = 60;
+
 /**
  * Configuration for the Editing Render Middleware.
  * @public
@@ -188,7 +191,7 @@ export class EditingRenderMiddleware extends RenderMiddlewareBase {
     };
 
     res.setPreviewData(previewData, {
-      maxAge: 3,
+      maxAge: PREVIEW_DATA_MAX_AGE,
     });
 
     // Set Preview mode identifier cookie, if the page is rendered in Sitecore Preview mode
@@ -203,6 +206,12 @@ export class EditingRenderMiddleware extends RenderMiddlewareBase {
     res.setHeader('Content-Security-Policy', getCSPHeader());
 
     const cookies = res.getHeader('Set-Cookie') as string[];
+
+    // remove preview cookies to not leak them to the browser, including on the error path
+    if (cookies && Array.isArray(cookies)) {
+      const filteredCookies = cleanupNextPreviewCookies(cookies);
+      filteredCookies && res.setHeader('Set-Cookie', filteredCookies);
+    }
 
     // Make actual render request for page route, passing on preview cookies as well as any approved query string parameters.
     // Note timestamp effectively disables caching the request (no amount of cache headers seemed to do it)
@@ -224,12 +233,6 @@ export class EditingRenderMiddleware extends RenderMiddlewareBase {
         cookies,
         this.dataFetcher
       );
-
-      // remove preview cookies to not leak them to the browser
-      if (cookies && Array.isArray(cookies)) {
-        const filteredCookies = cleanupNextPreviewCookies(cookies);
-        filteredCookies && res.setHeader('Set-Cookie', filteredCookies);
-      }
 
       // Add authorization token cookie to the response to support navigation.
       res.setHeader('Set-Cookie', [

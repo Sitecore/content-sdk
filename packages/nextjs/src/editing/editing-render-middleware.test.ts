@@ -1086,6 +1086,37 @@ describe('EditingRenderMiddleware', () => {
     expect(res.send).to.have.been.calledOnce;
   });
 
+  it('should set preview data with a lifetime that outlives the internal page request', async () => {
+    const req = mockRequest({ query });
+    const res = mockResponse();
+
+    const middleware = new EditingRenderMiddleware();
+    const handler = middleware.getHandler();
+
+    sinon
+      .stub(middleware['dataFetcher'], 'get')
+      .resolves({ status: 200, statusText: 'success', data: '<div>some html</div>' });
+
+    await handler(req, res);
+
+    expect(res.setPreviewData).to.have.been.calledWith(sinon.match.object, { maxAge: 60 });
+  });
+
+  it('should remove nextjs preview cookies from the response if internal request fails', async () => {
+    const req = mockRequest({ query });
+    const res = mockResponse();
+
+    const middleware = new EditingRenderMiddleware();
+    const handler = middleware.getHandler();
+
+    sinon.stub(middleware['dataFetcher'], 'get').throws(new Error('Request failed'));
+
+    await handler(req, res);
+
+    expect(res.setHeader).to.have.been.calledWith('Set-Cookie', []);
+    expect(res.status).to.have.been.calledWith(500);
+  });
+
   describe('Design Library handling', () => {
     const query = {
       mode: DesignLibraryMode.Normal,
