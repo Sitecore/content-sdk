@@ -6,7 +6,7 @@
 
 # Interface: TextField
 
-Defined in: [packages/react/src/components/Text.tsx:15](https://github.com/Sitecore/content-sdk/blob/e9401016ea0e9f96f4e09027b6c92c46d60260c9/packages/react/src/components/Text.tsx#L15)
+Defined in: [packages/react/src/components/Text.tsx:15](https://github.com/Sitecore/content-sdk/blob/06eb373aacbe7b1fabdd8e5d2b21a38e5d6d5192/packages/react/src/components/Text.tsx#L15)
 
 The interface for the Text field.
 
@@ -36,4 +36,4 @@ Defined in: packages/core/types/layout/models.d.ts:123
 
 > `optional` **value**: `string` \| `number`
 
-Defined in: [packages/react/src/components/Text.tsx:16](https://github.com/Sitecore/content-sdk/blob/e9401016ea0e9f96f4e09027b6c92c46d60260c9/packages/react/src/components/Text.tsx#L16)
+Defined in: [packages/react/src/components/Text.tsx:16](https://github.com/Sitecore/content-sdk/blob/06eb373aacbe7b1fabdd8e5d2b21a38e5d6d5192/packages/react/src/components/Text.tsx#L16)
