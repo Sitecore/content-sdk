@@ -57,10 +57,7 @@ export const Link: React.FC<LinkProps> = withFieldMetadata<LinkProps, HTMLAnchor
   withEmptyFieldEditingComponent<LinkProps, HTMLAnchorElement>(
     forwardRef<HTMLAnchorElement, LinkProps>(
       // eslint-disable-next-line no-unused-vars
-      (
-        { field, editable = true, showLinkTextWithChildrenPresent, href: hrefProp, ...otherProps },
-        ref
-      ) => {
+      ({ field, showLinkTextWithChildrenPresent, href: hrefProp, ...otherProps }, ref) => {
         const children = otherProps.children as React.ReactNode;
         const dynamicField: LinkField | LinkFieldValue = field;
         const isEmptyField = isFieldValueEmpty(dynamicField);

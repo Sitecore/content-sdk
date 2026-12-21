@@ -155,7 +155,7 @@ export const DesignLibrary = withLoadImportMap(({ loadImportMap }: DesignLibrary
       cancelled = true;
       unsubscribe && unsubscribe();
     };
-  }, [isVariantGeneration, uid]);
+  }, [isVariantGeneration, uid, isDesignLibrary, loadImportMap, propsState]);
 
   return (
     <main>
