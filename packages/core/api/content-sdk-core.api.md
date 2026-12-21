@@ -391,9 +391,6 @@ export type EditingOptions = {
     site?: string;
 };
 
-// @internal
-export function getOmittedJavascriptUrlMessage(url: string): string;
-
 // @public
 export type EditingPreviewData = {
     site: string;
@@ -717,6 +714,9 @@ export function getImportMapInfo(importMap: ImportEntry[]): ImportEntryInfo[];
 // @public
 export function getLocaleRewrite(pathname: string, locale: string): string;
 
+// @internal
+export function getOmittedJavascriptUrlMessage(url: string): string;
+
 // @public
 export function getPersonalizedRewrite(pathname: string, variantIds: string[]): string;
 
@@ -840,7 +840,7 @@ export const isEditorActive: () => boolean;
 // @public
 export function isFieldValueEmpty(field: GenericFieldValue | Partial<Field> | null | undefined): field is null | undefined;
 
-// @public
+// @internal
 export function isJavascriptUrl(url: string): boolean;
 
 // @public
@@ -883,6 +883,7 @@ export class LayoutService extends SitecoreServiceBase {
     constructor(serviceConfig: LayoutServiceConfig);
     fetchLayoutData(itemPath: string, routeOptions: RouteOptions, fetchOptions?: FetchOptions): Promise<LayoutServiceData>;
     protected getLayoutQuery(itemPath: string, site: string, language?: string): string;
+    protected getLayoutQueryVariables(itemPath: string, site: string, language?: string): Record<string, string>;
     // (undocumented)
     serviceConfig: LayoutServiceConfig;
 }
@@ -1005,9 +1006,7 @@ export class NativeDataFetcher {
     // (undocumented)
     protected config: NativeDataFetcherConfig;
     delete<T>(url: string, options?: RequestInit): Promise<NativeDataFetcherResponse<T>>;
-    protected extractDebugHeaders(incomingHeaders?: HeadersInit): {
-        [key: string]: string | string[];
-    };
+    protected extractDebugHeaders(incomingHeaders?: HeadersInit): Record<string, string | string[]>;
     fetch<T>(url: string, options?: RequestInit): Promise<NativeDataFetcherResponse<T>>;
     get<T>(url: string, options?: RequestInit): Promise<NativeDataFetcherResponse<T>>;
     protected getRequestInit(init?: RequestInit): RequestInit;
@@ -1039,6 +1038,15 @@ export function normalizePersonalizedRewrite(pathname: string): string;
 
 // @public
 export function normalizeSiteRewrite(pathname: string): string;
+
+// @internal
+export function omitJavascriptUrls(html: string): OmitJavascriptUrlsResult;
+
+// @internal
+export type OmitJavascriptUrlsResult = {
+    html: string;
+    omittedUrls: string[];
+};
 
 // @public
 export type Page = {
@@ -1119,15 +1127,6 @@ export type PersonalizeServiceConfig = CacheOptions & {
     clientFactory: GraphQLRequestClientFactory;
 };
 
-// @internal
-export function omitJavascriptUrls(html: string): OmitJavascriptUrlsResult;
-
-// @internal
-export type OmitJavascriptUrlsResult = {
-    html: string;
-    omittedUrls: string[];
-};
-
 // @public
 export interface PlaceholderData {
     // (undocumented)
@@ -1160,6 +1159,12 @@ export const PREVIEW_KEY = "sc_preview";
 
 // @internal
 export const QUERY_PARAM_EDITING_SECRET = "secret";
+
+// @internal
+export const REDACTED_HEADER_VALUE = "[redacted]";
+
+// @internal
+export const redactSensitiveHeaders: (headers: Record<string, string | string[]>) => Record<string, string | string[]>;
 
 // @public
 export const REDIRECT_TYPE_301 = "REDIRECT_301";

@@ -22,7 +22,6 @@ import { ErrorPage } from '@sitecore-content-sdk/core/client';
 import * as FEAAS from '@sitecore-feaas/clientside/react';
 import { Field } from '@sitecore-content-sdk/core/layout';
 import { FieldMetadata } from '@sitecore-content-sdk/core/layout';
-import { GeneratedComponentData } from '@sitecore-content-sdk/core/codegen';
 import { GenericFieldValue } from '@sitecore-content-sdk/core/layout';
 import { getChildPlaceholder } from '@sitecore-content-sdk/core/layout';
 import { getContentStylesheetLink } from '@sitecore-content-sdk/core/layout';
