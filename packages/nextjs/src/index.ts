@@ -119,6 +119,8 @@ export {
   BYOCServerWrapper,
 } from '@sitecore-content-sdk/react';
 export { FEaaSWrapper };
+export { FEaaSCacheComponentsServerWrapper } from './components/FEaaSCacheComponentsServerWrapper';
+export { BYOCCacheComponentsServerWrapper } from './components/BYOCCacheComponentsServerWrapper';
 export { BYOCWrapper };
 
 export {
@@ -146,6 +148,9 @@ export {
   BYOCComponentParams,
   BYOCComponent,
   BYOCComponentProps,
+  BYOCServerWrapperProps,
+  fetchBYOCComponentServerProps,
+  hasBYOCDataSourceRequest,
   getDesignLibraryStylesheetLinks,
   JsonLdSchema,
   JsonLdSchemaProps,
@@ -175,6 +180,9 @@ export {
   AppPlaceholder,
   AppPlaceholderProps,
   renderEmptyPlaceholder,
+  withVariants,
+  WithVariantsProps,
+  VariantsModule,
 } from '@sitecore-content-sdk/react';
 
 export { initContentSdk } from '@sitecore-content-sdk/core';
@@ -195,10 +203,14 @@ export {
 // (`getSitecorePage`, `getSitecoreErrorPage`, `getSitecoreDictionary`) and the `createSitecoreRevalidateRouteHandler`
 // already cover the end-to-end Sitecore tag flow. Lower-level tag builders and webhook-body parsers remain
 // internal so callers don't hand-build Sitecore cache tag strings or duplicate the route handler's logic.
+// buildSitecoreItemCacheTag is added as an exception, since it is common to perform GraphQL for additional Sitecore data
+// and wanting it to revalidate on publish.
 export {
   buildSitecoreDictionaryCacheTag,
   type BuildSitecoreDictionaryCacheTagParams,
-} from './cache/sitecore-cache-tags';
+  buildSitecoreItemCacheTag,
+  type BuildSitecoreItemCacheTagParams,
+} from '@sitecore-content-sdk/content/cache';
 
 export {
   collectSitecorePageCacheTags,

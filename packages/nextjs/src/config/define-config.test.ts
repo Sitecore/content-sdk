@@ -357,6 +357,26 @@ describe('defineConfig', () => {
         }
       });
 
+      it('query resolution should default to enabled', () => {
+        defineConfigModule.defineConfig(defaultConfig());
+        const resultConfig = defineConfigCoreStub.getCalls()[0].args[0];
+        expect(resultConfig.multisite?.useQueryResolution).to.be.a('function');
+        if (resultConfig.multisite?.useQueryResolution) {
+          expect(resultConfig.multisite.useQueryResolution()).to.be.true;
+        }
+      });
+
+      it('it should be able to override query resolution function', () => {
+        defineConfigModule.defineConfig({
+          ...defaultConfig(),
+          multisite: { useQueryResolution: () => false },
+        });
+        const resultConfig = defineConfigCoreStub.getCalls()[0].args[0];
+        if (resultConfig.multisite?.useQueryResolution) {
+          expect(resultConfig.multisite.useQueryResolution()).to.be.false;
+        }
+      });
+
       it('it should be able to override cookie resolution function', () => {
         defineConfigModule.defineConfig({
           ...defaultConfig(),

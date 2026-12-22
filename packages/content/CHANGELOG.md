@@ -1,5 +1,47 @@
 # @sitecore-content-sdk/content
 
+## 2.4.1
+
+### Patch Changes
+
+- Apply stricter origin verifications for Design Library messages, limiting them to frame parent only. ([64a292f](https://github.com/sitecore/content-sdk/commit/64a292ff6cc33bcaa7a73fc54ec9b97e8ac8872a))
+- Harden editing secret handling. An invalid editing secret no longer writes the sent or expected secret to debug logs. The message now points to the `SITECORE_EDITING_SECRET` environment variable on the editing host. The editing secret query parameter is also redacted from the request details logged when an editing render, FEAAS render, config or experimental features request starts. Editing and revalidate secrets are now compared in constant time (`crypto.timingSafeEqual`) to prevent timing attacks. ([ae8b737](https://github.com/sitecore/content-sdk/commit/ae8b73708863333e12f96bcac409715a63f7815b))
+- `LayoutService` now passes `site`, `routePath` and `language` to the layout query as GraphQL variables, so a route path from the request URL can no longer change the query. URLs with characters such as `"`, `\` or line breaks now resolve to a not-found page instead of an HTTP 500. A custom `layout.formatLayoutQuery` now gets its values escaped for use inside a double-quoted GraphQL string. ([00bd8ba](https://github.com/sitecore/content-sdk/commit/00bd8ba9ea8ecd0ce980d235e0b6e0f7f1da8028))
+- URL-encode the form ID in `getEdgeProxyFormsUrl` so a `FormId` containing `/`, `?` or `#` can no longer change the Edge Forms request path or query. Empty or dot-only form IDs (`.`, `..`) are rejected. ([0089797](https://github.com/sitecore/content-sdk/commit/0089797776b3993256423287e3b789d0c933f12d))
+
+## 2.4.0
+
+### Minor Changes
+
+- [angular] Metadata, Open Graph and Schema.org & JSON-LD Support ([c7801c3](https://github.com/sitecore/content-sdk/commit/c7801c33fe661bb4b9b6f414c72a29794de8b26a))
+
+  - `@sitecore-content-sdk/content`: `resolvePageMetadataFields` (with `PageMetadataRouteFields` / `ResolvedPageMetadataFields`) moved from `@sitecore-content-sdk/nextjs` to `@sitecore-content-sdk/content/layout`, so every framework shares the same field-to-tag rules. `@sitecore-content-sdk/nextjs` keeps re-exporting `PageMetadataRouteFields`.
+  - `@sitecore-content-sdk/angular`: added `PageMetadataService` + `<sc-page-meta-tags [route]>` (`<title>`, metadata and Open Graph `<meta>` tags via Angular's `Title`/`Meta` services) and `JsonLdSchemaService` + `<sc-json-ld-schema [page]>` (a single `<script type="application/ld+json">` in `<head>`, normal mode only). Re-exported the `PageMetadataFields`, `MetadataFields`, `OpenGraphFields`, `OpenGraphImageField(Value)` and `PageMetadataRouteFields` types.
+  - Angular template: `LayoutComponent` renders both components; `RouteFields` extends `PageMetadataFields`.
+
+- Avoid throwing errors in scClient calls when context ID in browser is missing. ([5184ea7](https://github.com/sitecore/content-sdk/commit/5184ea7a4b946180169da0d19c7f8f7d61b0c8ec))
+  - Replaces the GraphQL client used by scClient with no-op fallback in browser context, when public content ID is missing, preventing `getPage()`, `getDictionary()` and other GraphQL-bound method from throwing.
+  - Adds a guard into `getHeadLinks()` call to return empty results when client context ID is missing, instead of throwing an error.
+  - Client Context ID becomes required for rendering head links.
+- Apply `rewriteMediaUrls` to `SitecoreClient.getData` results so custom Experience Edge hostnames are rewritten in component GraphQL data. ([5509bcd](https://github.com/sitecore/content-sdk/commit/5509bcddfb4134f289ce04760ee3a119d66b3d04))
+- Schema.org & JSON-LD Support ([b858df1](https://github.com/sitecore/content-sdk/commit/b858df1f6f27c4f7a00a2d33c81c5e5233790233))
+
+### Patch Changes
+
+- Send the Sitecore Context ID for Forms in the `x-sitecore-contextid` header instead of the query string, and use the public/client context ID for stylesheet `<link>` URLs so the server context ID is not rendered in page markup. ([a8a17de](https://github.com/sitecore/content-sdk/commit/a8a17de670f6378fa21e08a9c76841c041afb7fd))
+- Silence import-map codegen warnings for non-JS asset imports such as SCSS modules, SVGs, and images. Unresolved JavaScript and TypeScript modules still warn. ([08d0014](https://github.com/sitecore/content-sdk/commit/08d0014b541d19ec57e8f671e786634f43eef2e8))
+
+## 2.3.1
+
+### Patch Changes
+
+- Fixed `next dev --webpack` / `next build --webpack` failing with `UnhandledSchemeError` for ([153a804](https://github.com/sitecore/content-sdk/commit/153a804dcbabe3b52165f62332fb6d61d99b1ffe))
+  `node:events` when the generated `.sitecore/import-map.ts` imported `combineImportEntries`.
+
+  `content/tools` stays the browser-safe entry for that helper. Pure component-map helpers now live
+  apart from `glob`, and the Node-only `prepareComponentsForMap` / `buildComponentMapContent`
+  helpers (which depend on `path`) are exported from `content/node-tools`.
+
 ## 2.3.0
 
 ### Minor Changes

@@ -6,6 +6,14 @@ import Layout from 'src/Layout';
 import Providers from 'src/Providers';
 
 export default async function NotFound() {
+  let content = (
+    <div style={{ padding: 10 }}>
+      <h1>Page not found</h1>
+      <p>This page does not exist.</p>
+      <Link href="/">Go to the Home page</Link>
+    </div>
+  );
+
   if (scConfig.defaultSite) {
     const page = await getSitecoreErrorPage({
       site: scConfig.defaultSite,
@@ -14,7 +22,7 @@ export default async function NotFound() {
     });
 
     if (page) {
-      return (
+      content = (
         <Providers page={page}>
           <Layout page={page} />
         </Providers>
@@ -22,11 +30,10 @@ export default async function NotFound() {
     }
   }
 
+  // Unmatched URLs are not wrapped by `[site]/[locale]/layout.tsx`.
   return (
-    <div style={{ padding: 10 }}>
-      <h1>Page not found</h1>
-      <p>This page does not exist.</p>
-      <Link href="/">Go to the Home page</Link>
-    </div>
+    <html lang={scConfig.defaultLanguage}>
+      <body>{content}</body>
+    </html>
   );
 }

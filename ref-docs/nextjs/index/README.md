@@ -84,8 +84,10 @@
 
 - [AppPlaceholderProps](type-aliases/AppPlaceholderProps.md)
 - [BuildSitecoreDictionaryCacheTagParams](type-aliases/BuildSitecoreDictionaryCacheTagParams.md)
+- [BuildSitecoreItemCacheTagParams](type-aliases/BuildSitecoreItemCacheTagParams.md)
 - [BYOCComponentParams](type-aliases/BYOCComponentParams.md)
 - [BYOCComponentProps](type-aliases/BYOCComponentProps.md)
+- [BYOCServerWrapperProps](type-aliases/BYOCServerWrapperProps.md)
 - [CachedPageParams](type-aliases/CachedPageParams.md)
 - [CollectSitecorePageCacheTagsParams](type-aliases/CollectSitecorePageCacheTagsParams.md)
 - [ComponentMap](type-aliases/ComponentMap.md)
@@ -118,6 +120,8 @@
 - [SiteInfoServiceConfig](type-aliases/SiteInfoServiceConfig.md)
 - [SitemapXmlServiceConfig](type-aliases/SitemapXmlServiceConfig.md)
 - [StaticPath](type-aliases/StaticPath.md)
+- [VariantsModule](type-aliases/VariantsModule.md)
+- [WithVariantsProps](type-aliases/WithVariantsProps.md)
 
 ## Variables
 
@@ -157,14 +161,19 @@
 - [withAppPlaceholder](variables/withAppPlaceholder.md)
 - [withEditorChromes](variables/withEditorChromes.md)
 - [withPlaceholder](variables/withPlaceholder.md)
+- [withVariants](variables/withVariants.md)
 
 ## Functions
 
 - [analyticsProxyAdapter](functions/analyticsProxyAdapter.md)
 - [buildSitecoreDictionaryCacheTag](functions/buildSitecoreDictionaryCacheTag.md)
+- [buildSitecoreItemCacheTag](functions/buildSitecoreItemCacheTag.md)
+- [BYOCCacheComponentsServerWrapper](functions/BYOCCacheComponentsServerWrapper.md)
 - [collectSitecorePageCacheTags](functions/collectSitecorePageCacheTags.md)
 - [ComponentPropsContext](functions/ComponentPropsContext.md)
 - [DesignLibraryApp](functions/DesignLibraryApp.md)
+- [FEaaSCacheComponentsServerWrapper](functions/FEaaSCacheComponentsServerWrapper.md)
+- [fetchBYOCComponentServerProps](functions/fetchBYOCComponentServerProps.md)
 - [fetchFEaaSComponentServerProps](functions/fetchFEaaSComponentServerProps.md)
 - [getCachedPageParams](functions/getCachedPageParams.md)
 - [getChildPlaceholder](functions/getChildPlaceholder.md)
@@ -176,6 +185,7 @@
 - [getPersonalizedRewriteData](functions/getPersonalizedRewriteData.md)
 - [getSiteRewrite](functions/getSiteRewrite.md)
 - [getSiteRewriteData](functions/getSiteRewriteData.md)
+- [hasBYOCDataSourceRequest](functions/hasBYOCDataSourceRequest.md)
 - [initContentSdk](functions/initContentSdk.md)
 - [normalizePersonalizedRewrite](functions/normalizePersonalizedRewrite.md)
 - [normalizeSiteRewrite](functions/normalizeSiteRewrite.md)

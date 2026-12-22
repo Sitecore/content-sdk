@@ -49,6 +49,16 @@ export const getEditingSecret = (): string => {
 };
 
 /**
+ * Reads the raw configured editing secret without throwing.
+ * Empty and whitespace-only values are treated as unset.
+ * @returns The trimmed `SITECORE_EDITING_SECRET` value, or an empty string when unset.
+ * @internal
+ */
+export const getConfiguredEditingSecret = (): string => {
+  return (process.env.SITECORE_EDITING_SECRET || '').trim();
+};
+
+/**
  * Extracts the path from the Next.js context parameters.
  * @param {GetStaticPropsContext | GetServerSidePropsContext} context - The Next.js context parameters.
  * @returns The extracted path.

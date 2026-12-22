@@ -15,6 +15,8 @@ import { EditingRenderMiddleware, EditingNextApiRequest } from './editing-render
 import { spy } from 'sinon';
 import sinonChai from 'sinon-chai';
 import sinon from 'sinon';
+import debug from '../debug';
+import { expectSecretsNotLogged } from '../tests/debug-output';
 import {
   EDITING_PARAMS_HEADER,
   QUERY_PARAM_VERCEL_PROTECTION_BYPASS,
@@ -160,6 +162,52 @@ describe('EditingRenderMiddleware', () => {
     expect(res.status).to.have.been.calledOnce;
     expect(res.status).to.have.been.calledWith(401);
     expect(res.json).to.have.been.calledOnce;
+  });
+
+  it('should not log the sent or expected secret for an invalid secret', async () => {
+    const debugStub = sinon.stub(debug, 'editing');
+    try {
+      const sentSecret = 'sent-secret-should-not-be-logged';
+      const res = mockResponse();
+
+      const handler = new EditingRenderMiddleware().getHandler();
+      await handler(mockRequest({ query: { [QUERY_PARAM_EDITING_SECRET]: sentSecret } }), res);
+
+      expect(res.status).to.have.been.calledWith(401);
+      expectSecretsNotLogged(debugStub, [sentSecret, secret]);
+    } finally {
+      debugStub.restore();
+    }
+  });
+
+  it('should not log the secret for a valid request', async () => {
+    const debugStub = sinon.stub(debug, 'editing');
+    try {
+      const res = mockResponse();
+
+      const middleware = new EditingRenderMiddleware();
+      sinon
+        .stub(middleware['dataFetcher'], 'get')
+        .resolves({ status: 200, statusText: 'success', data: '<div>some html</div>' });
+      await middleware.getHandler()(
+        mockRequest({
+          query: {
+            mode: 'edit',
+            route: '/styleguide',
+            sc_itemid: '{11111111-1111-1111-1111-111111111111}',
+            sc_lang: 'en',
+            sc_site: 'website',
+            secret,
+          } as EditingRenderQueryParams,
+        }),
+        res
+      );
+
+      expect(res.status).to.have.been.calledWith(200);
+      expectSecretsNotLogged(debugStub, [secret]);
+    } finally {
+      debugStub.restore();
+    }
   });
 
   it('should stop request and return 401 when CORS match is not met', async () => {
@@ -371,6 +419,58 @@ describe('EditingRenderMiddleware', () => {
     expect(res.json).to.have.been.calledWith({
       html: '<html><body>Missing required query parameters: sc_itemid, sc_lang, route, mode</body></html>',
     });
+  });
+
+  it('should respond with 400 for an absolute route', async () => {
+    const absoluteRoutes = [
+      'https://evil.example/path',
+      'http://evil.example',
+      '//evil.example/path',
+      '///evil.example',
+      'javascript:alert(1)',
+    ];
+
+    for (const route of absoluteRoutes) {
+      const req = mockRequest({ query: { ...query, route } });
+      const res = mockResponse();
+      const middleware = new EditingRenderMiddleware();
+      const fetcherGetStub = sinon
+        .stub(middleware['dataFetcher'], 'get')
+        .resolves({ status: 200, statusText: 'success', data: '<div>some html</div>' });
+
+      try {
+        await middleware.getHandler()(req, res);
+
+        expect(res.status, route).to.have.been.calledWith(400);
+        expect(res.json, route).to.have.been.calledWith({
+          html: '<html><body>Invalid route. Only relative paths are allowed.</body></html>',
+        });
+        expect(fetcherGetStub, route).to.not.have.been.called;
+        expect(res.setPreviewData, route).to.not.have.been.called;
+      } finally {
+        fetcherGetStub.restore();
+      }
+    }
+  });
+
+  it('should respond with 400 when resolvePageUrl returns a non-relative route', async () => {
+    const req = mockRequest({ query });
+    const res = mockResponse();
+    const middleware = new EditingRenderMiddleware({
+      resolvePageUrl: () => 'https://evil.example/path',
+    });
+    const fetcherGetStub = sinon
+      .stub(middleware['dataFetcher'], 'get')
+      .resolves({ status: 200, statusText: 'success', data: '<div>some html</div>' });
+
+    try {
+      await middleware.getHandler()(req, res);
+
+      expect(res.status).to.have.been.calledWith(400);
+      expect(fetcherGetStub).to.not.have.been.called;
+    } finally {
+      fetcherGetStub.restore();
+    }
   });
 
   it('should set allowed origins when multiple allowed origins are provided in env variable', async () => {

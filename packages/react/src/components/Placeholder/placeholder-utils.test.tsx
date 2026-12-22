@@ -504,6 +504,274 @@ describe('placeholder-utils', () => {
       expect(result?.dynamic).to.be.true;
     });
 
+    it('should mark returned component dynamic when it is an App Router lazy component', () => {
+      const lazyComponent = Object.assign(() => <div>Lazy</div>, {
+        displayName: 'LoadableComponent',
+      });
+      componentMap.set('TestComponent', lazyComponent);
+
+      const rendering: ComponentRendering = {
+        componentName: 'TestComponent',
+        uid: 'test-uid',
+      };
+
+      const result = getComponentForRendering(rendering, 'test-placeholder', componentMap);
+
+      expect(result?.component).to.equal(lazyComponent);
+      expect(result?.dynamic).to.be.true;
+    });
+
+    describe('variant of a dynamic component', () => {
+      // shapes of components returned by next/dynamic
+      const createPagesLazy = () =>
+        Object.assign(() => <div>Lazy</div>, { render: { preload: () => {} } });
+      const createAppLazy = () =>
+        Object.assign(() => <div>Lazy</div>, { displayName: 'LoadableComponent' });
+      const variantRendering: ComponentRendering = {
+        componentName: 'TestComponent',
+        uid: 'test-uid',
+        params: {
+          FieldNames: 'CustomVariant',
+        },
+      };
+
+      [
+        { name: 'Pages Router', createLazy: createPagesLazy },
+        { name: 'App Router', createLazy: createAppLazy },
+      ].forEach(({ name, createLazy }) => {
+        it(`should pass the variant request to the ${name} dynamic component`, () => {
+          const lazyComponent = createLazy();
+          componentMap.set('TestComponent', lazyComponent);
+
+          const result = getComponentForRendering(
+            variantRendering,
+            'test-placeholder',
+            componentMap
+          );
+
+          expect(result?.component).to.equal(lazyComponent);
+          expect(result?.dynamic).to.be.true;
+          expect(result?.isEmpty).to.be.false;
+          expect(consoleErrorStub.called).to.be.false;
+        });
+
+        it(`should not fall back to the ${name} dynamic Default export of a module entry`, () => {
+          const lazyComponent = createLazy();
+          componentMap.set('TestComponent', { Default: lazyComponent, componentType: 'client' });
+
+          const result = getComponentForRendering(
+            variantRendering,
+            'test-placeholder',
+            componentMap
+          );
+
+          expect(result?.component).to.equal(MissingComponent);
+          expect(result?.isEmpty).to.be.true;
+          expect(consoleErrorStub.calledOnce).to.be.true;
+        });
+
+        it(`should render the explicitly registered ${name} dynamic variant of a module entry`, () => {
+          const LazyDefault = createLazy();
+          const LazyVariant = createLazy();
+          componentMap.set('TestComponent', {
+            Default: LazyDefault,
+            CustomVariant: LazyVariant,
+            dynamicModule: () => Promise.resolve({}),
+          });
+
+          const result = getComponentForRendering(
+            variantRendering,
+            'test-placeholder',
+            componentMap
+          );
+
+          expect(result?.component).to.equal(LazyVariant);
+          expect(result?.dynamic).to.be.true;
+        });
+      });
+
+      it('should return missing component for an unknown variant of a per-variant dynamic module entry', () => {
+        // e.g. { Default: dynamic(() => import(...).then(m => m.Default)), One: dynamic(...) }
+        componentMap.set('TestComponent', {
+          Default: createPagesLazy(),
+          One: createPagesLazy(),
+        });
+
+        const result = getComponentForRendering(
+          { ...variantRendering, params: { FieldNames: 'Four' } },
+          'test-placeholder',
+          componentMap
+        );
+
+        expect(result?.component).to.equal(MissingComponent);
+        expect(consoleErrorStub.calledOnce).to.be.true;
+      });
+
+      it('should prefer an explicitly registered variant over the dynamic component', () => {
+        const CustomExport = () => <div>Custom Export</div>;
+        componentMap.set('TestComponent', {
+          Default: createPagesLazy(),
+          CustomVariant: CustomExport,
+        });
+
+        const result = getComponentForRendering(
+          variantRendering,
+          'test-placeholder',
+          componentMap
+        );
+
+        expect(result?.component).to.equal(CustomExport);
+        expect(result?.dynamic).to.be.false;
+      });
+
+      it('should return missing component for unknown variant of a module entry', () => {
+        componentMap.set('TestComponent', { Default: TestComponent });
+
+        const result = getComponentForRendering(
+          variantRendering,
+          'test-placeholder',
+          componentMap
+        );
+
+        expect(result?.component).to.equal(MissingComponent);
+        expect(result?.isEmpty).to.be.true;
+        expect(consoleErrorStub.calledOnce).to.be.true;
+      });
+    });
+
+    describe('variant of a single component entry', () => {
+      const variantRendering = (fieldNames: string): ComponentRendering => ({
+        componentName: 'TestComponent',
+        uid: 'test-uid',
+        params: { FieldNames: fieldNames },
+      });
+
+      it('should pass the variant request to a plain function component', () => {
+        // e.g. Pages Router dynamic(..., { ssr: false }) returns a plain function on the server
+        const PlainComponent = () => <div>Plain</div>;
+        componentMap.set('TestComponent', PlainComponent);
+
+        const result = getComponentForRendering(
+          variantRendering('CustomVariant'),
+          'test-placeholder',
+          componentMap
+        );
+
+        expect(result?.component).to.equal(PlainComponent);
+        expect(result?.isEmpty).to.be.false;
+        expect(result?.dynamic).to.be.false;
+        expect(consoleErrorStub.called).to.be.false;
+      });
+
+      it('should pass the variant request to a forwardRef component', () => {
+        const ForwardRefComponent = React.forwardRef<HTMLDivElement>((_props, ref) => (
+          <div ref={ref}>Forward ref</div>
+        ));
+        componentMap.set('TestComponent', ForwardRefComponent);
+
+        const result = getComponentForRendering(
+          variantRendering('CustomVariant'),
+          'test-placeholder',
+          componentMap
+        );
+
+        expect(result?.component).to.equal(ForwardRefComponent);
+        expect(result?.isEmpty).to.be.false;
+      });
+
+      it('should pass the variant request to a memo component', () => {
+        const MemoComponent = React.memo(() => <div>Memo</div>);
+        componentMap.set('TestComponent', MemoComponent);
+
+        const result = getComponentForRendering(
+          variantRendering('CustomVariant'),
+          'test-placeholder',
+          componentMap
+        );
+
+        expect(result?.component).to.equal(MemoComponent);
+      });
+
+      it('should not read component properties as variants', () => {
+        // forwardRef objects have a "render" property, functions have "name", "length", etc.
+        const ForwardRefComponent = React.forwardRef<HTMLDivElement>((_props, ref) => (
+          <div ref={ref}>Forward ref</div>
+        ));
+        const PlainComponent = () => <div>Plain</div>;
+
+        componentMap.set('ForwardRef', ForwardRefComponent);
+        componentMap.set('Plain', PlainComponent);
+
+        expect(
+          getComponentForRendering(
+            { ...variantRendering('render'), componentName: 'ForwardRef' },
+            'test-placeholder',
+            componentMap
+          )?.component
+        ).to.equal(ForwardRefComponent);
+        expect(
+          getComponentForRendering(
+            { ...variantRendering('name'), componentName: 'Plain' },
+            'test-placeholder',
+            componentMap
+          )?.component
+        ).to.equal(PlainComponent);
+      });
+
+      [
+        {
+          name: 'Pages Router',
+          create: () => Object.assign(() => <div>Lazy</div>, { render: { preload: () => {} } }),
+        },
+        {
+          name: 'App Router',
+          create: () => Object.assign(() => <div>Lazy</div>, { displayName: 'LoadableComponent' }),
+        },
+        {
+          name: 'Object.assign with dynamicModule',
+          create: () =>
+            Object.assign(() => <div>Lazy</div>, {
+              render: { preload: () => {} },
+              dynamicModule: () => Promise.resolve({}),
+            }),
+        },
+      ].forEach(({ name, create }) => {
+        it(`should render a ${name} dynamic() single entry itself when Default variant is requested`, () => {
+          const lazyComponent = create();
+          componentMap.set('TestComponent', lazyComponent);
+
+          ['Default', undefined].forEach((fieldNames) => {
+            const result = getComponentForRendering(
+              {
+                componentName: 'TestComponent',
+                uid: 'test-uid',
+                params: fieldNames ? { FieldNames: fieldNames } : {},
+              },
+              'test-placeholder',
+              componentMap
+            );
+
+            expect(result?.component).to.equal(lazyComponent);
+            expect(result?.isEmpty).to.be.false;
+          });
+          expect(consoleErrorStub.called).to.be.false;
+        });
+      });
+
+      it('should keep the default resolution for a single component when no variant is requested', () => {
+        const PlainComponent = () => <div>Plain</div>;
+        componentMap.set('TestComponent', PlainComponent);
+
+        const result = getComponentForRendering(
+          variantRendering('Default'),
+          'test-placeholder',
+          componentMap
+        );
+
+        expect(result?.component).to.equal(PlainComponent);
+      });
+    });
+
     it('should return fallback implementation for FEaaSComponent', () => {
       // Add a dummy entry so componentMap is not empty
       componentMap.set('DummyComponent', () => <div>Dummy</div>);

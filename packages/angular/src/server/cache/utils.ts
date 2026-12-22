@@ -1,3 +1,4 @@
+import { sanitizeSitecoreCacheTagSegment } from '@sitecore-content-sdk/content/cache';
 import {
   LoaderCacheConfig,
   LoaderCacheReadResult,
@@ -41,7 +42,7 @@ export function urlToPathKey(url: string, locale?: string): string {
   if (segments.length === 0) {
     return '_';
   }
-  return segments.map((segment) => sanitizeSitecoreCacheSegment(segment)).join('/');
+  return segments.map((segment) => sanitizeSitecoreCacheTagSegment(segment)).join('/');
 }
 
 /**
@@ -121,46 +122,4 @@ export function evaluateCacheRead(
     return { kind: 'stale', value: entry.value, cacheKey };
   }
   return { kind: 'hit', value: entry.value, cacheKey };
-}
-
-/**
- * Sanitizes a segment for Sitecore cache keys and tags (lowercase, separators → `_`).
- * @param {string} value - Raw segment from site, locale, path, or loader id.
- * @returns {string} Sanitized segment safe for keys and tags.
- * @internal
- */
-export function sanitizeSitecoreCacheSegment(value: string): string {
-  return value
-    .trim()
-    .toLowerCase()
-    .replace(/[/:\s]+/g, '_');
-}
-
-/**
- * Normalizes a Sitecore item GUID for cache keys/tags.
- * Lowercases, strips braces, and canonicalizes 32-character hex GUIDs to hyphenated form
- * so layout-service ids (`{guid}`) and Experience Edge identifiers (`GUID` without hyphens)
- * produce the same `sc:item:` tag.
- * @param {string} itemId - Raw Sitecore item id or GUID.
- * @returns {string} Normalized id segment.
- * @internal
- */
-export function normalizeSitecoreItemIdForCacheKey(itemId: string): string {
-  const cleaned = itemId.trim().toLowerCase().replace(/[{}]/g, '');
-  const hex = cleaned.replace(/-/g, '');
-  if (/^[0-9a-f]{32}$/.test(hex)) {
-    return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
-  }
-  return cleaned;
-}
-
-/**
- * Deduplicates strings while preserving first-seen order.
- * @param {string[]} values - Tag or key candidates.
- * @returns {string[]} Deduplicated list.
- * @internal
- */
-export function dedupeCacheStrings(values: string[]): string[] {
-  const dedupedSet = new Set<string>(values);
-  return Array.from(dedupedSet);
 }

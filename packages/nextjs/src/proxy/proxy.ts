@@ -5,6 +5,7 @@ import {
   getHostnameFromHostHeader,
 } from '@sitecore-content-sdk/content/site';
 import { GraphQLRequestClientFactory } from '@sitecore-content-sdk/core';
+import { redactSensitiveHeaders } from '@sitecore-content-sdk/core/tools';
 import { NextRequest, NextResponse } from 'next/server';
 import {
   createGraphQLClientFactory,
@@ -153,13 +154,14 @@ export abstract class ProxyBase extends ProxyHandler {
   /**
    * Safely extract all headers for debug logging
    * Necessary to avoid proxy issue https://github.com/vercel/next.js/issues/39765
+   * Values of sensitive headers (e.g. the editing secret) are redacted.
    * @param {Headers} incomingHeaders Incoming headers
    * @returns Object with headers as key/value pairs
    */
   protected extractDebugHeaders(incomingHeaders: Headers) {
     const headers = {} as { [key: string]: string };
     incomingHeaders.forEach((value, key) => (headers[key] = value));
-    return headers;
+    return redactSensitiveHeaders(headers) as { [key: string]: string };
   }
 
   /**
@@ -196,6 +198,18 @@ export abstract class ProxyBase extends ProxyHandler {
     return getHostnameFromHostHeader(
       req.headers.get('x-forwarded-host') || req.headers.get('host') || ''
     );
+  }
+
+  /**
+   * Get requested pathname.
+   * - If response is passed and REWRITE_HEADER_NAME header is set, use it as the pathname
+   * - If response isn't passed or REWRITE_HEADER_NAME header is not set, use the pathname from the request URL
+   * @param {NextRequest} req request
+   * @param {NextResponse} [res] response (optional)
+   * @returns {string} requested pathname
+   */
+  protected getPathname(req: NextRequest, res?: NextResponse): string {
+    return res?.headers.get(REWRITE_HEADER_NAME) || req.nextUrl.pathname;
   }
 
   /**

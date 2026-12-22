@@ -9,7 +9,8 @@ import { gatherAngularCompanionFiles } from './angular-source-utils';
 /**
  * Angular build-time **code extraction** command. Parses `.sitecore/component-map.ts`, resolves
  * every referenced component source file, and POSTs the source (plus `package.json`) to the
- * XM Cloud Edge mesh endpoint. Runs only in a deploy context (see `validateDeployContext`).
+ * XM Cloud Edge mesh endpoint. By default runs only in a detected deploy context (SitecoreAI Deploy,
+ * Vercel, Netlify); use the `enabled` option to run it on other platforms.
  *
  * Reuses the shared extractor in `@sitecore-content-sdk/content`, injecting Angular-specific
  * companion-file gathering ({@link gatherAngularCompanionFiles} — external `templateUrl` /

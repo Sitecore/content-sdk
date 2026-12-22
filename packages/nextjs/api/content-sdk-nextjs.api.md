@@ -8,11 +8,16 @@ import { AnalyticsAdapter } from '@sitecore-content-sdk/analytics-core/internal'
 import { AppPlaceholder } from '@sitecore-content-sdk/react';
 import { AppPlaceholderProps } from '@sitecore-content-sdk/react';
 import { buildExperimentalFeaturesResponse } from '@sitecore-content-sdk/content/experimental';
+import { buildSitecoreDictionaryCacheTag } from '@sitecore-content-sdk/content/cache';
+import { BuildSitecoreDictionaryCacheTagParams } from '@sitecore-content-sdk/content/cache';
+import { buildSitecoreItemCacheTag } from '@sitecore-content-sdk/content/cache';
+import { BuildSitecoreItemCacheTagParams } from '@sitecore-content-sdk/content/cache';
 import { BYOCClientWrapper } from '@sitecore-content-sdk/react';
 import { BYOCComponent } from '@sitecore-content-sdk/react';
 import { BYOCComponentParams } from '@sitecore-content-sdk/react';
 import { BYOCComponentProps } from '@sitecore-content-sdk/react';
 import { BYOCServerWrapper } from '@sitecore-content-sdk/react';
+import { BYOCServerWrapperProps } from '@sitecore-content-sdk/react';
 import { BYOCWrapper as BYOCWrapper_2 } from '@sitecore-content-sdk/react';
 import { CacheClient } from '@sitecore-content-sdk/core';
 import { CacheOptions } from '@sitecore-content-sdk/core';
@@ -61,7 +66,9 @@ import { FEaaSComponent } from '@sitecore-content-sdk/react';
 import { FEaaSComponentParams } from '@sitecore-content-sdk/react';
 import { FEaaSComponentProps } from '@sitecore-content-sdk/react';
 import { FEaaSServerWrapper } from '@sitecore-content-sdk/react';
+import { FEaaSServerWrapperProps } from '@sitecore-content-sdk/react';
 import { FEaaSWrapper as FEaaSWrapper_2 } from '@sitecore-content-sdk/react';
+import { fetchBYOCComponentServerProps } from '@sitecore-content-sdk/react';
 import { fetchFEaaSComponentServerProps } from '@sitecore-content-sdk/react';
 import { FetchOptions } from '@sitecore-content-sdk/content/client';
 import { Field } from '@sitecore-content-sdk/content/layout';
@@ -94,6 +101,7 @@ import { GraphQLRequestClient } from '@sitecore-content-sdk/content/client';
 import { GraphQLRequestClientFactory } from '@sitecore-content-sdk/content/client';
 import { GraphQLRequestClientFactory as GraphQLRequestClientFactory_2 } from '@sitecore-content-sdk/core';
 import { GraphQLRequestClientFactoryConfig } from '@sitecore-content-sdk/content/client';
+import { hasBYOCDataSourceRequest } from '@sitecore-content-sdk/react';
 import { HTMLLink } from '@sitecore-content-sdk/content';
 import { HTMLScript } from '@sitecore-content-sdk/content';
 import { Image as Image_2 } from '@sitecore-content-sdk/react';
@@ -149,7 +157,7 @@ import { OpenGraphImageField } from '@sitecore-content-sdk/react';
 import { OpenGraphImageFieldValue } from '@sitecore-content-sdk/react';
 import { Page } from '@sitecore-content-sdk/content/client';
 import { PageMetadataFields } from '@sitecore-content-sdk/react';
-import type { PageMetadataFields as PageMetadataFields_2 } from '@sitecore-content-sdk/content/layout';
+import type { PageMetadataRouteFields } from '@sitecore-content-sdk/content/layout';
 import { PageMode } from '@sitecore-content-sdk/content/client';
 import { PageOptions } from '@sitecore-content-sdk/content/client';
 import { PersonalizeAdapter } from '@sitecore-content-sdk/personalize/internal';
@@ -189,6 +197,7 @@ import { SitecoreCliConfigInput } from '@sitecore-content-sdk/content/config';
 import { SitecoreClient as SitecoreClient_2 } from '@sitecore-content-sdk/content/client';
 import { SitecoreClientInit } from '@sitecore-content-sdk/content/client';
 import { SitecoreConfig as SitecoreConfig_2 } from '@sitecore-content-sdk/content/config';
+import { SitecoreConfig as SitecoreConfig_3 } from '@sitecore-content-sdk/core';
 import { SitecoreConfigInput as SitecoreConfigInput_2 } from '@sitecore-content-sdk/content/config';
 import { SitecoreProvider } from '@sitecore-content-sdk/react';
 import { SitecoreProviderReactContext } from '@sitecore-content-sdk/react';
@@ -205,6 +214,7 @@ import { StaticPath } from '@sitecore-content-sdk/content';
 import { Text as Text_2 } from '@sitecore-content-sdk/react';
 import { TextField } from '@sitecore-content-sdk/react';
 import { useSitecore } from '@sitecore-content-sdk/react';
+import { VariantsModule } from '@sitecore-content-sdk/react';
 import { withAppPlaceholder } from '@sitecore-content-sdk/react';
 import { withDatasourceCheck } from '@sitecore-content-sdk/react';
 import { withEditorChromes } from '@sitecore-content-sdk/react';
@@ -212,6 +222,8 @@ import { withEmptyFieldEditingComponent } from '@sitecore-content-sdk/react';
 import { withFieldMetadata } from '@sitecore-content-sdk/react';
 import { withPlaceholder } from '@sitecore-content-sdk/react';
 import { withSitecore } from '@sitecore-content-sdk/react';
+import { withVariants } from '@sitecore-content-sdk/react';
+import { WithVariantsProps } from '@sitecore-content-sdk/react';
 import { WriteImportMapArgs } from '@sitecore-content-sdk/content/node-tools';
 
 // @public
@@ -264,14 +276,16 @@ export type BotTrackingProxyConfig = SitecoreConfig_2['api']['edge'] & Omit<Prox
 
 export { buildExperimentalFeaturesResponse }
 
-// @public
-export function buildSitecoreDictionaryCacheTag(params: BuildSitecoreDictionaryCacheTagParams): string;
+export { buildSitecoreDictionaryCacheTag }
+
+export { BuildSitecoreDictionaryCacheTagParams }
+
+export { buildSitecoreItemCacheTag }
+
+export { BuildSitecoreItemCacheTagParams }
 
 // @public
-export type BuildSitecoreDictionaryCacheTagParams = {
-    site: string;
-    locale: string;
-};
+export const BYOCCacheComponentsServerWrapper: (props: BYOCServerWrapperProps) => React_2.JSX.Element;
 
 export { BYOCClientWrapper }
 
@@ -282,6 +296,8 @@ export { BYOCComponentParams }
 export { BYOCComponentProps }
 
 export { BYOCServerWrapper }
+
+export { BYOCServerWrapperProps }
 
 declare namespace BYOCWrapper {
     export {
@@ -456,7 +472,7 @@ export { DefaultRetryStrategy }
 export const defaultServerImportEntries: ImportEntry[];
 
 // @public
-export const defineCliConfig: (cliConfig: SitecoreCliConfigInput) => SitecoreCliConfig;
+export const defineCliConfig: (cliConfig: NextjsCliConfigInput) => SitecoreCliConfig;
 
 // @public
 export const defineConfig: (config?: SitecoreConfigInput) => SitecoreConfig;
@@ -471,7 +487,7 @@ export { DesignLibrary }
 // Warning: (ae-forgotten-export) The symbol "DesingLibraryAppProps" needs to be exported by the entry point api-surface.d.ts
 //
 // @public
-export const DesignLibraryApp: (input: DesingLibraryAppProps) => React_2.JSX.Element | null;
+export const DesignLibraryApp: (props: DesingLibraryAppProps) => Promise<React_2.JSX.Element | null>;
 
 export { DictionaryPhrases }
 
@@ -534,6 +550,9 @@ export { ErrorPagesServiceConfig }
 export { ExperimentalFeatureData }
 
 // @public
+export const experimentalFeaturesCatalog: ExperimentalFeatureData[];
+
+// @public
 export class ExperimentalFeaturesMiddleware {
     getHandler(): (req: NextApiRequest, res: NextApiResponse) => Promise<void>;
 }
@@ -554,6 +573,9 @@ export interface FailedProxyExecution {
     // (undocumented)
     executedSuccessfully: false;
 }
+
+// @public
+export const FEaaSCacheComponentsServerWrapper: (props: FEaaSServerWrapperProps) => React_2.JSX.Element;
 
 export { FEaaSClientWrapper }
 
@@ -586,6 +608,8 @@ declare namespace FEaaSWrapper {
 }
 export { FEaaSWrapper }
 
+export { fetchBYOCComponentServerProps }
+
 export { fetchFEaaSComponentServerProps }
 
 export { Field }
@@ -599,7 +623,7 @@ export { FileField }
 export { Form }
 
 // @public
-export const generateMap: GenerateMapFunction;
+export const generateMap: (input: NextjsGenerateMapArgs) => void;
 
 export { GenerateMapArgs }
 
@@ -675,6 +699,8 @@ export { GraphQLRequestClientFactoryConfig }
 
 // @public
 export const handleEditorFastRefresh: (forceReload?: boolean) => void;
+
+export { hasBYOCDataSourceRequest }
 
 // @public
 export class HealthcheckMiddleware {
@@ -762,6 +788,7 @@ export class LocaleProxy extends ProxyBase {
     protected config: LocaleProxyConfig;
     // (undocumented)
     protected disabled(req: NextRequest, res: NextResponse): boolean | undefined;
+    protected getEditingLanguage(req: NextRequest): string | undefined;
     protected getLocaleFromPath(path: string): string | undefined;
     // (undocumented)
     handle: (req: NextRequest, res: NextResponse, proxiesContext?: ProxiesContext) => Promise<NextResponse>;
@@ -811,10 +838,22 @@ export { NativeDataFetcherResponse }
 export const NextImage: React_2.FC<NextImageProps>;
 
 // @public
+export type NextjsCliConfigInput = Omit<SitecoreCliConfigInput, 'componentMap'> & {
+    componentMap?: NextjsGenerateMapArgs & {
+        generator?: GenerateMapFunction;
+    };
+};
+
+// @public
 export type NextjsContentSdkComponent = ReactContentSdkComponent & {
     getComponentServerProps?: GetComponentServerProps;
     dynamicModule?: () => Promise<ReactContentSdkComponent>;
     componentType?: 'client' | 'server' | 'universal';
+};
+
+// @public
+export type NextjsGenerateMapArgs = GenerateMapArgs & {
+    cacheComponents?: boolean;
 };
 
 export { noopLoadImportMap }
@@ -837,10 +876,7 @@ export { Page }
 
 export { PageMetadataFields }
 
-// @public
-export type PageMetadataRouteFields = PageMetadataFields_2 & {
-    Title?: Field;
-};
+export { PageMetadataRouteFields }
 
 // @public
 export const PageMetaTags: (input: PageMetaTagsProps) => JSX_2.Element;
@@ -950,6 +986,8 @@ export class PreviewProxy extends ProxyBase {
     // (undocumented)
     protected client: SitecoreClient;
     // (undocumented)
+    protected disabled(req: NextRequest): boolean;
+    // (undocumented)
     handle: (req: NextRequest, res: NextResponse, proxiesContext?: ProxiesContext) => Promise<NextResponse>;
     get name(): string;
 }
@@ -982,6 +1020,7 @@ export abstract class ProxyBase extends ProxyHandler_2 {
     protected getHostHeader(req: NextRequest): string;
     protected getLanguage(req: NextRequest, res?: NextResponse): string;
     protected getLanguageFromHeader(res?: NextResponse): string | undefined;
+    protected getPathname(req: NextRequest, res?: NextResponse): string;
     protected getSite(req: NextRequest, res?: NextResponse): SiteInfo;
     protected isAppRouter(res: NextResponse): boolean;
     protected isPrefetch(req: NextRequest): boolean;
@@ -1243,6 +1282,8 @@ export function useComponentProps<ComponentData>(componentUid: string | undefine
 
 export { useSitecore }
 
+export { VariantsModule }
+
 export { withAppPlaceholder }
 
 export { withDatasourceCheck }
@@ -1257,9 +1298,13 @@ export { withPlaceholder }
 
 export { withSitecore }
 
+export { withVariants }
+
+export { WithVariantsProps }
+
 // @public
 export const writeImportMap: (args: WriteImportMapArgs) => (input: {
-    scConfig: SitecoreConfig_2;
+    scConfig: SitecoreConfig_3;
 }) => Promise<void>;
 
 

@@ -57,6 +57,7 @@ export {
 export { mediaApi } from '@sitecore-content-sdk/content/media';
 export { Form } from './components/Form';
 export { ReactContentSdkComponent, ComponentMap, ReactModule } from './components/sharedTypes';
+export { withVariants, WithVariantsProps, VariantsModule } from './components/with-variants';
 export {
   Placeholder,
   PlaceholderProps,
@@ -79,12 +80,15 @@ export {
   BYOCComponentParams,
   BYOCComponentProps,
   fetchBYOCComponentServerProps,
+  hasBYOCDataSourceRequest,
   // leaving original names for backward compatibility
   BYOCWrapper,
   BYOCWrapper as BYOCClientWrapper,
   FEaaSWrapper,
   FEaaSWrapper as FEaaSClientWrapper,
   FEaaSServerWrapper,
+  FEaaSServerWrapperProps,
+  BYOCServerWrapperProps,
   BYOCServerWrapper,
 } from './components/FEaaS';
 export {

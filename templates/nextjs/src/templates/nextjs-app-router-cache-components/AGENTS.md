@@ -24,12 +24,13 @@ npm run type-check   # Run TypeScript compiler
 ```
 src/
   app/                           # Next.js App Router
-    layout.tsx                    # Root layout
-    not-found.tsx                 # Root 404 (uses getSitecoreErrorPage with scConfig defaults)
-    global-error.tsx              # Root 500 (uses client.getErrorPage; Client Component)
+    layout.tsx                    # Pass-through root layout (global CSS only)
+    not-found.tsx                 # Unmatched URL 404 (own <html>; getSitecoreErrorPage with scConfig defaults)
+    global-error.tsx              # Root 500 (own <html>; Client Component; client.getErrorPage + Layout.client)
     [site]/                       # Site segment (multisite)
       layout.tsx                  # Site layout (Bootstrap, draftMode)
       [locale]/                   # Locale segment (i18n)
+        layout.tsx                # <html lang={locale}>
         [[...path]]/
           layout.tsx              # Segment layout: setCachedPageParams({ site, locale }) (SSG-safe)
           page.tsx                # Sitecore page (uses getSitecorePage)
@@ -48,7 +49,7 @@ src/
   i18n/                          # next-intl
     routing.ts                    # locales, defaultLocale, localePrefix
     request.ts                    # getRequestConfig, getSitecoreDictionary per site
-  Layout.tsx, Providers.tsx, Bootstrap.tsx, Scripts.tsx
+  Layout.tsx, Layout.client.tsx, LayoutPlaceholders.tsx, Providers.tsx, Bootstrap.tsx, Scripts.tsx
 proxy.ts                         # Edge middleware (preview, bot-tracking, locale, multisite, redirects, personalize)
 .sitecore/                       # component-map.ts, component-map.client.ts, import-map.*, sites.json, metadata.json
 sitecore.config.ts               # Sitecore config (api, defaultSite, defaultLanguage, dictionary cache off)

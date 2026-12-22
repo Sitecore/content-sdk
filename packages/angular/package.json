@@ -1,6 +1,6 @@
 {
   "name": "@sitecore-content-sdk/angular",
-  "version": "1.0.0",
+  "version": "1.2.0",
   "installConfig": {
     "hoistingLimits": "none"
   },
@@ -9,6 +9,11 @@
   "publishConfig": {
     "access": "public",
     "registry": "https://registry.npmjs.org/"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Sitecore/content-sdk.git",
+    "directory": "packages/angular"
   },
   "files": [
     "dist",
@@ -67,8 +72,8 @@
   "dependencies": {
     "@ngx-translate/core": "^17.0.0",
     "@sitecore-content-sdk/analytics-core": "^2.1.2",
-    "@sitecore-content-sdk/content": "^2.3.0",
-    "@sitecore-content-sdk/core": "^2.1.4",
+    "@sitecore-content-sdk/content": "^2.4.1",
+    "@sitecore-content-sdk/core": "^2.1.5",
     "@sitecore-content-sdk/events": "^2.1.2",
     "@sitecore-content-sdk/personalize": "^2.1.0",
     "tslib": "^2.3.0",
@@ -104,12 +109,17 @@
       "default": "./dist/package.json"
     },
     ".": {
-      "types": "./dist/types/sitecore-content-sdk-angular.d.ts",
+      "types": "./dist/types/sitecore-content-sdk-angular-server.d.ts",
+      "node": "./dist/fesm2022/sitecore-content-sdk-angular-server.mjs",
       "default": "./dist/fesm2022/sitecore-content-sdk-angular.mjs"
     },
     "./config": {
       "types": "./dist/types/sitecore-content-sdk-angular-config.d.ts",
       "default": "./dist/fesm2022/sitecore-content-sdk-angular-config.mjs"
+    },
+    "./server": {
+      "types": "./dist/types/sitecore-content-sdk-angular-server.d.ts",
+      "default": "./dist/fesm2022/sitecore-content-sdk-angular-server.mjs"
     },
     "./codegen": {
       "types": "./dist-node/server/codegen/index.d.ts",
@@ -118,6 +128,14 @@
     "./config-cli": {
       "types": "./dist-node/server/config-cli/index.d.ts",
       "default": "./dist-node/server/config-cli/index.js"
+    },
+    "./experimental": {
+      "types": "./dist-node/server/experimental-features/index.d.ts",
+      "default": "./dist-node/server/experimental-features/index.js"
+    },
+    "./capabilities": {
+      "types": "./dist-node/server/capabilities/index.d.ts",
+      "default": "./dist-node/server/capabilities/index.js"
     },
     "./tools": {
       "types": "./dist-node/server/tools/index.d.ts",

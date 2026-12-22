@@ -30,6 +30,12 @@ export type {
   LinkFieldValue,
   RichTextField,
   TextField,
+  MetadataFields,
+  OpenGraphFields,
+  OpenGraphImageField,
+  OpenGraphImageFieldValue,
+  PageMetadataFields,
+  PageMetadataRouteFields,
 } from '@sitecore-content-sdk/content/layout';
 export {
   isEditorActive,
@@ -130,11 +136,22 @@ export {
   type SitecoreAnalyticsWrapper,
 } from './lib/analytics/sitecore-analytics';
 export { CdpHelper } from '@sitecore-content-sdk/content/personalize';
-export * from './server';
+export {
+  getEditingPreviewData,
+  isDesignLibraryPreviewData,
+  type EditingRenderPreviewData,
+} from './server/editing/get-editing-preview-data';
 
 // ─── Sitecore Context ──────────────────────────────────────────
 export { SitecoreContextService } from './lib/sitecore-context.service';
 export { ScEditingScriptsComponent } from './lib/sc-editing-scripts.component';
+
+export {
+  PageMetadataService,
+  JsonLdSchemaService,
+  ScPageMetaTagsComponent,
+  ScJsonLdSchemaComponent,
+} from './lib/head';
 
 // ─── Design Library ────────────────────────────────────────────
 export {

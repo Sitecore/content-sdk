@@ -46,6 +46,7 @@ const JIRA_ISSUE_TYPE = Object.freeze([
 ]);
 
 (async () => {
+  const dryRun = process.argv.includes('--dry-run');
   if (!process.env.JIRA_WEBHOOK_URL) {
     console.log('Skipped Jira issue creation. The Pull Request was created from fork');
     return;
@@ -87,20 +88,32 @@ const JIRA_ISSUE_TYPE = Object.freeze([
     return;
   }
 
-  try {
-    await fetch(process.env.JIRA_WEBHOOK_URL, {
-      method: 'POST',
-      body: JSON.stringify({
-        fields: {
-          summary: `[Content SDK] ${event.title}`,
-          description: formatDescription(event.body),
-          link: event.html_url,
-          type: jiraIssueType,
-        },
-      }),
-    });
-  } catch (error) {
-    console.log('Error occurred while creating Jira issue', error);
-    process.exit(1);
+  if (dryRun) {
+    console.log('Jira issue creation started...');
+    try {
+      await fetch(process.env.JIRA_WEBHOOK_URL, {
+        method: 'POST',
+        body: JSON.stringify({
+          fields: {
+            summary: `[Content SDK] ${event.title}`,
+            description: formatDescription(event.body),
+            link: event.html_url,
+            type: jiraIssueType,
+          },
+        }),
+      });
+      console.log('Jira issue creation complete.');
+    } catch (error) {
+      console.log('Error occurred while creating Jira issue', error);
+      process.exit(1);
+    }
+  } else {
+    console.log('Dry run: Jira issue creation skipped.');
   }
+  console.log('Event details:', {
+    summary: `[Content SDK] ${event.title}`,
+    description: formatDescription(event.body),
+    link: event.html_url,
+    type: jiraIssueType,
+  });
 })();

@@ -8,12 +8,11 @@
 
 > **validateEvent**(`e`, `eventName`): `boolean`
 
-Defined in: [content/src/editing/design-library.ts:120](https://github.com/Sitecore/content-sdk/blob/ab9e875d0e7b49a2476a9634f4e57b1fe6847d09/packages/content/src/editing/design-library.ts#L120)
+Defined in: [content/src/editing/design-library.ts:151](https://github.com/Sitecore/content-sdk/blob/6afcb43ddaeb5f0df25dc81ae97ffb72c7c9ac3b/packages/content/src/editing/design-library.ts#L151)
 
 **`Internal`**
 
-Validates that a MessageEvent has the expected event name and required data.
-Logs debug information when validation fails due to invalid origin.
+Validates that a MessageEvent has the expected event name, required data and a valid origin.
 
 ## Parameters
 
@@ -26,4 +25,4 @@ Logs debug information when validation fails due to invalid origin.
 
 `boolean`
 
-True if the event has a valid origin, data object, and matching event name; otherwise false.
+True if the event should be processed; otherwise false.

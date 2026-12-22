@@ -49,6 +49,7 @@ describe('define-config', () => {
     expect(config.defaultLanguage).to.equal(mockConfig.defaultLanguage);
     expect(config.multisite.enabled).to.equal(mockConfig.multisite?.enabled);
     expect(config.multisite.useCookieResolution()).to.equal(false);
+    expect(config.multisite.useQueryResolution()).to.equal(true);
 
     // personalize
     expect(config.personalize.enabled).to.equal(mockConfig.personalize?.enabled);

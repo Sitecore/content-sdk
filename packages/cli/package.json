@@ -1,6 +1,6 @@
 {
   "name": "@sitecore-content-sdk/cli",
-  "version": "2.3.0",
+  "version": "2.4.0",
   "description": "Sitecore Content SDK CLI",
   "main": "dist/cjs/cli.js",
   "module": "dist/esm/cli.js",
@@ -21,6 +21,11 @@
   "publishConfig": {
     "access": "public",
     "registry": "https://registry.npmjs.org/"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Sitecore/content-sdk.git",
+    "directory": "packages/cli"
   },
   "scripts": {
     "build": "npm run clean && tsc -p tsconfig.json && tsc -p tsconfig-esm.json",
@@ -47,7 +52,7 @@
     "url": "https://github.com/sitecore/content-sdk/issues"
   },
   "dependencies": {
-    "@sitecore-content-sdk/content": "^2.3.0",
+    "@sitecore-content-sdk/content": "^2.4.0",
     "@sitecore-content-sdk/core": "^2.1.4",
     "chokidar": "^4.0.3",
     "dotenv": "^16.5.0",
@@ -89,6 +94,7 @@
   "files": [
     "dist",
     "types",
-    "/*.d.ts"
+    "capabilities.js",
+    "capabilities.d.ts"
   ]
 }

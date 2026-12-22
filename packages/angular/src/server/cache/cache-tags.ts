@@ -1,97 +1,25 @@
-import type { RouteData } from '@sitecore-content-sdk/content/layout';
 import type { Page } from '@sitecore-content-sdk/content/client';
 import {
-  normalizeSitecoreItemIdForCacheKey,
-  sanitizeSitecoreCacheSegment,
-  dedupeCacheStrings,
-} from './utils';
+  SITECORE_CONTENT_CACHE_TAG_PREFIX,
+  buildSitecoreDictionaryCacheTag,
+  buildSitecoreItemCacheTagFromRouteData,
+  dedupeSitecoreCacheTags,
+  sanitizeSitecoreCacheTagSegment,
+  type BuildSitecoreDictionaryCacheTagParams,
+} from '@sitecore-content-sdk/content/cache';
 import type { CacheKeyDimensions } from './models';
 
 /**
- * Sitecore OSR namespace prefix shared with other frameworks (`sc:`).
- * All loader cache keys and invalidation tags use this prefix.
- * @internal
- */
-export const SITECORE_CONTENT_CACHE_TAG_PREFIX = 'sc';
-
-/**
- * Parameters for {@link buildSitecoreItemCacheTag}.
- * @internal
- */
-export type BuildSitecoreItemCacheTagParams = {
-  /** Sitecore item GUID or content id. */
-  itemId: string;
-  /** Locale/culture for the item tag. */
-  locale: string;
-};
-
-/**
- * Builds an item-scoped revalidation tag: `sc:item:<id>:<locale>`.
- * @param {BuildSitecoreItemCacheTagParams} params - Item id and locale.
- * @returns {string} Sitecore item cache tag.
- * @internal
- */
-export function buildSitecoreItemCacheTag(params: BuildSitecoreItemCacheTagParams): string {
-  const id = normalizeSitecoreItemIdForCacheKey(params.itemId);
-  const locale = sanitizeSitecoreCacheSegment(params.locale);
-  return `${SITECORE_CONTENT_CACHE_TAG_PREFIX}:item:${id}:${locale}`;
-}
-
-/**
- * Parameters for {@link buildSitecoreDictionaryCacheTag} and related dictionary tag helpers.
- * @internal
- */
-export type SitecoreDictionaryCacheTagParams = {
-  /** Site name segment. */
-  site: string;
-  /** Locale segment. */
-  locale: string;
-};
-
-/**
- * Builds a dictionary cache tag: `sc:dict:<site>:<locale>`.
- * Used for dictionary loader entries and cross-stack webhook fan-out.
- * @param {SitecoreDictionaryCacheTagParams} params - Site and locale segments.
- * @returns {string} Dictionary cache tag.
- * @internal
- */
-export function buildSitecoreDictionaryCacheTag(params: SitecoreDictionaryCacheTagParams): string {
-  const site = sanitizeSitecoreCacheSegment(params.site);
-  const locale = sanitizeSitecoreCacheSegment(params.locale);
-  return `${SITECORE_CONTENT_CACHE_TAG_PREFIX}:dict:${site}:${locale}`;
-}
-
-/**
- * Builds an item tag from layout route data when `itemId` is present.
- * Returns `null` when the route has no item id (non-content routes).
- * @param {RouteData | null | undefined} route - Layout route metadata.
- * @param {string} fallbackLocale - Locale used when `route.itemLanguage` is absent.
- * @returns {string | null} Item cache tag, or `null` when no item id is available.
- * @internal
- */
-export function buildSitecoreItemCacheTagFromRouteData(
-  route: RouteData | null | undefined,
-  fallbackLocale: string
-): string | null {
-  if (!route?.itemId) {
-    return null;
-  }
-  const locale = route.itemLanguage
-    ? sanitizeSitecoreCacheSegment(route.itemLanguage)
-    : sanitizeSitecoreCacheSegment(fallbackLocale);
-  const id = normalizeSitecoreItemIdForCacheKey(route.itemId);
-  return `${SITECORE_CONTENT_CACHE_TAG_PREFIX}:item:${id}:${locale}`;
-}
-
-/**
  * Loader-cache self-tag for the dictionary loader: `sc:loader:dictionary:<site>:<locale>`.
- * @param {SitecoreDictionaryCacheTagParams} params - Site and locale segments.
+ * @param {BuildSitecoreDictionaryCacheTagParams} params - Site and locale segments.
  * @returns {string} Loader dictionary self-tag (same shape as the cache key).
  * @internal
  */
-export function buildLoaderDictionaryCacheTag(params: SitecoreDictionaryCacheTagParams): string {
-  const site = sanitizeSitecoreCacheSegment(params.site);
-  const locale = sanitizeSitecoreCacheSegment(params.locale);
+export function buildLoaderDictionaryCacheTag(
+  params: BuildSitecoreDictionaryCacheTagParams
+): string {
+  const site = sanitizeSitecoreCacheTagSegment(params.site);
+  const locale = sanitizeSitecoreCacheTagSegment(params.locale);
   return `${SITECORE_CONTENT_CACHE_TAG_PREFIX}:loader:dictionary:${site}:${locale}`;
 }
 
@@ -103,7 +31,7 @@ export function buildLoaderDictionaryCacheTag(params: SitecoreDictionaryCacheTag
  * @internal
  */
 export function buildSitecoreSiteCacheTag(site: string): string {
-  return `${SITECORE_CONTENT_CACHE_TAG_PREFIX}:site:${sanitizeSitecoreCacheSegment(site)}`;
+  return `${SITECORE_CONTENT_CACHE_TAG_PREFIX}:site:${sanitizeSitecoreCacheTagSegment(site)}`;
 }
 
 /**
@@ -113,7 +41,7 @@ export function buildSitecoreSiteCacheTag(site: string): string {
  * @internal
  */
 export function buildSitecoreLocaleCacheTag(locale: string): string {
-  return `${SITECORE_CONTENT_CACHE_TAG_PREFIX}:locale:${sanitizeSitecoreCacheSegment(locale)}`;
+  return `${SITECORE_CONTENT_CACHE_TAG_PREFIX}:locale:${sanitizeSitecoreCacheTagSegment(locale)}`;
 }
 
 /**
@@ -155,7 +83,7 @@ export function buildLoaderCacheTags(
     );
   }
 
-  return dedupeCacheStrings(tags);
+  return dedupeSitecoreCacheTags(tags);
 }
 
 /**

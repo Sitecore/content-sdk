@@ -18,6 +18,7 @@ description: Registers components in .sitecore/component-map.ts and component-ma
 - Server components → `.sitecore/component-map.ts`
 - Client components → `.sitecore/component-map.client.ts`
 - Prefer auto-generation; manual edits only when generator cannot handle the case
+- Lazy (`next/dynamic`) components require self-managed component maps: remove `sitecore-tools:generate-map` (and `sitecore-tools:generate-map:watch`) from the `build` and `dev` scripts and maintain `.sitecore/component-map.ts` and `.sitecore/component-map.client.ts` by hand. The generated maps do not support lazy components. See "Lazy-loaded variants" in `content-sdk-component-variants`
 
 ## Stop
 

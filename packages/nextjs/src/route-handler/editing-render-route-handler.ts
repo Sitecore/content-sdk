@@ -5,11 +5,13 @@ import {
   PREVIEW_KEY,
   QUERY_PARAM_EDITING_SECRET,
   INVALID_SECRET_HTML_MESSAGE,
+  redactEditingSecret,
 } from '@sitecore-content-sdk/content/editing';
 import { getEnforcedCorsHeaders } from '@sitecore-content-sdk/core/tools';
 import { LayoutServicePageState } from '@sitecore-content-sdk/content/layout';
 import { NextRequest } from 'next/server';
 import { getEditingSecret } from '../utils/utils';
+import { secretsEqual } from '@sitecore-content-sdk/core/node-tools';
 import { draftMode, cookies as nextCokies } from 'next/headers';
 import {
   mapEditingParams,
@@ -23,7 +25,7 @@ import {
   PREVIEW_COOKIES,
   getAllowedQueryParams,
 } from '../editing/utils';
-import { EDITING_PARAMS_HEADER } from '../editing/constants';
+import { EDITING_PARAMS_HEADER, EDITING_SECRET_HEADER } from '../editing/constants';
 import { SITE_KEY } from '@sitecore-content-sdk/content/site';
 import debug from '../debug';
 import type { AllowedQueryParams } from '../editing/types';
@@ -92,13 +94,10 @@ export const createEditingRenderRouteHandlers = (options: EditingHandlerOptions)
   };
 
   const validateEditingSecret = (receivedSecret: string) => {
-    const editingSecret = getEditingSecret();
-    const secretIsvalid = editingSecret === receivedSecret;
+    const secretIsvalid = secretsEqual(receivedSecret, getEditingSecret());
     if (!secretIsvalid) {
       debug.editing(
-        'invalid editing secret - sent "%s" expected "%s"',
-        receivedSecret,
-        editingSecret
+        'invalid editing secret - check the expected editing secret in the SITECORE_EDITING_SECRET env variable set in your editing host'
       );
     }
 
@@ -133,7 +132,7 @@ export const createEditingRenderRouteHandlers = (options: EditingHandlerOptions)
 
     debug.editing('editing render handler start: %o', {
       method,
-      query,
+      query: redactEditingSecret(query),
       headers,
     });
 
@@ -147,7 +146,8 @@ export const createEditingRenderRouteHandlers = (options: EditingHandlerOptions)
     const responseHeaders: { [key: string]: string } = expectedCorsHeaders;
 
     // Validate secret
-    if (!validateEditingSecret(query[QUERY_PARAM_EDITING_SECRET])) {
+    const receivedSecret = query[QUERY_PARAM_EDITING_SECRET];
+    if (!validateEditingSecret(receivedSecret)) {
       return Response.json(
         {
           html: INVALID_SECRET_HTML_MESSAGE,
@@ -193,6 +193,18 @@ export const createEditingRenderRouteHandlers = (options: EditingHandlerOptions)
 
     const base = resolveServerUrl(req);
     const requestUrl = new URL(route, base);
+
+    if (requestUrl.origin !== new URL(base).origin) {
+      debug.editing('invalid route %s - only relative paths are allowed', route);
+      await draft.disable();
+
+      return Response.json(
+        {
+          html: '<html><body>Invalid route. Only relative paths are allowed.</body></html>',
+        },
+        { status: 400, headers: responseHeaders }
+      );
+    }
 
     // Restrict the page to be rendered only within the allowed origins
     responseHeaders['Content-Security-Policy'] = getCSPHeader();
@@ -248,6 +260,7 @@ export const createEditingRenderRouteHandlers = (options: EditingHandlerOptions)
       const propagatedHeaders = {
         ...getHeadersForPropagation(headers),
         [EDITING_PARAMS_HEADER]: JSON.stringify(editingPreviewData),
+        [EDITING_SECRET_HEADER]: receivedSecret,
       };
       const html = await getEditingRequestHtml(
         requestUrl,
@@ -312,7 +325,8 @@ export const createEditingRenderRouteHandlers = (options: EditingHandlerOptions)
     }
 
     // Validate secret
-    if (!validateEditingSecret(req.nextUrl.searchParams.get(QUERY_PARAM_EDITING_SECRET) || '')) {
+    const receivedSecret = req.nextUrl.searchParams.get(QUERY_PARAM_EDITING_SECRET) || '';
+    if (!validateEditingSecret(receivedSecret)) {
       return Response.json(
         {
           html: INVALID_SECRET_HTML_MESSAGE,
@@ -369,6 +383,7 @@ export const createEditingRenderRouteHandlers = (options: EditingHandlerOptions)
     const forwardHeaders = new Headers(req.headers);
     forwardHeaders.set('cookie', forwardCookie);
     forwardHeaders.set(EDITING_PARAMS_HEADER, JSON.stringify(editingPreviewData));
+    forwardHeaders.set(EDITING_SECRET_HEADER, receivedSecret);
 
     const forwardedResponse = await dataFetcher.fetch<string>(targetUrl.toString(), {
       method: req.method,

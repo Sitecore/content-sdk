@@ -4,6 +4,7 @@ import { expect } from 'chai';
 import { createSandbox, SinonSandbox, SinonStub } from 'sinon';
 import { BYOCComponentParams, FEaaSComponentParams, RevisionType } from './models';
 import proxyquire from 'proxyquire';
+import { hasBYOCDataSourceRequest } from './feaas-utils';
 
 describe('feaas-utils', () => {
   let sandbox: SinonSandbox;
@@ -68,6 +69,21 @@ describe('feaas-utils', () => {
       expect(() => JSON.parse(params.ComponentDataOverride!)).to.not.throw();
       const parsed = JSON.parse(params.ComponentDataOverride!);
       expect(parsed).to.deep.equal(componentDataOverride);
+    });
+
+    it('should log an error and return empty data when ComponentDataOverride is not valid JSON', async () => {
+      const consoleErrorStub = sandbox.stub(console, 'error');
+      const params: BYOCComponentParams = {
+        ComponentName: 'TestComponent',
+        ComponentDataOverride: '{not json',
+      };
+
+      const result = await utilsModule.fetchBYOCComponentServerProps(params);
+
+      expect(result).to.deep.equal({ fetchedData: {} });
+      expect(dataSettingsFetchStub.called).to.be.false;
+      expect(consoleErrorStub.calledOnce).to.be.true;
+      expect(consoleErrorStub.firstCall.args[0]).to.include('TestComponent');
     });
   });
 
@@ -266,5 +282,38 @@ describe('feaas-utils', () => {
         'https://saved.example.com/components/savedLib/savedComp/1.5.0/saved'
       );
     });
+  });
+});
+
+describe('hasBYOCDataSourceRequest', () => {
+  const withOverride = (override: unknown) =>
+    hasBYOCDataSourceRequest({
+      ComponentName: 'TestComponent',
+      ComponentDataOverride: typeof override === 'string' ? override : JSON.stringify(override),
+    });
+
+  it('should return false when ComponentDataOverride is not set', () => {
+    expect(hasBYOCDataSourceRequest({ ComponentName: 'TestComponent' })).to.be.false;
+  });
+
+  it('should return false for inline data', () => {
+    expect(withOverride({ 'ds-id': [{ id: 1, title: 'Item' }] })).to.be.false;
+  });
+
+  it('should return true for top-level data settings with url', () => {
+    expect(withOverride({ url: 'https://example.com/data', method: 'GET' })).to.be.true;
+  });
+
+  it('should return true for keyed data settings with url', () => {
+    expect(withOverride({ 'ds-id': { url: 'https://example.com/data' } })).to.be.true;
+  });
+
+  it('should return true when inline data is mixed with data settings', () => {
+    expect(withOverride({ inline: { foo: 'bar' }, 'ds-id': { url: 'https://example.com/data' } }))
+      .to.be.true;
+  });
+
+  it('should return false for invalid JSON', () => {
+    expect(withOverride('{not json')).to.be.false;
   });
 });

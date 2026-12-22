@@ -8,7 +8,7 @@
 
 > **extractFiles**: *typeof* `_extractFiles`
 
-Defined in: content/types/tools/codegen/extract-files.d.ts:23
+Defined in: content/types/tools/codegen/extract-files.d.ts:45
 
 Extracts components from the app folder and sends them to XMCloud.
 

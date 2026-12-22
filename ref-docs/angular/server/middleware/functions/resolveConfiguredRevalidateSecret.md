@@ -8,11 +8,12 @@
 
 > **resolveConfiguredRevalidateSecret**(`secretOption`, `envValue`): `string` \| `undefined`
 
-Defined in: [packages/angular/src/server/middleware/sitecore-revalidate-middleware.ts:21](https://github.com/Sitecore/content-sdk/blob/ab9e875d0e7b49a2476a9634f4e57b1fe6847d09/packages/angular/src/server/middleware/sitecore-revalidate-middleware.ts#L21)
+Defined in: packages/content/types/cache/revalidate-secret.d.ts:9
 
 **`Internal`**
 
-Returns a non-empty trimmed secret, or `undefined` when unset or whitespace-only.
+Returns a non-empty trimmed revalidation secret, or `undefined` when unset or whitespace-only.
+An explicit `secretOption` (including an empty string) wins over `envValue`.
 
 ## Parameters
 
@@ -25,4 +26,4 @@ Returns a non-empty trimmed secret, or `undefined` when unset or whitespace-only
 
 `string` \| `undefined`
 
-The resolved secret
+The resolved secret.

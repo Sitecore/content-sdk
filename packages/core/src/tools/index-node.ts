@@ -3,8 +3,11 @@ export * from './auth/models';
 import * as authModule from './auth';
 
 export * from './metadata';
+export * from './framework-packages';
+export * from './capabilities';
 
 export { ensurePathExists } from './ensurePath';
+export { secretsEqual } from './secure-compare';
 
 /**
  * Preserve "live binding" semantics similar to ES module imports: production

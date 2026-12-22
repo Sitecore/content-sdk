@@ -8,7 +8,7 @@
 
 > **FEaaSComponentParams** = `object`
 
-Defined in: react/types/components/FEaaS/models.d.ts:83
+Defined in: react/types/components/FEaaS/models.d.ts:87
 
 Params from a Sitecore FEaaS rendering
 
@@ -18,7 +18,7 @@ Params from a Sitecore FEaaS rendering
 
 > `optional` **ComponentDataOverride?**: `string`
 
-Defined in: react/types/components/FEaaS/models.d.ts:90
+Defined in: react/types/components/FEaaS/models.d.ts:94
 
 ***
 
@@ -26,7 +26,7 @@ Defined in: react/types/components/FEaaS/models.d.ts:90
 
 > `optional` **ComponentHostName?**: `string`
 
-Defined in: react/types/components/FEaaS/models.d.ts:88
+Defined in: react/types/components/FEaaS/models.d.ts:92
 
 ***
 
@@ -34,7 +34,7 @@ Defined in: react/types/components/FEaaS/models.d.ts:88
 
 > `optional` **ComponentHTMLOverride?**: `string`
 
-Defined in: react/types/components/FEaaS/models.d.ts:91
+Defined in: react/types/components/FEaaS/models.d.ts:95
 
 ***
 
@@ -42,7 +42,7 @@ Defined in: react/types/components/FEaaS/models.d.ts:91
 
 > `optional` **ComponentId?**: `string`
 
-Defined in: react/types/components/FEaaS/models.d.ts:85
+Defined in: react/types/components/FEaaS/models.d.ts:89
 
 ***
 
@@ -50,7 +50,7 @@ Defined in: react/types/components/FEaaS/models.d.ts:85
 
 > `optional` **ComponentInstanceId?**: `string`
 
-Defined in: react/types/components/FEaaS/models.d.ts:89
+Defined in: react/types/components/FEaaS/models.d.ts:93
 
 ***
 
@@ -58,7 +58,7 @@ Defined in: react/types/components/FEaaS/models.d.ts:89
 
 > `optional` **ComponentRevision?**: `RevisionType`
 
-Defined in: react/types/components/FEaaS/models.d.ts:87
+Defined in: react/types/components/FEaaS/models.d.ts:91
 
 ***
 
@@ -66,7 +66,7 @@ Defined in: react/types/components/FEaaS/models.d.ts:87
 
 > `optional` **ComponentVersion?**: `string`
 
-Defined in: react/types/components/FEaaS/models.d.ts:86
+Defined in: react/types/components/FEaaS/models.d.ts:90
 
 ***
 
@@ -74,7 +74,7 @@ Defined in: react/types/components/FEaaS/models.d.ts:86
 
 > `optional` **LibraryId?**: `string`
 
-Defined in: react/types/components/FEaaS/models.d.ts:84
+Defined in: react/types/components/FEaaS/models.d.ts:88
 
 ***
 
@@ -82,7 +82,7 @@ Defined in: react/types/components/FEaaS/models.d.ts:84
 
 > `optional` **RenderingIdentifier?**: `string`
 
-Defined in: react/types/components/FEaaS/models.d.ts:93
+Defined in: react/types/components/FEaaS/models.d.ts:97
 
 ***
 
@@ -90,4 +90,4 @@ Defined in: react/types/components/FEaaS/models.d.ts:93
 
 > `optional` **styles?**: `string`
 
-Defined in: react/types/components/FEaaS/models.d.ts:92
+Defined in: react/types/components/FEaaS/models.d.ts:96

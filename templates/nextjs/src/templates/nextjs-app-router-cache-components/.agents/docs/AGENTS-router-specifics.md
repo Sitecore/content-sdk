@@ -6,7 +6,7 @@ Optional, on-demand detail. The compact guide is [AGENTS.md](../../AGENTS.md).
 
 - **URL shape:** `/[site]/[locale]/...path` (e.g. `/default/en`, `/default/en/about`). Site and locale are **in the path**; the Edge proxy rewrites incoming requests to this shape.
 - **Page component:** `src/app/[site]/[locale]/[[...path]]/page.tsx`. Receives `params: Promise<{ site, locale, path? }>`. Use `await params`; in draft mode go through `client.getPreview` / `client.getDesignLibraryData`; otherwise call `getSitecorePage({ site, locale, path: path ?? [] })`.
-- **Layout hierarchy:** `app/layout.tsx` → `app/[site]/layout.tsx` (per-site; runs Bootstrap with `siteName={site}` and `draftMode()`) → `app/[site]/[locale]/[[...path]]/layout.tsx` (calls `setCachedPageParams({ site, locale })` so segment `not-found.tsx` can resolve site/locale without `headers()`) → page. Do not put site/locale-specific data fetching in the root layout; use the `[site]` or segment layout.
+- **Layout hierarchy:** `app/layout.tsx` (pass-through; imports global CSS) → `app/[site]/layout.tsx` (per-site; runs Bootstrap with `siteName={site}` and `draftMode()`) → `app/[site]/[locale]/layout.tsx` (renders `<html lang={locale}>`) → `app/[site]/[locale]/[[...path]]/layout.tsx` (calls `setCachedPageParams({ site, locale })` so segment `not-found.tsx` can resolve site/locale without `headers()`) → page. Do not put site/locale-specific data fetching in the root layout; use the `[site]` or segment layout. The root layout cannot read `[locale]`, so it must not render `<html>`.
 
 ## i18n (next-intl)
 
@@ -21,7 +21,7 @@ Optional, on-demand detail. The compact guide is [AGENTS.md](../../AGENTS.md).
 - **Proxy chain (order is critical):** `defineProxy(preview, botTracking, locale, multisite, redirects, personalize).exec(req)`:
   - **PreviewProxy** — authorizes preview requests on the internal editing host; no-op elsewhere.
   - **BotTrackingProxy** — bot detection.
-  - **LocaleProxy** — uses `sites` and `routing.locales` from `src/i18n/routing.ts`. Required for App Router so locale is set before multisite.
+  - **LocaleProxy** — uses `sites` and `routing.locales` from `src/i18n/routing.ts`. Required for App Router so locale is set before multisite. When the path has no locale, an editing or preview request uses the `language` from the editing params header (`sc_lang`) instead of the default language. This only applies to preview (draft-mode) requests. The editing language must be listed in `routing.locales`, otherwise the dictionary falls back to the default locale.
   - **AppRouterMultisiteProxy** — rewrites to `/[site]/[locale]/[...path]`; uses `scConfig.multisite`.
   - **RedirectsProxy** — redirects; uses `scConfig.redirects`, `scConfig.api.edge`, `scConfig.api.local`.
   - **PersonalizeProxy** — personalization; uses `scConfig.personalize`; often disabled in dev.
@@ -30,11 +30,11 @@ Optional, on-demand detail. The compact guide is [AGENTS.md](../../AGENTS.md).
 
 ## Data fetching and preview
 
-- **Page data:** In the page (or a Server Component), use `getSitecorePage({ site, locale, path: path ?? [] })` from `src/lib/cache/get-sitecore-page.ts`. For preview, use `draftMode()`; if `draft.isEnabled`, call `client.getPreview(editingParams)` or `client.getDesignLibraryData(editingParams)` **directly on the SDK client** (preview must stay dynamic, not cached).
+- **Page data:** In the page (or a Server Component), use `getSitecorePage({ site, locale, path: path ?? [] })` from `src/lib/cache/get-sitecore-page.ts`. For preview, use `draftMode()`; if `draft.isEnabled`, `const previewData = client.getPreviewData(await headers())`, then call `client.getPreview(previewData)` or `client.getDesignLibraryData(previewData)` **directly on the SDK client** (preview must stay dynamic, not cached).
 - **Dictionary:** Use `getSitecoreDictionary({ site, locale })` from `src/lib/cache/get-sitecore-dictionary.ts` (not `client.getDictionary` directly). This applies the `sc:dict:{site}:{locale}` tag so dictionary updates can be invalidated by webhook.
 - **404 content:** Use `getSitecoreErrorPage({ site, locale, code: ErrorPage.NotFound })` from `src/lib/cache/get-sitecore-error-page.ts`. 500 content (in `global-error.tsx`) calls `client.getErrorPage(ErrorPage.InternalServerError, ...)` directly since `global-error.tsx` is a Client Component.
 - **SSG:** In `generateStaticParams`, call `client.getAppRouterStaticParams(sites, routing.locales)` (sites from `.sitecore/sites.json`) only when `process.env.NODE_ENV !== 'development'` and `scConfig.generateStaticPaths` is true. When `generateStaticPaths` is false, return one param `{ site: BUILD_VALIDATION_SITE, locale, path: [] }` from `src/lib/sitecore-build-validation.ts` (`_DEFAULT_`) — a **build-only placeholder**, not a real Sitecore site. Cache Components forbids `return []` ([empty-generate-static-params](https://nextjs.org/docs/messages/empty-generate-static-params)). The catch-all page must call `isBuildValidationSite(site)` and skip Edge (seed `setCachedPageParams`, then `notFound()`); `generateMetadata` must skip Edge for the same site. Do not use `sites[0]` or hardcoded `'default'` for this fallback.
-- **Metadata:** `generateMetadata` in the same segment calls `getSitecorePage` (except for `BUILD_VALIDATION_SITE`) so it hits the same cache entry as the page render. Segment `not-found.tsx` skips Edge when `isBuildValidationSite(resolvedSite)`.
+- **Metadata:** `generateMetadata` in the same segment uses the same React `cache()`-wrapped helper as the page (`getSitecorePage`, or the preview calls in draft mode; except for `BUILD_VALIDATION_SITE`) so it hits the same cache entry and preview is requested only once. Segment `not-found.tsx` skips Edge when `isBuildValidationSite(resolvedSite)`.
 
 ## On-demand revalidation (`POST /api/revalidate`)
 
@@ -52,10 +52,10 @@ Optional, on-demand detail. The compact guide is [AGENTS.md](../../AGENTS.md).
 
 This template ships **two** not-found components and a segment layout that ties them together while staying compatible with SSG and Cache Components:
 
-- **Root not-found:** `src/app/not-found.tsx`. Used as the fallback when no segment handles the route (e.g. unknown site/locale). Falls back to `scConfig.defaultSite` / `scConfig.defaultLanguage` and calls `getSitecoreErrorPage({ site, locale, code: ErrorPage.NotFound })`, so 404 content gets the same Sitecore cache tags as a normal page.
+- **Root not-found:** `src/app/not-found.tsx`. Used as the fallback when no segment handles the route (e.g. unknown site/locale). Falls back to `scConfig.defaultSite` / `scConfig.defaultLanguage` and calls `getSitecoreErrorPage({ site, locale, code: ErrorPage.NotFound })`, so 404 content gets the same Sitecore cache tags as a normal page. Renders its own `<html lang={defaultLanguage}>` and `<body>` because it is not wrapped by the locale layout and receives no route params, so the route locale is unknown. `global-error.tsx` does the same, because it replaces the root layout.
 - **Segment not-found:** `src/app/[site]/[locale]/[[...path]]/not-found.tsx`. Triggered when the catch-all page calls `notFound()`. Reads site/locale via `getCachedPageParams()` (set by the segment layout and by the page before `notFound()`). If site is empty or `isBuildValidationSite(resolvedSite)` (`_DEFAULT_`), returns static fallback HTML without calling Edge. Otherwise calls `getSitecoreErrorPage(...)`. Wrapped in `NextIntlClientProvider` to keep i18n working in 404 markup.
 - **Segment layout:** `src/app/[site]/[locale]/[[...path]]/layout.tsx`. Calls `setCachedPageParams({ site, locale })` on every request for this segment. The catch-all **page** also calls `setCachedPageParams` immediately before `notFound()` so early 404s during SSG still pass site/locale to segment not-found. Uses the SDK's React `cache()` based `set/getCachedPageParams` helpers (from `@sitecore-content-sdk/nextjs`) so segment `not-found.tsx` can read `{ site, locale }` **without** calling `headers()` — which would opt the route out of SSG. **Do not** call `headers()` in the segment not-found; keep using `getCachedPageParams()`.
-- **Root global error:** `src/app/global-error.tsx` is a Client Component (`'use client'`) that fetches `client.getErrorPage(ErrorPage.InternalServerError, ...)` on the client; it is not cached (the cache helpers are server-side).
+- **Root global error:** `src/app/global-error.tsx` is a Client Component (`'use client'`) that fetches `client.getErrorPage(ErrorPage.InternalServerError, ...)` on the client; it is not cached (the cache helpers are server-side). It renders the page with `src/Layout.client.tsx` (client component map only) — **do not** import `src/Layout.tsx` there, because that would pull the server component map into the client bundle.
 
 ## API route handlers
 
@@ -74,7 +74,7 @@ This template ships **two** not-found components and a segment layout that ties 
 ## Component maps and layout
 
 - **Server/client components:** `.sitecore/component-map.ts` (Server) and `.sitecore/component-map.client.ts` (Client) — auto-generated from `src/components/`. Do not edit manually unless needed.
-- **Layout:** `Layout.tsx` renders page layout and placeholders; `Providers` wrap page and component context; `Bootstrap` in `[site]/layout.tsx` receives `siteName={site}` and preview state.
+- **Layout:** `Layout.tsx` renders the page with the server component map; `Layout.client.tsx` is its client-only counterpart (client component map only) for Client Components such as `global-error.tsx`; both render header, main, and footer through `LayoutPlaceholders.tsx`, which takes the map as a prop and does not import either map; `Providers` wrap page and component context; `Bootstrap` in `[site]/layout.tsx` receives `siteName={site}` and preview state.
 
 ## Best practices
 

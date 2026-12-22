@@ -8,7 +8,7 @@
 
 > **SitecoreConfigInput** = `object`
 
-Defined in: [content/src/config/models.ts:24](https://github.com/Sitecore/content-sdk/blob/ab9e875d0e7b49a2476a9634f4e57b1fe6847d09/packages/content/src/config/models.ts#L24)
+Defined in: core/types/sitecore-config.d.ts:13
 
 Type to be used as config input in sitecore.config
 
@@ -18,7 +18,7 @@ Type to be used as config input in sitecore.config
 
 > `optional` **api?**: `object`
 
-Defined in: [content/src/config/models.ts:30](https://github.com/Sitecore/content-sdk/blob/ab9e875d0e7b49a2476a9634f4e57b1fe6847d09/packages/content/src/config/models.ts#L30)
+Defined in: core/types/sitecore-config.d.ts:19
 
 API settings required to connect to Sitecore.
 Both edge and local sets can be specified; the Content SDK app will choose
@@ -92,7 +92,7 @@ GraphQL endpoint path (appended to `apiHost` to form the full URL).
 
 > `optional` **defaultLanguage?**: `string`
 
-Defined in: [content/src/config/models.ts:75](https://github.com/Sitecore/content-sdk/blob/ab9e875d0e7b49a2476a9634f4e57b1fe6847d09/packages/content/src/config/models.ts#L75)
+Defined in: core/types/sitecore-config.d.ts:63
 
 The default and fallback locale for your site.
 Ensure it aligns with the framework-specific settings used in your application.
@@ -103,7 +103,7 @@ Ensure it aligns with the framework-specific settings used in your application.
 
 > `optional` **defaultSite?**: `string`
 
-Defined in: [content/src/config/models.ts:79](https://github.com/Sitecore/content-sdk/blob/ab9e875d0e7b49a2476a9634f4e57b1fe6847d09/packages/content/src/config/models.ts#L79)
+Defined in: core/types/sitecore-config.d.ts:67
 
 Your default site name. When using the multisite feature this variable defines the fallback site.
 
@@ -113,7 +113,7 @@ Your default site name. When using the multisite feature this variable defines t
 
 > `optional` **dictionary?**: `object`
 
-Defined in: [content/src/config/models.ts:121](https://github.com/Sitecore/content-sdk/blob/ab9e875d0e7b49a2476a9634f4e57b1fe6847d09/packages/content/src/config/models.ts#L121)
+Defined in: core/types/sitecore-config.d.ts:107
 
 Settings for Dictionary Service
 
@@ -137,7 +137,7 @@ Configure local memory caching for Dictionary Service requests
 
 > `optional` **disableCodeGeneration?**: `boolean`
 
-Defined in: [content/src/config/models.ts:217](https://github.com/Sitecore/content-sdk/blob/ab9e875d0e7b49a2476a9634f4e57b1fe6847d09/packages/content/src/config/models.ts#L217)
+Defined in: core/types/sitecore-config.d.ts:216
 
 Opt-out setting for code generation feature
 Disables code extraction procedure
@@ -148,7 +148,7 @@ Disables code extraction procedure
 
 > `optional` **editingSecret?**: `string`
 
-Defined in: [content/src/config/models.ts:84](https://github.com/Sitecore/content-sdk/blob/ab9e875d0e7b49a2476a9634f4e57b1fe6847d09/packages/content/src/config/models.ts#L84)
+Defined in: core/types/sitecore-config.d.ts:72
 
 Editing secret required for Sitecore editing and preview functionality.
 Default comes from the SITECORE_EDITING_SECRET environment variable.
@@ -159,7 +159,7 @@ Default comes from the SITECORE_EDITING_SECRET environment variable.
 
 > `optional` **layout?**: `object`
 
-Defined in: [content/src/config/models.ts:106](https://github.com/Sitecore/content-sdk/blob/ab9e875d0e7b49a2476a9634f4e57b1fe6847d09/packages/content/src/config/models.ts#L106)
+Defined in: core/types/sitecore-config.d.ts:92
 
 Settings for Layout Service
 
@@ -167,7 +167,8 @@ Settings for Layout Service
 
 > `optional` **formatLayoutQuery?**: ((`siteName`, `itemPath`, `locale?`) => `string`) \| `null`
 
-Override the first part of graphQL query for Layout Service (excluding the fields part)
+Override the first part of graphQL query for Layout Service (excluding the fields part).
+The values are escaped for use inside a double-quoted GraphQL string literal.
 
 ##### Param
 
@@ -194,7 +195,7 @@ custom layout query
 ##### Default
 
 ```ts
-'layout(site:"${siteName}", routePath:"${itemPath}", language:"${language}")'
+'layout(site: $site, routePath: $routePath, language: $language)' with values sent as GraphQL variables
 ```
 
 ***
@@ -203,7 +204,7 @@ custom layout query
 
 > `optional` **multisite?**: `object`
 
-Defined in: [content/src/config/models.ts:134](https://github.com/Sitecore/content-sdk/blob/ab9e875d0e7b49a2476a9634f4e57b1fe6847d09/packages/content/src/config/models.ts#L134)
+Defined in: core/types/sitecore-config.d.ts:119
 
 Settings for multisite functionality
 
@@ -233,7 +234,10 @@ true
 
 > `optional` **useCookieResolution?**: (`req?`, `res?`) => `boolean`
 
-Function used to determine if site should be resolved from sc_site cookie when present
+When this returns true, multisite resolution may read the `sc_site` cookie on a later request.
+The cookie is still written on every response so the following proxies can see the resolved site.
+Returning true also allows the `sc_site` query parameter, because that query is what selects
+the site the cookie keeps.
 
 ##### Parameters
 
@@ -246,13 +250,41 @@ Function used to determine if site should be resolved from sc_site cookie when p
 
 `boolean`
 
+#### useQueryResolution?
+
+> `optional` **useQueryResolution?**: (`req?`, `res?`) => `boolean`
+
+Controls whether the `sc_site` query string parameter is honored when resolving the site.
+When this returns true and `?sc_site=` is present, its value is used as the site for the
+current request. When it returns false, `?sc_site=` is ignored and the site is resolved as
+usual: `sc_site` cookie (only if `useCookieResolution` allows it), then hostname, then
+`defaultSite`. `?sc_site=` is still honored when `useCookieResolution` returns true.
+Does not affect editing or preview requests.
+
+##### Parameters
+
+| Parameter | Type |
+| ------ | ------ |
+| `req?` | `RequestInit` |
+| `res?` | `ResponseInit` |
+
+##### Returns
+
+`boolean`
+
+##### Default
+
+```ts
+true
+```
+
 ***
 
 ### personalize?
 
 > `optional` **personalize?**: `object`
 
-Defined in: [content/src/config/models.ts:159](https://github.com/Sitecore/content-sdk/blob/ab9e875d0e7b49a2476a9634f4e57b1fe6847d09/packages/content/src/config/models.ts#L159)
+Defined in: core/types/sitecore-config.d.ts:156
 
 Settings for Personalize functionality
 
@@ -314,7 +346,7 @@ Optional Sitecore Personalize scope ID (to isolate data between environments)
 
 > `optional` **redirects?**: `object`
 
-Defined in: [content/src/config/models.ts:194](https://github.com/Sitecore/content-sdk/blob/ab9e875d0e7b49a2476a9634f4e57b1fe6847d09/packages/content/src/config/models.ts#L194)
+Defined in: core/types/sitecore-config.d.ts:191
 
 Settings for redirects functionality
 
@@ -343,7 +375,7 @@ These should match those in framework-specific configuration of your app.
 
 > `optional` **retries?**: `object`
 
-Defined in: [content/src/config/models.ts:88](https://github.com/Sitecore/content-sdk/blob/ab9e875d0e7b49a2476a9634f4e57b1fe6847d09/packages/content/src/config/models.ts#L88)
+Defined in: core/types/sitecore-config.d.ts:76
 
 Retry configuration applied to Layout, Dictionary and ErrorPages services
 
@@ -378,11 +410,13 @@ DefaultRetryStrategy
 
 > `optional` **rewriteMediaUrls?**: `boolean` \| ((`value`) => `string`)
 
-Defined in: [content/src/config/models.ts:212](https://github.com/Sitecore/content-sdk/blob/ab9e875d0e7b49a2476a9634f4e57b1fe6847d09/packages/content/src/config/models.ts#L212)
+Defined in: core/types/sitecore-config.d.ts:211
 
-Rewrite media/content URLs in layout (media fields, rich text img/src, href, etc.).
-- When `true`: use default rewriter (Edge hostnames -> custom hostname from env).
-- When a function: transform each string value; the SDK traverses the layout for you.
+Rewrite media/content URLs in layout data and in `SitecoreClient.getData` results
+(media fields, rich text img/src, href, and other strings that contain a URL).
+- When `true`: rewrite the default Experience Edge hostname (`edge.sitecorecloud.io`) to the custom hostname from `SITECORE_EXPERIENCE_EDGE_HOSTNAME`.
+- When a function: transform each string value; the SDK traverses the response for you.
+Relative paths and hostnames other than the default Experience Edge host are left unchanged by the default rewriter.
 
 #### Default
 

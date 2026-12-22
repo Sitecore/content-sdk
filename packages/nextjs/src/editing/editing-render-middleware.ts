@@ -5,9 +5,11 @@ import {
   INVALID_SECRET_HTML_MESSAGE,
   EDITING_ALLOWED_ORIGINS,
   EditingRenderQueryParams,
+  redactEditingSecret,
 } from '@sitecore-content-sdk/content/editing';
 import { LayoutServicePageState } from '@sitecore-content-sdk/content/layout';
 import { getEditingSecret } from '../utils/utils';
+import { secretsEqual } from '@sitecore-content-sdk/core/node-tools';
 import { RenderMiddlewareBase } from './render-middleware';
 import { getEnforcedCorsHeaders } from '@sitecore-content-sdk/core/tools';
 import debug from '../debug';
@@ -87,7 +89,7 @@ export class EditingRenderMiddleware extends RenderMiddlewareBase {
 
     debug.editing('editing render middleware start: %o', {
       method,
-      query,
+      query: redactEditingSecret(query),
       headers,
       body,
     });
@@ -113,8 +115,10 @@ export class EditingRenderMiddleware extends RenderMiddlewareBase {
 
     // Validate secret
     const secret = query[QUERY_PARAM_EDITING_SECRET];
-    if (secret !== getEditingSecret()) {
-      debug.editing('invalid editing secret - sent "%s" expected "%s"', secret, getEditingSecret());
+    if (!secretsEqual(secret, getEditingSecret())) {
+      debug.editing(
+        'invalid editing secret - check the expected editing secret in the SITECORE_EDITING_SECRET env variable set in your editing host'
+      );
       return res.status(401).json({
         html: INVALID_SECRET_HTML_MESSAGE,
       });
@@ -164,6 +168,19 @@ export class EditingRenderMiddleware extends RenderMiddlewareBase {
       });
     }
 
+    const encodedRoute = encodeURI(query.route);
+    const route = this.config?.resolvePageUrl?.(encodedRoute) || encodedRoute;
+    const base = this.config?.sitecoreInternalEditingHostUrl || resolveServerUrl(req);
+    const requestUrl = new URL(route, base);
+
+    if (requestUrl.origin !== new URL(base).origin) {
+      debug.editing('invalid route %s - only relative paths are allowed', route);
+
+      return res.status(400).json({
+        html: '<html><body>Invalid route. Only relative paths are allowed.</body></html>',
+      });
+    }
+
     const previewDataParams = mapEditingParams(query as { [key: string]: string });
     const previewData = {
       ...previewDataParams,
@@ -185,11 +202,6 @@ export class EditingRenderMiddleware extends RenderMiddlewareBase {
     // Restrict the page to be rendered only within the allowed origins
     res.setHeader('Content-Security-Policy', getCSPHeader());
 
-    const encodedRoute = encodeURI(query.route);
-    const route = this.config?.resolvePageUrl?.(encodedRoute) || encodedRoute;
-
-    const base = this.config?.sitecoreInternalEditingHostUrl || resolveServerUrl(req);
-    const requestUrl = new URL(route, base);
     const cookies = res.getHeader('Set-Cookie') as string[];
 
     // Make actual render request for page route, passing on preview cookies as well as any approved query string parameters.

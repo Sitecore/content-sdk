@@ -91,12 +91,18 @@ export function createMultisiteMiddleware(options: MultisiteMiddlewareOptions): 
       let resolvedSite: string;
       const hostname = data.hostname || getHostname(req);
 
+      // sc_site query is allowed by useQueryResolution (default true). useCookieResolution
+      // also allows it, because the cookie keeps the site that query selected.
+      // The cookie itself is read back only when useCookieResolution allows it.
+      const allowCookie = Boolean(
+        options.useCookieResolution && options.useCookieResolution(req)
+      );
+      const allowQuery = Boolean(
+        (options.useQueryResolution ? options.useQueryResolution(req) : true) || allowCookie
+      );
       resolvedSite =
-        (query[SITE_KEY] as string | undefined) ||
-        (query.site as string | undefined) ||
-        (options.useCookieResolution &&
-          options.useCookieResolution(req) &&
-          (data.cookies?.[SITE_KEY] as string | undefined)) ||
+        (allowQuery && (query[SITE_KEY] as string | undefined)) ||
+        (allowCookie && (data.cookies?.[SITE_KEY] as string | undefined)) ||
         siteResolver.getByHost(hostname).name;
 
       if (!resolvedSite) {
