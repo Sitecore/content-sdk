@@ -10,6 +10,7 @@ import {
   QUERY_PARAM_EDITING_SECRET,
   DesignLibraryMode,
   PREVIEW_KEY,
+  PreviewHost,
 } from '@sitecore-content-sdk/content/editing';
 import { DEFAULT_VARIANT } from '@sitecore-content-sdk/content/personalize';
 import { SITE_KEY } from '@sitecore-content-sdk/content/site';
@@ -230,6 +231,22 @@ describe('editing/utils', () => {
       expect(params).to.have.property('site', undefined);
       expect(params).to.have.property('itemId', undefined);
       expect(params).to.have.property('language', undefined);
+    });
+
+    it('should map sc_host only for Design Studio preview', () => {
+      const query = { mode: 'preview', sc_host: PreviewHost.DesignStudio };
+      expect(mapEditingParams(query)).to.have.property(
+        'previewHost',
+        PreviewHost.DesignStudio
+      );
+
+      for (const sc_host of [undefined, '', 'pages', 'DesignStudio', 'https://example.com']) {
+        expect(mapEditingParams({ ...query, sc_host })).not.to.have.property('previewHost');
+      }
+
+      for (const mode of ['edit', 'normal', ...Object.values(DesignLibraryMode)]) {
+        expect(mapEditingParams({ ...query, mode })).not.to.have.property('previewHost');
+      }
     });
 
     it('should include previewTime when sc_previewTime is provided for editing mode', () => {

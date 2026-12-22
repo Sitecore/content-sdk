@@ -24,6 +24,7 @@ export {
 } from './models';
 export {
   LayoutKind,
+  PreviewHost,
   MetadataKind,
   EditingPreviewData,
   DesignLibraryRenderPreviewData,

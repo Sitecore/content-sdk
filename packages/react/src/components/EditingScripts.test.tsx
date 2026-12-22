@@ -12,6 +12,7 @@ import { SitecoreProvider } from './SitecoreProvider';
 import {
   getContentSdkPagesClientData,
   getDesignLibraryScriptLink,
+  PreviewHost,
   DesignLibraryMode,
 } from '@sitecore-content-sdk/content/editing';
 import { PageMode } from '@sitecore-content-sdk/content/client';
@@ -379,6 +380,42 @@ describe('<EditingScripts />', () => {
       dispatchThemeUpdate('body { color: olive; }');
 
       expect(document.getElementById(themeStyleId)?.textContent).to.equal('body { color: olive; }');
+    });
+
+    it('should load only the RH script and keep theme updates in Design Studio preview', () => {
+      const mode: PageMode = {
+        name: LayoutServicePageState.Preview,
+        isNormal: false,
+        isPreview: true,
+        previewHost: PreviewHost.DesignStudio,
+        isEditing: false,
+        isDesignLibrary: false,
+        designLibrary: { isVariantGeneration: false, isLowCode: false },
+      };
+      const layout = getLayoutData({
+        pageState: LayoutServicePageState.Preview,
+        pageEditing: false,
+      });
+      const edgeUrl = 'https://edge.example.com';
+      const { container } = render(
+        <SitecoreProvider
+          componentMap={mockComponentMap}
+          page={{ locale: 'en', layout, mode }}
+          api={{
+            edge: { edgeUrl, contextId: 'id', clientContextId: 'client-id' },
+            local: { apiHost: '', apiKey: '', path: '' },
+          }}
+        >
+          <EditingScripts />
+        </SitecoreProvider>
+      );
+
+      const scripts = container.querySelectorAll('script');
+      expect(scripts).to.have.length(1);
+      expect(scripts[0].src).to.contain(`${getDesignLibraryScriptLink(edgeUrl)}?cb=`);
+
+      dispatchThemeUpdate('body { color: blue; }');
+      expect(document.getElementById(themeStyleId)?.textContent).to.equal('body { color: blue; }');
     });
 
     it('should not inject theme-update css when not in editing mode', () => {

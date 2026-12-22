@@ -467,6 +467,7 @@ export type EditingPreviewData = {
     version?: string;
     layoutKind?: LayoutKind;
     previewTime?: string;
+    previewHost?: PreviewHost;
 };
 
 // @internal
@@ -477,6 +478,8 @@ export interface EditingRenderQueryParams {
     mode: Exclude<LayoutServicePageState, 'normal'> | DesignLibraryMode;
     // (undocumented)
     route: string;
+    // (undocumented)
+    sc_host?: string;
     // (undocumented)
     sc_itemid: string;
     // (undocumented)
@@ -1215,6 +1218,7 @@ export type PageMode = {
     };
     isNormal: boolean;
     isPreview: boolean;
+    previewHost?: EditingPreviewData['previewHost'];
     isEditing: boolean;
     isDesignLibrary: boolean;
 };
@@ -1300,6 +1304,12 @@ export const prepareComponentsForMap: (components: ComponentSource[], opts: {
 
 // @internal
 export const PREVIEW_KEY = "sc_preview";
+
+// @public
+export enum PreviewHost {
+    // (undocumented)
+    DesignStudio = "designstudio"
+}
 
 // @internal
 export const processAbsoluteUrlTarget: (incomingPathData: ProcessedPath, existsRedirect: RedirectResult) => string;
@@ -1882,7 +1892,7 @@ export type WriteImportMapArgsInternal = WriteImportMapArgs & {
 
 // Warnings were encountered during analysis:
 //
-// src/client/sitecore-client.ts:71:3 - (ae-forgotten-export) The symbol "PageModeName" needs to be exported by the entry point api-surface.d.ts
+// src/client/sitecore-client.ts:72:3 - (ae-forgotten-export) The symbol "PageModeName" needs to be exported by the entry point api-surface.d.ts
 // src/editing/codegen/preview.ts:116:3 - (ae-forgotten-export) The symbol "ComponentImport_2" needs to be exported by the entry point api-surface.d.ts
 // src/tools/generate-map.ts:28:3 - (ae-incompatible-release-tags) The symbol "mapTemplate" is marked as @public, but its signature references "ComponentMapTemplate" which is marked as @internal
 // src/tools/generate-map.ts:28:3 - (ae-incompatible-release-tags) The symbol "mapTemplate" is marked as @public, but its signature references "EnhancedComponentMapTemplate" which is marked as @internal

@@ -18,6 +18,7 @@ export interface EditingRenderQueryParams {
   sc_variant?: string;
   sc_version?: string;
   sc_previewTime?: string;
+  sc_host?: string;
 }
 
 /**
@@ -50,6 +51,14 @@ export enum LayoutKind {
 }
 
 /**
+ * Application that requested the preview, sent as the `sc_host` query parameter.
+ * @public
+ */
+export enum PreviewHost {
+  DesignStudio = 'designstudio',
+}
+
+/**
  * Represents the kind of metadata element.
  * - open - starting chrome element
  * - close - closing chrome element
@@ -73,6 +82,7 @@ export type EditingPreviewData = {
   version?: string;
   layoutKind?: LayoutKind;
   previewTime?: string;
+  previewHost?: PreviewHost;
 };
 
 /**

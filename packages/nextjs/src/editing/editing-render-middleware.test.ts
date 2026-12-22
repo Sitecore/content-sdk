@@ -10,6 +10,7 @@ import {
   QUERY_PARAM_EDITING_SECRET,
   EditingRenderQueryParams,
   DesignLibraryMode,
+  PreviewHost,
 } from '@sitecore-content-sdk/content/editing';
 import { EditingRenderMiddleware, EditingNextApiRequest } from './editing-render-middleware';
 import { spy } from 'sinon';
@@ -442,6 +443,31 @@ describe('EditingRenderMiddleware', () => {
     expect(fetchRequestOptions).to.exist;
     const editingParams = JSON.parse(fetchRequestOptions?.headers[EDITING_PARAMS_HEADER]);
     expect(editingParams).to.have.property('previewTime', '2024-12-25T10:00:00Z');
+    expect(res.send).to.have.been.calledWith('<div>some html</div>');
+  });
+
+  it('should include previewHost in editing params for Design Studio preview', async () => {
+    const designStudioQuery = {
+      ...query,
+      mode: 'preview',
+      sc_host: PreviewHost.DesignStudio,
+    } as EditingRenderQueryParams;
+    const req = mockRequest({ query: designStudioQuery });
+    const res = mockResponse();
+
+    const middleware = new EditingRenderMiddleware();
+    const handler = middleware.getHandler();
+
+    const fetcherGetStub = sinon
+      .stub(middleware['dataFetcher'], 'get')
+      .resolves({ status: 200, statusText: 'success', data: '<div>some html</div>' });
+
+    await handler(req, res);
+
+    const fetchRequestOptions = fetcherGetStub.getCall(0).args[1];
+    expect(fetchRequestOptions).to.exist;
+    const editingParams = JSON.parse(fetchRequestOptions?.headers[EDITING_PARAMS_HEADER]);
+    expect(editingParams).to.have.property('previewHost', PreviewHost.DesignStudio);
     expect(res.send).to.have.been.calledWith('<div>some html</div>');
   });
 

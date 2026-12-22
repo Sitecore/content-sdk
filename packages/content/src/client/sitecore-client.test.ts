@@ -12,7 +12,7 @@ import {
 
 import { ErrorPage, SitecoreClient } from './sitecore-client';
 import { NoOpGraphQLClient } from './utils';
-import { LayoutKind, DesignLibraryMode } from '../../src/editing';
+import { LayoutKind, DesignLibraryMode, PreviewHost } from '../../src/editing';
 import { LayoutServiceData } from '../../layout';
 import { LayoutServicePageState, RenderingType } from '../layout';
 import { layoutData, componentsWithExperiencesArray } from '../test-data/personalizeData';
@@ -1130,6 +1130,37 @@ describe('SitecoreClient', () => {
           previewTime: previewData.previewTime,
         })
       ).to.be.true;
+    });
+
+    it('should expose the Design Studio host only in preview and keep it out of editing requests', async () => {
+      const previewData = {
+        site: 'default-site',
+        itemId: 'test-item-id',
+        language: 'en',
+        variantId: 'variant1',
+        previewHost: PreviewHost.DesignStudio,
+      };
+      editingServiceStub.fetchEditingData.resolves({ layoutData: structuredClone(layoutData) });
+
+      const preview = await sitecoreClient.getPreview({
+        ...previewData,
+        mode: LayoutServicePageState.Preview,
+      });
+
+      expect(preview?.mode).to.include({
+        isPreview: true,
+        isDesignLibrary: false,
+        previewHost: PreviewHost.DesignStudio,
+      });
+      expect(editingServiceStub.fetchEditingData.firstCall.args[0]).not.to.have.property(
+        'previewHost'
+      );
+
+      const edit = await sitecoreClient.getPreview({
+        ...previewData,
+        mode: LayoutServicePageState.Edit,
+      });
+      expect(edit?.mode).not.to.have.property('previewHost');
     });
 
     it('should forward the variant id to the editing service and not resolve personalization client-side', async () => {
