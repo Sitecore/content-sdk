@@ -10,6 +10,7 @@ import {
   QUERY_PARAM_EDITING_SECRET,
   INVALID_SECRET_HTML_MESSAGE,
   DesignLibraryMode,
+  PreviewHost,
   PREVIEW_KEY,
 } from '@sitecore-content-sdk/content/editing';
 import {
@@ -147,6 +148,11 @@ describe('createEditingRenderRouteHandlers', () => {
             version: query.sc_version,
             layoutKind: query.sc_layoutKind,
             ...(!isDesignLibrary && query.sc_previewTime && { previewTime: query.sc_previewTime }),
+            ...(!isDesignLibrary &&
+              query.mode === 'preview' &&
+              query.sc_host === PreviewHost.DesignStudio && {
+                previewHost: PreviewHost.DesignStudio,
+              }),
           };
         }),
         PREVIEW_COOKIES: {
@@ -471,6 +477,26 @@ describe('createEditingRenderRouteHandlers', () => {
       const [, , propagatedHeaders] = getEditingRequestHtmlStub.firstCall.args;
       const editingParams = JSON.parse(propagatedHeaders[EDITING_PARAMS_HEADER]);
       expect(editingParams).to.have.property('previewTime', '2024-12-25T10:00:00Z');
+    });
+
+    it('should include previewHost in editing params for Design Studio preview', async () => {
+      req.nextUrl!.searchParams = mockSearchParams({
+        [QUERY_PARAM_EDITING_SECRET]: secret,
+        mode: 'preview',
+        route: '/',
+        sc_itemid: '{11111111-1111-1111-1111-111111111111}',
+        sc_lang: 'en',
+        sc_site: 'website',
+        sc_host: PreviewHost.DesignStudio,
+      });
+
+      await handlers.GET(req as NextRequest);
+
+      expect(getEditingRequestHtmlStub).to.have.been.calledOnce;
+
+      const [, , propagatedHeaders] = getEditingRequestHtmlStub.firstCall.args;
+      const editingParams = JSON.parse(propagatedHeaders[EDITING_PARAMS_HEADER]);
+      expect(editingParams).to.have.property('previewHost', PreviewHost.DesignStudio);
     });
 
     it('should not include previewTime in editing params when sc_previewTime is absent (backward compatibility)', async () => {

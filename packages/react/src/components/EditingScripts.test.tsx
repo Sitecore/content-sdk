@@ -12,6 +12,7 @@ import { SitecoreProvider } from './SitecoreProvider';
 import {
   getContentSdkPagesClientData,
   getDesignLibraryScriptLink,
+  PreviewHost,
   DesignLibraryMode,
 } from '@sitecore-content-sdk/content/editing';
 import { PageMode } from '@sitecore-content-sdk/content/client';
@@ -386,7 +387,7 @@ describe('<EditingScripts />', () => {
         name: LayoutServicePageState.Preview,
         isNormal: false,
         isPreview: true,
-        previewHost: 'designstudio',
+        previewHost: PreviewHost.DesignStudio,
         isEditing: false,
         isDesignLibrary: false,
         designLibrary: { isVariantGeneration: false, isLowCode: false },

@@ -41,6 +41,7 @@ import {
   EditingService,
   ComponentLayoutService,
   DesignLibraryMode,
+  PreviewHost,
 } from '../editing';
 
 const { ERROR_MESSAGES } = constants;
@@ -90,7 +91,7 @@ export type PageMode = {
    * Whether the page is in preview mode
    */
   isPreview: boolean;
-  /** Host application for previews that require host-specific behavior. */
+  /** Application that requested the preview. */
   previewHost?: EditingPreviewData['previewHost'];
   /**
    * Whether the page is in editing mode
@@ -567,7 +568,7 @@ export class SitecoreClient implements BaseSitecoreClient {
     let layout = data.layoutData;
     layout = this.rewriteContentUrls(layout);
     const pageMode = this.getPageMode(mode);
-    if (pageMode.isPreview && previewData.previewHost === 'designstudio') {
+    if (pageMode.isPreview && previewData.previewHost === PreviewHost.DesignStudio) {
       pageMode.previewHost = previewData.previewHost;
     }
 

@@ -4,6 +4,7 @@ import { useSitecore } from './SitecoreProvider';
 import {
   getContentSdkPagesClientData,
   getDesignLibraryScriptLink,
+  PreviewHost,
 } from '@sitecore-content-sdk/content/editing';
 import { ThemePreviewEvents } from './ThemePreviewEvents';
 
@@ -27,7 +28,11 @@ export const EditingScripts = () => {
     return <></>;
   }
 
-  if (mode.isDesignLibrary || (mode.isPreview && mode.previewHost === 'designstudio')) {
+  // Design Library and Design Studio preview both need the Design Library script.
+  if (
+    mode.isDesignLibrary ||
+    (mode.isPreview && mode.previewHost === PreviewHost.DesignStudio)
+  ) {
     // Add cache buster to the script URL (format hh-dd-mm-yyyy, UTC)
     const now = new Date();
     const hour = String(now.getUTCHours()).padStart(2, '0');
@@ -44,6 +49,7 @@ export const EditingScripts = () => {
     );
   }
 
+  // Regular Pages preview needs only the theme live update listener.
   if (mode.isPreview) {
     return <ThemePreviewEvents />;
   }

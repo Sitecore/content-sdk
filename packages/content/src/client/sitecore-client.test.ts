@@ -12,7 +12,7 @@ import {
 
 import { ErrorPage, SitecoreClient } from './sitecore-client';
 import { NoOpGraphQLClient } from './utils';
-import { LayoutKind, DesignLibraryMode } from '../../src/editing';
+import { LayoutKind, DesignLibraryMode, PreviewHost } from '../../src/editing';
 import { LayoutServiceData } from '../../layout';
 import { LayoutServicePageState, RenderingType } from '../layout';
 import { layoutData, componentsWithExperiencesArray } from '../test-data/personalizeData';
@@ -1138,7 +1138,7 @@ describe('SitecoreClient', () => {
         itemId: 'test-item-id',
         language: 'en',
         variantId: 'variant1',
-        previewHost: 'designstudio' as const,
+        previewHost: PreviewHost.DesignStudio,
       };
       editingServiceStub.fetchEditingData.resolves({ layoutData: structuredClone(layoutData) });
 
@@ -1150,7 +1150,7 @@ describe('SitecoreClient', () => {
       expect(preview?.mode).to.include({
         isPreview: true,
         isDesignLibrary: false,
-        previewHost: 'designstudio',
+        previewHost: PreviewHost.DesignStudio,
       });
       expect(editingServiceStub.fetchEditingData.firstCall.args[0]).not.to.have.property(
         'previewHost'

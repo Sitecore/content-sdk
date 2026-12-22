@@ -4,6 +4,7 @@ import {
   EditingRenderQueryParams,
   isDesignLibraryMode,
   PREVIEW_KEY,
+  PreviewHost,
   QUERY_PARAM_EDITING_SECRET,
 } from '@sitecore-content-sdk/content/editing';
 import { LayoutServicePageState } from '@sitecore-content-sdk/content/layout';
@@ -75,7 +76,7 @@ export const mapEditingParams = (query: {
         layoutKind: query.sc_layoutKind,
         ...(query.sc_previewTime && { previewTime: query.sc_previewTime }),
         ...(query.mode === LayoutServicePageState.Preview &&
-          query.sc_host === 'designstudio' && { previewHost: query.sc_host }),
+          query.sc_host === PreviewHost.DesignStudio && { previewHost: PreviewHost.DesignStudio }),
       };
   return params;
 };

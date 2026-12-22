@@ -10,6 +10,7 @@ import {
   QUERY_PARAM_EDITING_SECRET,
   DesignLibraryMode,
   PREVIEW_KEY,
+  PreviewHost,
 } from '@sitecore-content-sdk/content/editing';
 import { DEFAULT_VARIANT } from '@sitecore-content-sdk/content/personalize';
 import { SITE_KEY } from '@sitecore-content-sdk/content/site';
@@ -233,8 +234,11 @@ describe('editing/utils', () => {
     });
 
     it('should map sc_host only for Design Studio preview', () => {
-      const query = { mode: 'preview', sc_host: 'designstudio' };
-      expect(mapEditingParams(query)).to.have.property('previewHost', 'designstudio');
+      const query = { mode: 'preview', sc_host: PreviewHost.DesignStudio };
+      expect(mapEditingParams(query)).to.have.property(
+        'previewHost',
+        PreviewHost.DesignStudio
+      );
 
       for (const sc_host of [undefined, '', 'pages', 'DesignStudio', 'https://example.com']) {
         expect(mapEditingParams({ ...query, sc_host })).not.to.have.property('previewHost');
