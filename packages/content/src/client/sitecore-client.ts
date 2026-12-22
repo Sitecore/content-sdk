@@ -90,6 +90,8 @@ export type PageMode = {
    * Whether the page is in preview mode
    */
   isPreview: boolean;
+  /** Host application for previews that require host-specific behavior. */
+  previewHost?: EditingPreviewData['previewHost'];
   /**
    * Whether the page is in editing mode
    */
@@ -564,11 +566,16 @@ export class SitecoreClient implements BaseSitecoreClient {
 
     let layout = data.layoutData;
     layout = this.rewriteContentUrls(layout);
+    const pageMode = this.getPageMode(mode);
+    if (pageMode.isPreview && previewData.previewHost === 'designstudio') {
+      pageMode.previewHost = previewData.previewHost;
+    }
+
     const page: Page = {
       locale: language,
       layout,
       siteName: layout.sitecore.context.site?.name || site,
-      mode: this.getPageMode(mode),
+      mode: pageMode,
     };
 
     return page;

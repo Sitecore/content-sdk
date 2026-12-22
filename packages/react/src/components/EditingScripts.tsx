@@ -9,8 +9,8 @@ import { ThemePreviewEvents } from './ThemePreviewEvents';
 
 /**
  * Renders client scripts and data for editing/preview mode for Pages.
- * Renders script required for the Design Library (when mode.isDesignLibrary is true).
- * In preview mode renders only the theme live update listener.
+ * Loads the Design Library script for Design Library and Design Studio preview.
+ * All previews retain the theme live update listener.
  * @returns A JSX element containing the editing scripts or an empty fragment if not in editing/preview mode.
  * @public
  */
@@ -27,13 +27,7 @@ export const EditingScripts = () => {
     return <></>;
   }
 
-  // In preview mode no editing scripts are needed, only the theme live update listener
-  if (mode.isPreview) {
-    return <ThemePreviewEvents />;
-  }
-
-  // In case of Design Library - render only the script for Design Library
-  if (mode.isDesignLibrary) {
+  if (mode.isDesignLibrary || (mode.isPreview && mode.previewHost === 'designstudio')) {
     // Add cache buster to the script URL (format hh-dd-mm-yyyy, UTC)
     const now = new Date();
     const hour = String(now.getUTCHours()).padStart(2, '0');
@@ -48,6 +42,10 @@ export const EditingScripts = () => {
         <ThemePreviewEvents />
       </>
     );
+  }
+
+  if (mode.isPreview) {
+    return <ThemePreviewEvents />;
   }
 
   const contentSdkClientData = { ...clientData, ...getContentSdkPagesClientData() };

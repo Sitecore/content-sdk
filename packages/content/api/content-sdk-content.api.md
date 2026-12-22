@@ -467,6 +467,7 @@ export type EditingPreviewData = {
     version?: string;
     layoutKind?: LayoutKind;
     previewTime?: string;
+    previewHost?: 'designstudio';
 };
 
 // @internal
@@ -477,6 +478,8 @@ export interface EditingRenderQueryParams {
     mode: Exclude<LayoutServicePageState, 'normal'> | DesignLibraryMode;
     // (undocumented)
     route: string;
+    // (undocumented)
+    sc_host?: string;
     // (undocumented)
     sc_itemid: string;
     // (undocumented)
@@ -1215,6 +1218,7 @@ export type PageMode = {
     };
     isNormal: boolean;
     isPreview: boolean;
+    previewHost?: EditingPreviewData['previewHost'];
     isEditing: boolean;
     isDesignLibrary: boolean;
 };

@@ -232,6 +232,19 @@ describe('editing/utils', () => {
       expect(params).to.have.property('language', undefined);
     });
 
+    it('should map sc_host only for Design Studio preview', () => {
+      const query = { mode: 'preview', sc_host: 'designstudio' };
+      expect(mapEditingParams(query)).to.have.property('previewHost', 'designstudio');
+
+      for (const sc_host of [undefined, '', 'pages', 'DesignStudio', 'https://example.com']) {
+        expect(mapEditingParams({ ...query, sc_host })).not.to.have.property('previewHost');
+      }
+
+      for (const mode of ['edit', 'normal', ...Object.values(DesignLibraryMode)]) {
+        expect(mapEditingParams({ ...query, mode })).not.to.have.property('previewHost');
+      }
+    });
+
     it('should include previewTime when sc_previewTime is provided for editing mode', () => {
       const query = {
         mode: 'edit',

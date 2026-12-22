@@ -18,6 +18,7 @@ export interface EditingRenderQueryParams {
   sc_variant?: string;
   sc_version?: string;
   sc_previewTime?: string;
+  sc_host?: string;
 }
 
 /**
@@ -73,6 +74,8 @@ export type EditingPreviewData = {
   version?: string;
   layoutKind?: LayoutKind;
   previewTime?: string;
+  /** Identifies the application requesting a Design Studio preview. */
+  previewHost?: 'designstudio';
 };
 
 /**
