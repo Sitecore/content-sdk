@@ -1,0 +1,37 @@
+name: Release guards
+description: >
+  Runs the release guard of a release branch: one branch-scoped step per release flow, so each
+  flow's guard stays explicit. Branches without a guard run none. Used by publish_stable_release_prep.yml (before
+  changesets/action) and pr_release_branch_guards.yml (on the PR merge commit). Needs the
+  repository checked out with full history and tags, and the release setup done.
+
+inputs:
+  branch:
+    description: The release branch (publish_stable_release_prep.yml - the pushed branch; PR check - the PR base branch)
+    required: true
+  base-sha:
+    description: The commit before the checked one (publish_stable_release_prep.yml - the push's before; PR check - the PR base)
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - name: Product release guards (scope, versions)
+      if: startsWith(inputs.branch, 'release/product/')
+      shell: bash
+      env:
+        BASE_SHA: ${{ inputs.base-sha }}
+        RELEASE_BRANCH: ${{ inputs.branch }}
+      run: node ./scripts/release/guards/product_release.ts
+
+    - name: Hotfix release guards
+      if: startsWith(inputs.branch, 'release/hotfix/')
+      shell: bash
+      env:
+        BASE_SHA: ${{ inputs.base-sha }}
+      run: node ./scripts/release/guards/hotfix_release.ts
+
+    - name: Legacy changesets guard
+      if: startsWith(inputs.branch, 'release/legacy/')
+      shell: bash
+      run: node ./scripts/release/guards/legacy_release.ts

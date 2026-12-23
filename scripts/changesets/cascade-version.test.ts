@@ -1,3 +1,4 @@
+/* eslint-disable jsdoc/require-jsdoc */
 import { appendFileSync } from 'fs';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import type { Packages } from '@manypkg/get-packages';
@@ -10,9 +11,13 @@ const mocks = vi.hoisted(() => {
     packages: [] as { dir: string; packageJson: { name: string; version: string } }[],
   };
   const defaultReadConfig = {
-    commit: true,
-    changelog: true,
-    snapshot: { prereleaseTemplate: undefined as string | undefined },
+    config: {
+      commit: true,
+      changelog: true,
+      snapshot: { prereleaseTemplate: undefined as string | undefined },
+    },
+    warnings: [] as string[],
+    errors: undefined,
   };
   return {
     getCommitsThatAddFiles: vi.fn().mockResolvedValue([]),
@@ -38,17 +43,29 @@ vi.mock('fs', () => ({
   appendFileSync: vi.fn(),
 }));
 
+// run main() on import, as when the script is executed directly
+vi.mock('./utils', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('./utils')>()),
+  // as the real runMain, minus the "is this the script being run" check
+  runMain: (_url: string, main: () => Promise<void>) => {
+    main().catch((error: Error) => {
+      console.error('❌ Error:', error.message);
+      process.exit(1);
+    });
+  },
+}));
+
 vi.mock('@changesets/git', () => ({
   getCommitsThatAddFiles: mocks.getCommitsThatAddFiles,
   getCurrentCommitId: mocks.getCurrentCommitId,
 }));
 
 vi.mock('@changesets/read', () => ({
-  default: mocks.readChangesets,
+  readChangesets: mocks.readChangesets,
 }));
 
 vi.mock('@changesets/config', () => ({
-  read: mocks.readConfig,
+  readConfig: mocks.readConfig,
 }));
 
 vi.mock('@changesets/pre', () => ({
@@ -64,11 +81,11 @@ vi.mock('@changesets/get-dependents-graph', () => ({
 }));
 
 vi.mock('@changesets/assemble-release-plan', () => ({
-  default: mocks.assembleReleasePlan,
+  assembleReleasePlan: mocks.assembleReleasePlan,
 }));
 
 vi.mock('@changesets/apply-release-plan', () => ({
-  default: mocks.applyReleasePlan,
+  applyReleasePlan: mocks.applyReleasePlan,
 }));
 
 function mkPackages(names: string[]) {
@@ -81,12 +98,14 @@ function mkPackages(names: string[]) {
   };
 }
 
-function baseConfig(overrides: Record<string, unknown> = {}) {
+function mockReadConfig(overrides: Record<string, unknown> = {}) {
   return {
-    commit: true,
-    changelog: true,
-    snapshot: { prereleaseTemplate: undefined as string | undefined },
-    ...overrides,
+    config: {
+      commit: true,
+      changelog: true,
+      snapshot: { prereleaseTemplate: undefined as string | undefined },
+      ...overrides,
+    },
   };
 }
 
@@ -114,7 +133,7 @@ describe('cascade-version', () => {
     delete process.env.GITHUB_OUTPUT;
     process.argv = ['node', 'tsx', 'scripts/changesets/cascade-version.ts'];
     mocks.getPackages.mockResolvedValue(mkPackages([]));
-    mocks.readConfig.mockResolvedValue(baseConfig());
+    mocks.readConfig.mockResolvedValue(mockReadConfig());
     mocks.readPreState.mockResolvedValue(undefined);
     mocks.readChangesets.mockResolvedValue([]);
     mocks.getCommitsThatAddFiles.mockResolvedValue([]);
@@ -146,8 +165,8 @@ describe('cascade-version', () => {
 
   describe('non-snapshot mode (full release)', () => {
     it('should not apply release plan when --dry-run is passed', async () => {
-      const cfg = baseConfig({ commit: true });
-      mocks.readConfig.mockResolvedValue(cfg);
+      const result = mockReadConfig({ commit: true });
+      mocks.readConfig.mockResolvedValue(result);
       process.argv.push('--dry-run');
       mocks.readChangesets.mockResolvedValue([
         {
@@ -169,7 +188,7 @@ describe('cascade-version', () => {
 
       await importCascade();
       await waitFor(() => mocks.assembleReleasePlan.mock.calls.length > 0);
-      expect(cfg.commit).toBe(false);
+      expect(result.config.commit).toBe(false);
       expect(mocks.applyReleasePlan).not.toHaveBeenCalled();
     });
 
@@ -214,7 +233,7 @@ describe('cascade-version', () => {
       expect(finalCs?.length).toBe(1);
     });
 
-    it('should generate casacade changesets for dependent packages when major or minor changesets present', async () => {
+    it('should generate casacade changesets for dependent packages when major changesets present', async () => {
       mocks.readChangesets.mockResolvedValue([
         {
           id: 'r1',
@@ -255,12 +274,12 @@ describe('cascade-version', () => {
       expect(forReact?.releases[0]?.type).toBe('major');
     });
 
-    it('should generate synthetic cascade changesets for every transitive downstream dependent when the source changeset qualifies for cascade', async () => {
+    it('should generate synthetic cascade changesets for every transitive downstream dependent when the source changeset qualifies for cascade (major)', async () => {
       mocks.readChangesets.mockResolvedValue([
         {
           id: 'r1',
-          summary: 'Minor',
-          releases: [{ name: '@sitecore-content-sdk/search', type: 'minor' }],
+          summary: 'Major',
+          releases: [{ name: '@sitecore-content-sdk/search', type: 'major' }],
         },
       ]);
       mocks.getCommitsThatAddFiles.mockResolvedValue(['2222222']);
@@ -360,14 +379,14 @@ describe('cascade-version', () => {
       expect(finalCs?.length).toBeGreaterThan(0);
     });
 
-    it('should attach the correct per-package release type to cascade changesets when one changeset releases multiple packages', async () => {
+    it('should attach the major per-package release type to cascade changesets when one changeset releases multiple packages', async () => {
       mocks.readChangesets.mockResolvedValue([
         {
           id: 'multi',
           summary: 'Both',
           releases: [
-            { name: '@sitecore-content-sdk/core', type: 'major' },
-            { name: '@sitecore-content-sdk/content', type: 'minor' },
+            { name: '@sitecore-content-sdk/core', type: 'minor' },
+            { name: '@sitecore-content-sdk/content', type: 'major' },
           ],
         },
       ]);
@@ -394,18 +413,18 @@ describe('cascade-version', () => {
         summary: string;
         releases: { type: string }[];
       }[];
-      const majorSynth = finalCs?.find(
-        (c) =>
-          c.id.startsWith('cascade-changeset-') &&
-          c.summary.includes('major `@sitecore-content-sdk/core`')
-      );
       const minorSynth = finalCs?.find(
         (c) =>
           c.id.startsWith('cascade-changeset-') &&
-          c.summary.includes('minor `@sitecore-content-sdk/content`')
+          c.summary.includes('minor `@sitecore-content-sdk/core`')
+      );
+      const majorSynth = finalCs?.find(
+        (c) =>
+          c.id.startsWith('cascade-changeset-') &&
+          c.summary.includes('major `@sitecore-content-sdk/content`')
       );
       expect(majorSynth?.releases[0]?.type).toBe('major');
-      expect(minorSynth?.releases[0]?.type).toBe('minor');
+      expect(minorSynth).toBe(undefined);
     });
 
     it('should merge readChangesets output with getCommitsThatAddFiles results in .changeset path order when building changesets-with-commits', async () => {
@@ -517,6 +536,36 @@ describe('cascade-version', () => {
     });
   });
 
+  describe('config validation', () => {
+    it('should throw when readConfig returns empty', async () => {
+      const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+      mocks.readConfig.mockResolvedValue(undefined);
+
+      await importCascade();
+      await waitFor(() => exitSpy.mock.calls.length > 0);
+      expect(exitSpy).toHaveBeenCalledWith(1);
+      expect(errorSpy).toHaveBeenCalledWith(
+        '❌ Error:',
+        'Failed to read changesets config (.changeset/config.json).'
+      );
+      expect(mocks.assembleReleasePlan).not.toHaveBeenCalled();
+    });
+
+    it('should throw when readConfig result has empty config', async () => {
+      const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+      mocks.readConfig.mockResolvedValue({ config: undefined });
+
+      await importCascade();
+      await waitFor(() => exitSpy.mock.calls.length > 0);
+      expect(exitSpy).toHaveBeenCalledWith(1);
+      expect(errorSpy).toHaveBeenCalledWith(
+        '❌ Error:',
+        'Failed to read changesets config (.changeset/config.json).'
+      );
+      expect(mocks.assembleReleasePlan).not.toHaveBeenCalled();
+    });
+  });
+
   describe('snapshot mode', () => {
     it('should exit with error when --snapshot is passed but changesets is in "pre" mode', async () => {
       process.argv.push('--snapshot');
@@ -531,7 +580,7 @@ describe('cascade-version', () => {
       process.argv.push('--snapshot');
       process.env.GITHUB_OUTPUT = '/tmp/github-output-mock';
       mocks.readConfig.mockResolvedValue(
-        baseConfig({ snapshot: { prereleaseTemplate: '0.0.0-{tag}' } })
+        mockReadConfig({ snapshot: { prereleaseTemplate: '0.0.0-{tag}' } })
       );
       mocks.readChangesets.mockResolvedValue([
         {
@@ -592,7 +641,7 @@ describe('cascade-version', () => {
         process.argv = ['node', 'tsx', 'scripts/changesets/cascade-version.ts', '--snapshot'];
         mocks.getPackages.mockResolvedValue(mkPackages(['@sitecore-content-sdk/core']));
         mocks.readConfig.mockResolvedValue(
-          baseConfig({
+          mockReadConfig({
             snapshot: { prereleaseTemplate: scenario.prereleaseTemplate },
           })
         );
@@ -639,10 +688,9 @@ describe('cascade-version', () => {
 
     it('should call applyReleasePlan with changelog disabled and the canary tag when snapshot mode is on', async () => {
       process.argv.push('--snapshot');
-      const cfg = baseConfig({
-        snapshot: { prereleaseTemplate: '0.0.0-{tag}' },
-      });
-      mocks.readConfig.mockResolvedValue(cfg);
+      mocks.readConfig.mockResolvedValue(
+        mockReadConfig({ snapshot: { prereleaseTemplate: '0.0.0-{tag}' } })
+      );
       mocks.readChangesets.mockResolvedValue([
         {
           id: 'r1',
@@ -668,7 +716,7 @@ describe('cascade-version', () => {
       vi.stubEnv('CANARY_PREFIX', 'beta');
       process.argv.push('--snapshot');
       mocks.readConfig.mockResolvedValue(
-        baseConfig({ snapshot: { prereleaseTemplate: '0.0.0-{tag}' } })
+        mockReadConfig({ snapshot: { prereleaseTemplate: '0.0.0-{tag}' } })
       );
       mocks.readChangesets.mockResolvedValue([
         {
@@ -689,7 +737,7 @@ describe('cascade-version', () => {
         unknown,
         unknown,
         unknown,
-        { tag: string; commit?: string },
+        { tag: string; commit?: string }
       ];
       expect(assembleArgs[4]).toEqual({ tag: 'beta' });
       expect(mocks.applyReleasePlan).toHaveBeenCalledWith(
@@ -704,7 +752,7 @@ describe('cascade-version', () => {
       vi.stubEnv('CANARY_PREFIX', '');
       process.argv.push('--snapshot');
       mocks.readConfig.mockResolvedValue(
-        baseConfig({ snapshot: { prereleaseTemplate: '0.0.0-{tag}' } })
+        mockReadConfig({ snapshot: { prereleaseTemplate: '0.0.0-{tag}' } })
       );
       mocks.readChangesets.mockResolvedValue([
         {
@@ -725,7 +773,7 @@ describe('cascade-version', () => {
         unknown,
         unknown,
         unknown,
-        { tag: string; commit?: string },
+        { tag: string; commit?: string }
       ];
       expect(assembleArgs[4]).toEqual({ tag: 'canary' });
       expect(mocks.applyReleasePlan).toHaveBeenCalledWith(
@@ -739,7 +787,7 @@ describe('cascade-version', () => {
     it('should apply the same cascade release type to create-content-sdk-app as to other dependents when in snapshot mode', async () => {
       process.argv.push('--snapshot');
       mocks.readConfig.mockResolvedValue(
-        baseConfig({ snapshot: { prereleaseTemplate: '0.0.0-{tag}' } })
+        mockReadConfig({ snapshot: { prereleaseTemplate: '0.0.0-{tag}' } })
       );
       mocks.readChangesets.mockResolvedValue([
         {

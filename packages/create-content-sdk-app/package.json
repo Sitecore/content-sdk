@@ -8,7 +8,7 @@
   },
   "bin": "./dist/index.js",
   "scripts": {
-    "build": "npm run clean && tsc && ts-node ./scripts/build-templates.ts",
+    "build": "npm run clean && tsc",
     "clean": "del-cli dist types",
     "lint": "eslint \"./src/**/*.ts\"",
     "watch": "ts-node ./scripts/watch-templates.ts",
@@ -33,6 +33,8 @@
     "dist"
   ],
   "dependencies": {
+    "@sitecore-content-sdk/angular-templates": "^1.0.0",
+    "@sitecore-content-sdk/nextjs-templates": "^2.4.0",
     "chalk": "^4.1.2",
     "cross-spawn": "^7.0.6",
     "ejs": "^3.1.10",
@@ -40,6 +42,9 @@
     "glob": "^13.0.0",
     "inquirer": "^8.2.4",
     "minimist": "^1.2.8"
+  },
+  "peerDependencies": {
+    "@sitecore-content-sdk/cli": "^2.3.0"
   },
   "devDependencies": {
     "@sitecore-content-sdk/analytics-core": "^2.1.2",

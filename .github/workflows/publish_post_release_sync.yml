@@ -1,0 +1,95 @@
+name: Post-release Sync
+
+on:
+  workflow_call:
+    inputs:
+      release_sha:
+        description: Commit that Changesets published
+        required: true
+        type: string
+      base_sha:
+        description: Commit before the release
+        required: true
+        type: string
+      published_packages:
+        description: JSON list of packages reported by Changesets
+        required: true
+        type: string
+    secrets:
+      GH_APP_ID:
+        required: true
+      GH_APP_PRIVATE_KEY:
+        required: true
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    env:
+      YARN_ENABLE_IMMUTABLE_INSTALLS: false
+    steps:
+      - name: Generate GitHub App Token
+        id: generate-token
+        uses: actions/create-github-app-token@v2
+        with:
+          app-id: ${{ secrets.GH_APP_ID }}
+          private-key: ${{ secrets.GH_APP_PRIVATE_KEY }}
+          owner: ${{ github.repository_owner }}
+
+      - name: Checkout release commit
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.release_sha }}
+          fetch-depth: 0
+          persist-credentials: false
+          token: ${{ steps.generate-token.outputs.token }}
+
+      - name: Release setup
+        uses: ./.github/actions/release-setup
+        with:
+          token: ${{ steps.generate-token.outputs.token }}
+          clean-cache: 'true'
+
+      # One step per release flow; each runs its entry script's post-release steps
+      # (scripts/release/post-release-sync/<flow>_release.ts).
+      - name: Sync full release
+        if: github.ref_name == 'dev'
+        env:
+          RELEASE_SHA: ${{ inputs.release_sha }}
+          BASE_SHA: ${{ inputs.base_sha }}
+          PUBLISHED_PACKAGES: ${{ inputs.published_packages }}
+          GH_TOKEN: ${{ steps.generate-token.outputs.token }}
+        run: node ./scripts/release/post-release-sync/dev_release.ts
+
+      - name: Sync product release
+        if: startsWith(github.ref_name, 'release/product/')
+        env:
+          RELEASE_SHA: ${{ inputs.release_sha }}
+          BASE_SHA: ${{ inputs.base_sha }}
+          PUBLISHED_PACKAGES: ${{ inputs.published_packages }}
+          GH_TOKEN: ${{ steps.generate-token.outputs.token }}
+        run: node ./scripts/release/post-release-sync/product_release.ts
+
+      - name: Sync hotfix release
+        if: startsWith(github.ref_name, 'release/hotfix/')
+        env:
+          RELEASE_SHA: ${{ inputs.release_sha }}
+          BASE_SHA: ${{ inputs.base_sha }}
+          PUBLISHED_PACKAGES: ${{ inputs.published_packages }}
+          GH_TOKEN: ${{ steps.generate-token.outputs.token }}
+        run: node ./scripts/release/post-release-sync/hotfix_release.ts
+
+      - name: Sync legacy release
+        # This step skips betas as we do not use stable release for beta branches
+        if: >-
+          startsWith(github.ref_name, 'release/legacy/') ||
+          github.ref_name == 'release/1.x.x'
+        env:
+          RELEASE_SHA: ${{ inputs.release_sha }}
+          BASE_SHA: ${{ inputs.base_sha }}
+          PUBLISHED_PACKAGES: ${{ inputs.published_packages }}
+          GH_TOKEN: ${{ steps.generate-token.outputs.token }}
+        run: node ./scripts/release/post-release-sync/other_release.ts
