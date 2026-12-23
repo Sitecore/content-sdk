@@ -1,4 +1,4 @@
-So---
+---
 'create-content-sdk-app': patch
 ---
 
