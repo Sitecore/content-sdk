@@ -1,7 +1,11 @@
 name: Release Branch Guards
 
-# PR check for release branches (scripts/release/release-branch-guards.ts). The base branch picks the guards:
-# - release/limited/**, release/hotfix/**: release versions. On the release PR (opened by
+# PR checks for release branches; the target branch selects the guard script:
+# - release/product/**: product scope. Fails on changesets for the left-out (other products')
+#   packages, and on a release plan that bumps one (e.g. a shared major cascading into the other
+#   product): the product release would publish them under `latest`. Ship them from dev instead.
+# - release/hotfix/**: major changesets. Fails on any: majors ship from dev or a product release.
+# - release/product/**, release/hotfix/**: release versions. On the release PR (opened by
 #   changesets/action), fails when a version it bumps to is already on npm from another release branch or is
 #   lower than npm `latest`. Other PRs pass: they keep changesets or change no versions.
 # - release/legacy/**: legacy changesets. Fails on changesets a legacy branch can't release: for a package
@@ -12,7 +16,7 @@ on:
   pull_request:
     types: [opened, synchronize, reopened]
     branches:
-      - 'release/limited/**'
+      - 'release/product/**'
       - 'release/hotfix/**'
       - 'release/legacy/**'
 
@@ -41,8 +45,8 @@ jobs:
         with:
           install: update
 
-      - name: Release branch guards
-        env:
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
-        run: node ./scripts/release/release-branch-guards.ts
-
+      - name: Release guards
+        uses: ./.github/actions/release-guards
+        with:
+          branch: ${{ github.base_ref }}
+          base-sha: ${{ github.event.pull_request.base.sha }}

@@ -23,5 +23,5 @@ export const PRODUCTS_PATH = '.changeset/products.config.json';
 /** The main branch: full releases. */
 export const MAIN_BRANCH = 'dev';
 
-/** Strictly released code: re-created / overlaid after every full, limited and hotfix release. */
+/** Strictly released code: re-created / overlaid after every full, product and hotfix release. */
 export const RELEASE_LATEST = 'release/latest';

@@ -75,14 +75,22 @@ jobs:
         if: ${{ !startsWith(github.base_ref, 'release/legacy/') }}
         run: yarn changeset:test
 
-      # publish.yml and pr_release_branch_guards.yml run these with plain node (Node 24 type
-      # stripping), which vitest doesn't exercise: a local import without its .ts extension or a
-      # type imported without `type` only fails here. Read-only runs on branches without guards.
+      # The release workflows run these with plain node (Node 24 type stripping), which vitest
+      # doesn't exercise: a local import without its .ts extension or a type imported without
+      # `type` only fails here. Import-only: runMain skips main for an imported module, so no
+      # guard checks this branch's changesets and no sync touches git.
       - name: Smoke-test release scripts run by plain node
         if: ${{ !startsWith(github.base_ref, 'release/legacy/') }}
         run: |
+          node --input-type=module -e "
+            for (const script of [
+              'release-info',
+              'guards/product_release', 'guards/hotfix_release', 'guards/legacy_release',
+              'post-release-sync/dev_release', 'post-release-sync/product_release',
+              'post-release-sync/hotfix_release', 'post-release-sync/other_release',
+            ]) await import('./scripts/release/' + script + '.ts');
+          "
           node ./scripts/release/release-info.ts dev
-          node ./scripts/release/release-branch-guards.ts dev
 
       # Legacy branches (release/legacy/<product>/v<N>) hold only their product, so scaffold only
       # its samples; everywhere else scaffold all products' samples.

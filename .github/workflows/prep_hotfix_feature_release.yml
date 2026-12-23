@@ -1,7 +1,7 @@
 name: Prepare Hotfix / Feature Release
 
 # Branches `release/hotfix/<UTC timestamp>` off the head of `release/latest`, which holds strictly
-# released code (publish.yml keeps it in sync after dev, limited and hotfix
+# released code (publish_post_release_sync.yml keeps it in sync after dev, product and hotfix
 # releases). The release ships only what is cherry-picked onto it from dev:
 # - a hotfix: the fix commit(s);
 # - a feature release: the commits of one feature, without the rest of dev;
@@ -43,7 +43,7 @@ jobs:
         run: |
           set -euo pipefail
           if ! git fetch origin release/latest; then
-            echo "Branch release/latest not found. publish.yml sets it after a release from dev, release/limited/* or release/hotfix/*."
+            echo "Branch release/latest not found. publish_post_release_sync.yml sets it after a release from dev, release/product/* or release/hotfix/*."
             exit 1
           fi
           BASE_SHA="$(git rev-parse origin/release/latest)"
@@ -82,4 +82,3 @@ jobs:
             echo "4. Merging them updates the hotfix canaries and opens the release PR"
             echo "5. Merge the release PR to publish (\`latest\`); the version bump is cherry-picked back to dev"
           } >> "$GITHUB_STEP_SUMMARY"
-

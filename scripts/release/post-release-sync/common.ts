@@ -1,23 +1,20 @@
 /**
- * Everything that follows a stable publish to sync monorepo release branches.
- * `publish.yml` runs it after changesets/action publishes;
+ * Shared setup and sync operations used by the branch-specific post-release scripts.
  *
  * Input (env):
  * - GITHUB_REF_NAME: the release branch
- * - RELEASE_SHA: the release commit (default: GITHUB_SHA, then HEAD); must be on the checked-out branch
+ * - RELEASE_SHA: the commit the publish run released (default: GITHUB_SHA, then HEAD)
  * - BASE_SHA: the commit before the release (default: the release commit's first parent)
- * - PUBLISHED_PACKAGES: changesets/action `published-packages` JSON (optional; absent in a retry)
+ * - PUBLISHED_PACKAGES: changesets/action `published-packages` JSON (optional; a re-run of the
+ *   sync job passes the same list; without it, the release's packages found on npm)
  * - GH_TOKEN: for the conflict PR to dev
- *
- * Usage: tsx ./scripts/release/post-release-sync.ts
  */
 /* eslint-disable jsdoc/require-jsdoc */
 /* eslint-disable jsdoc/require-param */
 
 import { execFileSync } from 'child_process';
 import { getPackages } from '@manypkg/get-packages';
-import { runMain } from '../changesets/utils';
-import { createLegacyBranches, refreshLegacyLockfiles } from './legacy/create-legacy-branches';
+import { createLegacyBranches, refreshLegacyLockfiles } from './create-legacy-branches.ts';
 import {
   changedVersions,
   git,
@@ -31,22 +28,10 @@ import {
   versionsAt,
   type PackageVersion,
   type WorkspacePackage,
-  branchPrefix,
-} from './utils';
-import { MAIN_BRANCH, RELEASE_LATEST } from '../constants';
+} from '../utils.ts';
+import { MAIN_BRANCH, RELEASE_LATEST } from '../../constants.ts';
 
-/** Post-release steps by branch prefix (`branchPrefix`), run in order (see header). */
-const POST_RELEASE_STEPS = new Map<string, Step[]>([
-  [MAIN_BRANCH, [createLegacyBranchesOnMajor, latestBranchSync, refreshLegacyLockfiles]],
-  [
-    'release/limited',
-    [createLegacyBranchesOnMajor, latestPackagesSync, refreshLegacyLockfiles, devBranchSync],
-  ],
-  ['release/hotfix', [latestPackagesSync, refreshLegacyLockfiles, devBranchSync]],
-]);
-
-/** Other branches (legacy, ver1, betas, ...) don't touch `release/latest` or dev. */
-const OTHER_STEPS: Step[] = [refreshLegacyLockfiles];
+export { refreshLegacyLockfiles };
 
 /** The release a post-release run is for. */
 export interface SyncContext {
@@ -107,7 +92,7 @@ export async function latestBranchSync({ releaseSha, published }: SyncContext): 
 }
 
 /**
- * Limited / hotfix release: overlay the published packages' directories from the release commit
+ * Product / hotfix release: overlay the published packages' directories from the release commit
  * onto `release/latest`, refresh `yarn.lock` and commit. Skipped when it already holds the release
  * or newer (a re-run after a later release must not roll it back).
  */
@@ -148,7 +133,10 @@ export async function latestPackagesSync({
   }
 }
 
-/** Cherry-picks the release's version bump onto dev (see header, step 4). */
+/**
+ * Product / hotfix release: cherry-picks the release commit (version bump and changelogs) onto dev.
+ * Skipped when dev already holds the versions; on conflicts, opens a PR from a sync branch.
+ */
 export async function devBranchSync({
   branch,
   releaseSha,
@@ -177,7 +165,7 @@ export async function devBranchSync({
   git('-c', 'core.editor=true', 'cherry-pick', '--continue');
   git('push', '-f', 'origin', `HEAD:refs/heads/${syncBranch}`);
   try {
-    execFileSync(
+    const url = execFileSync(
       'gh',
       [
         'pr',
@@ -192,19 +180,25 @@ export async function devBranchSync({
         `Automated cherry-pick of \`${releaseSha}\` (${branch} version bump) onto dev hit ` +
           'conflicts. Resolve the conflict markers in this PR before merging.',
       ],
-      { stdio: 'inherit' }
-    );
-  } catch {
-    console.log(`  a PR for ${syncBranch} may already exist.`);
+      { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }
+    ).trim();
+    console.log(`  ⚠️ cherry-pick conflicts; opened ${url} from ${syncBranch} to ${MAIN_BRANCH}`);
+  } catch (error) {
+    // A re-run finds the PR of its first attempt (the force-push above updated it). Any other
+    // failure (auth, network, ...) fails the step: the bump must not silently miss dev.
+    const stderr = String((error as { stderr?: string }).stderr ?? '');
+    if (!stderr.includes('already exists')) {
+      throw new Error(`Couldn't open the sync PR from ${syncBranch}: ${stderr.trim() || error}`);
+    }
+    console.log(`  ⚠️ cherry-pick conflicts; the PR from ${syncBranch} already exists (updated).`);
   }
-  console.log(`  ⚠️ cherry-pick conflicts; opened a PR from ${syncBranch} to ${MAIN_BRANCH}`);
   return 'conflict-pr';
 }
 
 /**
  * Runs the steps one by one and stops at the first failure: a later step may depend on an earlier
  * one (the `release/latest` sync must wait for the legacy branches, which are cut from it). Every
- * step is idempotent: fix the cause and re-run (Retry Failed Release Sync).
+ * step is idempotent: fix the cause and re-run the sync job ("Re-run failed jobs").
  */
 export async function runSteps(steps: Step[], ctx: SyncContext): Promise<void> {
   for (const step of steps) {
@@ -218,43 +212,27 @@ export async function runSteps(steps: Step[], ctx: SyncContext): Promise<void> {
 }
 
 /** Legacy branches are cut from `release/latest` before this release, so this runs before the sync. */
-function createLegacyBranchesOnMajor({ published }: SyncContext): Promise<void> {
+export function createLegacyBranchesOnMajor({ published }: SyncContext): Promise<void> {
   return createLegacyBranches(published);
 }
 
-/** Runs the post-release steps of the branch's prefix; throws at the first failing step. */
-export async function syncRelease(
-  branch: string,
-  releaseSha: string,
-  published: PackageVersion[]
-): Promise<void> {
-  const steps = POST_RELEASE_STEPS.get(branchPrefix(branch)) ?? OTHER_STEPS;
-  await runSteps(steps, { branch, releaseSha, published });
-}
-
-async function main(): Promise<void> {
+export async function setupPostReleaseSync(): Promise<SyncContext | null> {
   const branch = process.env.GITHUB_REF_NAME;
   if (!branch) throw new Error('GITHUB_REF_NAME is not set.');
   const releaseSha = git('rev-parse', process.env.RELEASE_SHA || process.env.GITHUB_SHA || 'HEAD');
-  if (tryGit('merge-base', '--is-ancestor', releaseSha, 'HEAD') === null) {
-    throw new Error(`${releaseSha} is not on ${branch}; pass the release commit of this branch.`);
-  }
   const envBase = process.env.BASE_SHA ?? '';
   const base = isUnsetSha(envBase) ? `${releaseSha}^1` : envBase;
 
-  // changesets/action's published-packages when run from publish.yml; absent in a retry
+  // changesets/action's published-packages, passed on by publish_stable_release_prep.yml
   const reported: PackageVersion[] = JSON.parse(process.env.PUBLISHED_PACKAGES || '[]');
   const published = releasedPackages(await changedVersions(base, releaseSha), npmInfo, reported);
   if (published.length === 0) {
     console.log(`No package of release ${releaseSha.slice(0, 7)} is on npm; nothing to sync.`);
-    return;
+    return null;
   }
   console.log(
     `Release ${releaseSha.slice(0, 7)} on ${branch}: ${published.map(releaseTag).join(', ')}`
   );
 
-  await syncRelease(branch, releaseSha, published);
-  console.log('\n✅ Post-release sync complete.');
+  return { branch, releaseSha, published };
 }
-
-runMain(import.meta.url, main);

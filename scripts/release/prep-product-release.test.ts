@@ -5,11 +5,12 @@ import type { Packages } from '@manypkg/get-packages';
 import type { NewChangeset, VersionType } from '@changesets/types';
 import { getCascadeReleasePlan } from '../changesets/cascade-version';
 import {
+  compositeChangesets,
   excludedChangesets,
-  limitedReleases,
+  productReleases,
   productExclusions,
   releasePlanProblems,
-} from './prep-limited-release';
+} from './prep-product-release';
 import { readProducts } from '../changesets/utils';
 import { SCAFFOLDER } from '../constants';
 
@@ -100,7 +101,7 @@ describe('release plan guards (nextjs release)', () => {
     const releasePlan = plan([cs('a', 'nextjs', 'major')]);
     expect(releasePlanProblems(releasePlan, excluded)).toEqual([]);
     // create-content-sdk-app is released, so changesets moves its nextjs-templates range
-    expect(names(limitedReleases(releasePlan, excluded))).toEqual([
+    expect(names(productReleases(releasePlan, excluded))).toEqual([
       `${CCA} patch`,
       'nextjs major',
       'nextjs-templates major',
@@ -123,10 +124,26 @@ describe('release plan guards (nextjs release)', () => {
   it('allows shared minor and patch bumps: in range, the other product is not bumped', () => {
     const releasePlan = plan([cs('a', 'core', 'minor'), cs('b', 'core', 'patch')]);
     expect(releasePlanProblems(releasePlan, excluded)).toEqual([]);
-    expect(names(limitedReleases(releasePlan, excluded))).toEqual(['core minor']);
+    expect(names(productReleases(releasePlan, excluded))).toEqual(['core minor']);
   });
 
   it('finds nothing to release when only left-out packages change', () => {
-    expect(limitedReleases(plan([]), excluded)).toEqual([]);
+    expect(productReleases(plan([]), excluded)).toEqual([]);
+  });
+});
+
+describe('compositeChangesets', () => {
+  it('picks the changesets naming more than one package', () => {
+    const single = cs('single', 'nextjs');
+    const composite: NewChangeset = {
+      id: 'composite',
+      summary: 'composite',
+      releases: [
+        { name: 'nextjs', type: 'minor' },
+        { name: 'core', type: 'patch' },
+      ],
+    };
+    expect(compositeChangesets([single, composite])).toEqual([composite]);
+    expect(compositeChangesets([single])).toEqual([]);
   });
 });

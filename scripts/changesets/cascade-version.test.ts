@@ -1,3 +1,4 @@
+/* eslint-disable jsdoc/require-jsdoc */
 import { appendFileSync } from 'fs';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import type { Packages } from '@manypkg/get-packages';

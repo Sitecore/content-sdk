@@ -1,0 +1,62 @@
+name: Publish Canary/Beta Snapshots
+
+on:
+  push:
+    branches:
+      - dev
+      - 'release/product/**'
+      - 'release/hotfix/**'
+      - 'release/legacy/**'
+      - 'release/1.x.x'
+      - 'release/betas/**'
+    paths:
+      - '**'
+
+permissions:
+  contents: read
+
+jobs:
+  canary-snapshot:
+    permissions:
+      contents: read
+      id-token: write
+    runs-on: ubuntu-latest
+    env:
+      YARN_ENABLE_IMMUTABLE_INSTALLS: false
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.ref }}
+          fetch-depth: 0
+
+      - name: Release setup
+        uses: ./.github/actions/release-setup
+        with:
+          clean-cache: 'true'
+
+      # Canary dist-tag from this branch's release info (scripts/release/release-info.ts).
+      - name: Release info
+        id: release-info
+        run: node ./scripts/release/release-info.ts
+
+      - name: Build packages
+        run: npm run build
+
+      - name: Pre-release canary version bump and snapshot cascade
+        id: canary_snapshot
+        run: yarn changeset:cascade-snapshot-version
+        env:
+          CANARY_PREFIX: ${{ steps.release-info.outputs.canary_prefix }}
+
+      - name: Re-Install dependencies
+        run: yarn install
+
+      - name: Publish canary snapshot packages to npm
+        if: steps.canary_snapshot.outputs.snapshot_publish == 'true'
+        env:
+          CANARY_PREFIX: ${{ steps.release-info.outputs.canary_prefix }}
+          YARN_NPM_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: |
+          yarn build
+          yarn changeset:publish --tag $CANARY_PREFIX --no-git-tag

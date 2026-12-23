@@ -6,7 +6,7 @@
  * 1. Reads pending changesets
  * 2. Cascades major bumps from ANY package to all its dependents
  * 3. Assembles a new release plan with cascade changesets (`getCascadeReleasePlan`, also used by
- *    `prep-limited-release.ts`)
+ *    `prep-product-release.ts`)
  * 4. Applies the modified release plan
  *
  * Cascading rules:
@@ -28,7 +28,7 @@ import { readChangesets } from '@changesets/read';
 import { getCommitsThatAddFiles, getCurrentCommitId } from '@changesets/git';
 import { readConfig } from '@changesets/config';
 import { readPreState } from '@changesets/pre';
-import { getPackages, Packages } from '@manypkg/get-packages';
+import { getPackages, type Packages } from '@manypkg/get-packages';
 import { getDependentsGraph } from '@changesets/get-dependents-graph';
 import type {
   Config,
@@ -38,8 +38,8 @@ import type {
   ReleasePlan,
   VersionType,
 } from '@changesets/types';
-import { REPO, SCAFFOLDER } from '../constants';
-import { runMain } from './utils';
+import { REPO, SCAFFOLDER } from '../constants.ts';
+import { runMain } from './utils.ts';
 
 const canaryTag = process.env.CANARY_PREFIX || 'canary';
 

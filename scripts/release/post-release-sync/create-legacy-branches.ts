@@ -1,6 +1,6 @@
 /**
  * Creates a legacy maintenance branch when a product package has just received a major-version bump
- * in a full (dev) or limited release (`createLegacyBranchesOnMajor` in `post-release-sync.ts`).
+ * in a full (dev) or product release (`createLegacyBranchesOnMajor` in `post-release-sync/common.ts`).
  *
  * Branches `release/latest` into `release/legacy/<slug>/v<major on release/latest>`.
  *
@@ -14,18 +14,17 @@
 
 import { execFileSync } from 'child_process';
 import { readFileSync, writeFileSync } from 'fs';
-import os from 'os';
 import path from 'path';
 import { getPackages } from '@manypkg/get-packages';
 import semver from 'semver';
-import { readProducts, type Products } from '../../changesets/utils';
+import { readProducts, type Products } from '../../changesets/utils.ts';
 import {
   CHANGESET_CONFIG_PATH,
   PRODUCTS_PATH,
   RELEASE_LATEST,
   SCAFFOLDER,
   SDK_SCOPE,
-} from '../../constants';
+} from '../../constants.ts';
 import {
   git,
   repoPath,
@@ -34,7 +33,7 @@ import {
   versionsAt,
   type PackageVersion,
   type WorkspacePackage,
-} from '../utils';
+} from '../utils.ts';
 
 /** A legacy branch to create: the product and the version on `release/latest` it starts from. */
 export interface LegacyBranch {
@@ -178,7 +177,8 @@ export function latestLegacyBranches(branches: string[]): string[] {
  * Refreshes the lockfile of each product's newest legacy branch: the Content SDK packages it
  * resolves from npm move to their newest in-range releases (as its consumers install them), so the
  * branch builds and tests against them. Commits and pushes `yarn.lock` when it changed (`[skip ci]`:
- * no legacy canary or release run). Works in a temporary worktree; the current checkout is untouched.
+ * no legacy canary or release run). Checks each branch out in place and returns to the commit
+ * checked out before: later steps read the release's workspace (`versionsAt`).
  */
 export async function refreshLegacyLockfiles(): Promise<void> {
   const heads = git('ls-remote', '--heads', 'origin', 'refs/heads/release/legacy/*')
@@ -191,38 +191,31 @@ export async function refreshLegacyLockfiles(): Promise<void> {
     return;
   }
 
-  for (const branch of branches) {
-    const dir = path.join(os.tmpdir(), `legacy-refresh-${branch.replace(/\//g, '-')}`);
-    git('fetch', 'origin', branch);
-    git('worktree', 'add', '-f', '--detach', dir, `origin/${branch}`);
-    try {
-      const deps = npmResolvedSdkDeps((await getPackages(dir)).packages);
+  const originalSha = git('rev-parse', 'HEAD');
+  try {
+    for (const branch of branches) {
+      git('fetch', 'origin', branch);
+      git('checkout', '-q', '-f', '--detach', `origin/${branch}`);
+      const deps = npmResolvedSdkDeps((await getPackages(process.cwd())).packages);
       console.log(`${branch}: refreshing ${deps.join(', ') || 'nothing'}`);
       if (deps.length === 0) continue;
       execFileSync('yarn', ['up', '-R', '--mode=update-lockfile', ...deps], {
-        cwd: dir,
         stdio: 'inherit',
         env: { ...process.env, YARN_ENABLE_IMMUTABLE_INSTALLS: 'false' },
         shell: process.platform === 'win32',
       });
-      if (!git('-C', dir, 'status', '--porcelain', '--', 'yarn.lock')) {
+      if (!git('status', '--porcelain', '--', 'yarn.lock')) {
         console.log(`  ${branch}: yarn.lock already up to date.`);
         continue;
       }
-      git('-C', dir, 'add', '--', 'yarn.lock');
-      git(
-        '-C',
-        dir,
-        'commit',
-        '-q',
-        '-m',
-        '[ci] Refresh npm-resolved Content SDK packages [skip ci]'
-      );
-      git('-C', dir, 'push', 'origin', `HEAD:refs/heads/${branch}`);
+      git('add', '--', 'yarn.lock');
+      git('commit', '-q', '-m', '[ci] Refresh npm-resolved Content SDK packages [skip ci]');
+      git('push', 'origin', `HEAD:refs/heads/${branch}`);
       console.log(`  ✅ ${branch}: refreshed yarn.lock pushed.`);
-    } finally {
-      git('worktree', 'remove', '--force', dir);
     }
+  } finally {
+    // -f also drops a half-written yarn.lock of a failed refresh
+    git('checkout', '-q', '-f', '--detach', originalSha);
   }
 }
 

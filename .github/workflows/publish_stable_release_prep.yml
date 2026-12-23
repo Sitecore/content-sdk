@@ -1,0 +1,126 @@
+name: Stable Release Prep
+
+permissions:
+  contents: read
+  pull-requests: write
+
+on:
+  # Stable prod release: When a release PR is merged to a supported release branch.
+  # Only the release branch types of scripts/release/release-info.ts (RELEASE_INFOS); any other
+  # release/* branch (e.g. release/latest, old release/2.x.x) publishes nothing.
+  push:
+    branches:
+      - dev
+      - 'release/product/**'
+      - 'release/hotfix/**'
+      - 'release/legacy/**'
+      - 'release/1.x.x'
+      - 'release/betas/**'
+    paths:
+      - '**'
+
+# changesets/action runs csdk:prep-release which consumes .changeset/*.md in that runner.
+# Canary snapshot publishing is handled by publish_canary_beta_snapshot.yml with its own checkout.
+jobs:
+  stable-release-prep:
+    outputs:
+      published: ${{ steps.changesets.outputs.published }}
+      published_packages: ${{ steps.changesets.outputs.published-packages }}
+      release_sha: ${{ github.sha }}
+      base_sha: ${{ github.event.before }}
+    permissions:
+      id-token: write
+    runs-on: ubuntu-latest
+    if: ${{ !startsWith(github.ref_name, 'release/betas') }}
+    # One publish per branch at a time (API docs push, release PR). Never cancel a publishing run; a
+    # waiting run replaced by a newer push is harmless: the newer run covers the branch head.
+    concurrency:
+      group: stable-release-${{ github.ref }}
+      cancel-in-progress: false
+    env:
+      YARN_ENABLE_IMMUTABLE_INSTALLS: false
+    steps:
+      - name: Generate GitHub App Token
+        id: generate-token
+        uses: actions/create-github-app-token@v2
+        with:
+          app-id: ${{ secrets.GH_APP_ID }}
+          private-key: ${{ secrets.GH_APP_PRIVATE_KEY }}
+          owner: ${{ github.repository_owner }}
+
+      # The pushed commit, not the branch head: the post-release sync gets this commit as
+      # release_sha, so it must be the one built and published even if the branch moved since.
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+          token: ${{ steps.generate-token.outputs.token }}
+
+      - name: Release setup
+        uses: ./.github/actions/release-setup
+        with:
+          token: ${{ steps.generate-token.outputs.token }}
+          clean-cache: 'true'
+
+      - name: Build packages
+        run: npm run build
+
+      - name: Generate API docs
+        run: |
+          yarn generate-docs
+          if [ -n "$(git status --porcelain)" ]; then
+            git add ./ref-docs/**/*
+            git commit -m "Update API docs [skip ci]" || echo "⚠️ Failed to commit API docs (may already be committed)"
+            git push origin HEAD:${{ github.ref_name }} || echo "⚠️ Failed to push API docs (may already be pushed or no changes)"
+          else
+            echo "No API doc changes to commit"
+          fi
+
+      # npm dist-tag, release PR title and other release info for this branch
+      - name: Release info
+        id: release-info
+        run: node ./scripts/release/release-info.ts
+
+      # The branch's release guard (product / hotfix versions, legacy changesets) before publishing.
+      - name: Release guards
+        uses: ./.github/actions/release-guards
+        with:
+          branch: ${{ github.ref_name }}
+          base-sha: ${{ github.event.before }}
+
+      - name: Prepare and Process Changesets Release
+        id: changesets
+        uses: changesets/action@v2
+        with:
+          version-script: yarn csdk:prep-release
+          publish-script: yarn changeset:publish --tag ${{ steps.release-info.outputs.npm_tag }}
+          commit-message: '[release][ci] Version bump and changelog'
+          pr-title: ${{ steps.release-info.outputs.pr_title }}
+          github-token: ${{ steps.generate-token.outputs.token }}
+          push-with-git-cli: true
+        env:
+          YARN_NPM_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+
+  # Runs only when Changesets published. Syncs of every branch push to release/latest, dev and the
+  # legacy branches, so they run one at a time across branches. Not the prep group: a waiting sync
+  # must not be replaced by the next push's prep (a sync covers only its own release commit). A
+  # sync cancelled by two more queued behind it: "Re-run failed jobs" (every step is idempotent).
+  post-release-sync:
+    needs: stable-release-prep
+    if: needs.stable-release-prep.outputs.published == 'true'
+    concurrency:
+      group: post-release-sync
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      pull-requests: write
+    uses: ./.github/workflows/publish_post_release_sync.yml
+    with:
+      release_sha: ${{ needs.stable-release-prep.outputs.release_sha }}
+      base_sha: ${{ needs.stable-release-prep.outputs.base_sha }}
+      published_packages: ${{ needs.stable-release-prep.outputs.published_packages }}
+    secrets:
+      GH_APP_ID: ${{ secrets.GH_APP_ID }}
+      GH_APP_PRIVATE_KEY: ${{ secrets.GH_APP_PRIVATE_KEY }}

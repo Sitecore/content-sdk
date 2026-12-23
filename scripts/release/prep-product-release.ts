@@ -1,7 +1,7 @@
 /**
- * Prepares a product-based limited release branch (run by `prep_limited_release.yml`).
+ * Prepares a product-based limited release branch (run by `prep_product_release.yml`).
  *
- * A limited release ships one product with every package below it. Product-specific packages are
+ * A limited product release ships one product with every package below it. Product-specific packages are
  * defined in `.changeset/products.config.json`; packages in no product (core, cli,
  * `create-content-sdk-app`, ...) are shared and ship with either product. The other products'
  * packages are left out by removing their changesets only (no `ignore`; the branch keeps dev's changesets config). A
@@ -14,7 +14,11 @@
  * Released dependents keep their range to it (e.g. `create-content-sdk-app` to the other product's
  * templates), so npm users get its released version.
  *
- * Usage: tsx ./scripts/release/prep-limited-release.ts <product> [--dry-run]
+ * Every pending changeset must name one package: a composite one can't be split between the
+ * released and the left-out packages, so the prep fails until it ships in a full release from dev
+ * or a hotfix / feature release (or is split).
+ *
+ * Usage: tsx ./scripts/release/prep-product-release.ts <product> [--dry-run]
  */
 /* eslint-disable jsdoc/require-jsdoc */
 /* eslint-disable jsdoc/require-param */
@@ -26,10 +30,10 @@ import { readPreState } from '@changesets/pre';
 import { readChangesets } from '@changesets/read';
 import { getPackages } from '@manypkg/get-packages';
 import type { ComprehensiveRelease, ReleasePlan } from '@changesets/types';
-import { getCascadeReleasePlan } from '../changesets/cascade-version';
-import { readProducts, runMain, type ChangesetLike, type Products } from '../changesets/utils';
-import { PRODUCTS_PATH } from '../constants';
-import { npmInfo } from './utils';
+import { getCascadeReleasePlan } from '../changesets/cascade-version.ts';
+import { readProducts, runMain, type ChangesetLike, type Products } from '../changesets/utils.ts';
+import { PRODUCTS_PATH } from '../constants.ts';
+import { npmInfo } from './utils.ts';
 
 /**
  * Packages left out of a product's limited release: the other products' packages, except those the
@@ -43,7 +47,12 @@ export function productExclusions(products: Products, product: string): string[]
   return [...new Set(others)].filter((name) => !own.has(name));
 }
 
-/** Changesets naming an excluded package (removed from the limited release branch). */
+/** Composite changesets: those naming more than one package. */
+export function compositeChangesets<T extends ChangesetLike>(changesets: T[]): T[] {
+  return changesets.filter((cs) => cs.releases.length > 1);
+}
+
+/** Changesets naming an excluded package (removed from the product release branch). */
 export function excludedChangesets<T extends ChangesetLike>(
   changesets: T[],
   excluded: string[]
@@ -51,7 +60,7 @@ export function excludedChangesets<T extends ChangesetLike>(
   return changesets.filter((cs) => cs.releases.some((r) => excluded.includes(r.name)));
 }
 
-/** Why the release plan can't ship as a limited release: it bumps a left-out package. */
+/** Why the release plan can't ship as a product release: it bumps a left-out package. */
 export function releasePlanProblems(releasePlan: ReleasePlan, excluded: string[]): string[] {
   return releasePlan.releases
     .filter((r) => r.type !== 'none' && excluded.includes(r.name))
@@ -63,7 +72,7 @@ export function releasePlanProblems(releasePlan: ReleasePlan, excluded: string[]
 }
 
 /** Releases left once the excluded packages are dropped. */
-export function limitedReleases(
+export function productReleases(
   releasePlan: ReleasePlan,
   excluded: string[]
 ): ComprehensiveRelease[] {
@@ -81,7 +90,7 @@ const listChangesets = (changesets: ChangesetLike[]) =>
 const listReleases = (releases: ComprehensiveRelease[]) =>
   releases.map((r) => `  ${r.name}: ${r.oldVersion} → ${r.newVersion} (${r.type})`).join('\n');
 
-async function main(): Promise<void> {
+export async function main(): Promise<void> {
   const cwd = process.cwd();
   const product = process.argv[2];
   const dryRun = process.argv.includes('--dry-run');
@@ -119,6 +128,19 @@ async function main(): Promise<void> {
   }
 
   const changesets = await readChangesets(cwd);
+  const composite = compositeChangesets(changesets);
+  if (composite.length > 0) {
+    throw new Error(
+      `Composite changesets (more than one package) can't go into the ${product} release: it ` +
+        `removes the left-out packages' changesets, and a composite one can't be split between ` +
+        `the released and the left-out packages:\n` +
+        `${listChangesets(composite)}\n` +
+        'Release them first, in a full release from dev or a hotfix / feature release ' +
+        '(Prepare Hotfix / Feature Release), then re-run Product Release Prep. Or split them on ' +
+        'dev: yarn csdk:split-changesets.'
+    );
+  }
+
   const removed = excludedChangesets(changesets, excluded);
   const released = changesets.filter((cs) => !removed.includes(cs));
 
@@ -136,12 +158,12 @@ async function main(): Promise<void> {
     );
   }
 
-  const releases = limitedReleases(releasePlan, excluded);
+  const releases = productReleases(releasePlan, excluded);
   if (releases.length === 0) {
     throw new Error(`No pending changesets for the ${product} release; nothing to release.`);
   }
 
-  console.log(`🎯 ${product} limited release.`);
+  console.log(`🎯 ${product} limited product release.`);
   console.log(`   Left out (kept at their released version): ${excluded.join(', ') || 'none'}`);
   console.log(`📋 Release plan:\n${listReleases(releases)}`);
   console.log(

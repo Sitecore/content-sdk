@@ -1,0 +1,143 @@
+name: Changeset Split
+
+# Reports composite changesets (naming more than one package) that a PR adds or changes. They
+# release fine from dev (full release) and from hotfix / feature branches, but a product release
+# can't include them: Product Release Prep fails while one is pending.
+#
+# Report-only: it never commits, pushes or fails the PR.
+# - Same-repo PRs: one PR comment, updated on every push (marked resolved once the composite
+#   changesets are gone).
+# - Fork PRs: warning annotations and a job summary (a fork's GITHUB_TOKEN can't comment, and
+#   pull_request_target would run the fork's code with a write token).
+#
+# Only the PR's own changesets are checked, not those already pending on the base branch.
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: read
+  pull-requests: write # list the PR's files; create / update the report comment
+
+concurrency:
+  group: changeset-split-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    env:
+      YARN_ENABLE_IMMUTABLE_INSTALLS: false
+      # A PR from a fork has a head repo different from the base repo.
+      IS_FORK: ${{ github.event.pull_request.head.repo.full_name != github.repository }}
+      REPO: ${{ github.repository }}
+      PR_NUMBER: ${{ github.event.pull_request.number }}
+      MARKER: '<!-- composite-changesets -->'
+    steps:
+      # From the API rather than git: a fork's clone may not contain the base commit.
+      - name: List the PR's changesets
+        id: changes
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          FILES=$(gh api --paginate "repos/$REPO/pulls/$PR_NUMBER/files" --jq '.[]
+            | select(.status != "removed")
+            | select(.filename | startswith(".changeset/") and endswith(".md"))
+            | select(.filename != ".changeset/README.md")
+            | .filename' | tr '\n' ' ')
+          echo "PR changesets: ${FILES:-none}"
+          echo "files=$FILES" >> "$GITHUB_OUTPUT"
+
+      - name: Checkout PR merge commit
+        if: steps.changes.outputs.files != ''
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Release setup
+        if: steps.changes.outputs.files != ''
+        uses: ./.github/actions/release-setup
+        with:
+          install: update
+
+      - name: Find composite changesets
+        id: check
+        if: steps.changes.outputs.files != ''
+        env:
+          FILES: ${{ steps.changes.outputs.files }}
+        run: |
+          set -uo pipefail
+          # shellcheck disable=SC2086 # FILES is a space-separated list of paths
+          if yarn csdk:split-changesets --check $FILES > "$RUNNER_TEMP/check.log" 2>&1; then
+            cat "$RUNNER_TEMP/check.log"
+            echo "composite=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          cat "$RUNNER_TEMP/check.log"
+          # "   .changeset/<id>.md → <pkg>, <pkg>" lines; none: the check failed for another reason
+          grep -E '^ *\.changeset/' "$RUNNER_TEMP/check.log" | sed 's/^ *//' > "$RUNNER_TEMP/composite.txt" || true
+          if [ ! -s "$RUNNER_TEMP/composite.txt" ]; then
+            echo "::error::split-changesets --check failed without listing composite changesets (see above)."
+            exit 1
+          fi
+          echo "composite=true" >> "$GITHUB_OUTPUT"
+
+      - name: Update the PR comment
+        if: env.IS_FORK == 'false'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          COMPOSITE: ${{ steps.check.outputs.composite }}
+        run: |
+          set -euo pipefail
+          COMMENT_ID=$(gh api --paginate "repos/$REPO/issues/$PR_NUMBER/comments" \
+            --jq ".[] | select(.user.login == \"github-actions[bot]\" and (.body | contains(\"$MARKER\"))) | .id" \
+            | head -n 1)
+          BODY="$RUNNER_TEMP/comment.md"
+          if [ "$COMPOSITE" = "true" ]; then
+            {
+              echo "$MARKER"
+              echo "### ⚠️ Composite changesets"
+              echo ""
+              echo "This PR adds changesets that name more than one package:"
+              echo ""
+              sed 's/^/- `/; s/ →/` →/' "$RUNNER_TEMP/composite.txt"
+              echo ""
+              echo "They release fine from dev (full release) and from a hotfix / feature branch, but a"
+              echo "**product release** can't include them: Product Release Prep fails while one is pending."
+              echo "If this change may ship in a product release, split it: \`yarn csdk:split-changesets\`,"
+              echo "then commit the result."
+            } > "$BODY"
+          elif [ -n "$COMMENT_ID" ]; then
+            {
+              echo "$MARKER"
+              echo "### ✅ Composite changesets"
+              echo ""
+              echo "This PR no longer adds composite changesets."
+            } > "$BODY"
+          else
+            echo "No composite changesets; no comment."
+            exit 0
+          fi
+          if [ -n "$COMMENT_ID" ]; then
+            gh api -X PATCH "repos/$REPO/issues/comments/$COMMENT_ID" -F "body=@$BODY" > /dev/null
+            echo "Updated comment $COMMENT_ID."
+          else
+            gh pr comment "$PR_NUMBER" --repo "$REPO" --body-file "$BODY"
+          fi
+
+      - name: Report (fork PRs)
+        if: env.IS_FORK == 'true' && steps.check.outputs.composite == 'true'
+        run: |
+          set -euo pipefail
+          while read -r line; do
+            echo "::warning title=Composite changeset::$line (a product release can't include it; split it with yarn csdk:split-changesets if it may ship in one)"
+          done < "$RUNNER_TEMP/composite.txt"
+          {
+            echo "### ⚠️ Composite changesets"
+            echo ""
+            sed 's/^/- `/; s/ →/` →/' "$RUNNER_TEMP/composite.txt"
+            echo ""
+            echo "A product release can't include them (Product Release Prep fails while one is pending)."
+            echo "If this change may ship in a product release, split it: \`yarn csdk:split-changesets\`."
+          } >> "$GITHUB_STEP_SUMMARY"

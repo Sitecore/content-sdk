@@ -1,8 +1,8 @@
 /**
  * Release info: what a branch publishes and how. The single source for branch-type decisions,
- * used by the release scripts and by `publish.yml` (both jobs read it through the CLI).
+ * used by `publish_stable_release_prep.yml` and `publish_canary_beta_snapshot.yml` (through the CLI).
  *
- * Usage: tsx ./scripts/release/release-info.ts [branch]
+ * Usage: node ./scripts/release/release-info.ts [branch]
  * Writes `npm_tag`, `pr_title` and `canary_prefix` for the branch (default:
  * GITHUB_REF_NAME) to GITHUB_OUTPUT, or prints them when it isn't set.
  */
@@ -12,15 +12,18 @@
 import { appendFileSync } from 'fs';
 import { runMain } from '../changesets/utils.ts';
 import { MAIN_BRANCH } from '../constants.ts';
-import { branchPrefix } from './utils.ts';
+import { branchPrefix, branchProduct } from './utils.ts';
 
-export type ReleaseType = 'full' | 'limited' | 'hotfix' | 'legacy' | 'ver1' | 'beta';
+export type ReleaseType = 'full' | 'product' | 'hotfix' | 'legacy' | 'ver1' | 'beta';
 
 export interface ReleaseInfo {
   type: ReleaseType;
   /** npm dist-tag of stable releases. */
   npmTag: string;
-  /** npm dist-tag (and version prefix) of canary snapshots; `<suffix>`: the branch after its prefix. */
+  /**
+   * npm dist-tag (and version prefix) of canary snapshots; `<suffix>`: the branch after its prefix;
+   * `<product>`: the suffix without the branch's UTC timestamp (`nextjs-20261009120000` -> `nextjs`).
+   */
   canaryPrefix: string;
   /** Title of the release PR changesets/action opens; `<branch>`: the branch. */
   prTitle: string;
@@ -35,12 +38,13 @@ const RELEASE_INFOS = new Map<string, ReleaseInfo>([
     { type: 'full', npmTag: 'latest', canaryPrefix: 'canary', prTitle: `${TITLE} Full release` },
   ],
   [
-    'release/limited',
+    'release/product',
     {
-      type: 'limited',
+      type: 'product',
       npmTag: 'latest',
-      canaryPrefix: 'canary-prerelease',
-      prTitle: `${TITLE} Limited release - <branch>`,
+      // one tag per product, so product branches don't move each other's canaries
+      canaryPrefix: 'canary-product-<product>',
+      prTitle: `${TITLE} Product release - <branch>`,
     },
   ],
   [
@@ -72,7 +76,7 @@ const RELEASE_INFOS = new Map<string, ReleaseInfo>([
   ],
   [
     'release/betas',
-    // betas publish canaries only (publish.yml skips their stable job)
+    // betas publish canaries only (publish_stable_release_prep.yml skips their stable job)
     {
       type: 'beta',
       npmTag: 'latest',
@@ -84,12 +88,13 @@ const RELEASE_INFOS = new Map<string, ReleaseInfo>([
 
 /**
  * Release info of a branch (what it publishes and how), resolved by its prefix. Throws for any
- * branch not in `RELEASE_INFOS`: unlisted release branches publish nothing (`publish.yml` doesn't
+ * branch not in `RELEASE_INFOS`: unlisted release branches publish nothing (`publish_stable_release_prep.yml` doesn't
  * trigger on them either).
  */
 export function getReleaseInfo(branch: string): ReleaseInfo {
   const prefix = branchPrefix(branch);
   const suffix = branch.slice(prefix.length + 1).replace(/\//g, '-');
+  const product = branchProduct(branch);
   const info = RELEASE_INFOS.get(prefix);
   if (!info) {
     throw new Error(
@@ -100,12 +105,12 @@ export function getReleaseInfo(branch: string): ReleaseInfo {
   }
   return {
     ...info,
-    canaryPrefix: info.canaryPrefix.replace('<suffix>', suffix),
+    canaryPrefix: info.canaryPrefix.replace('<suffix>', suffix).replace('<product>', product),
     prTitle: info.prTitle.replace('<branch>', branch),
   };
 }
 
-async function main(): Promise<void> {
+export async function main(): Promise<void> {
   const branch = process.argv[2] || process.env.GITHUB_REF_NAME;
   if (!branch) throw new Error('Pass a branch or set GITHUB_REF_NAME.');
   const info = getReleaseInfo(branch);

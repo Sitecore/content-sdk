@@ -1,30 +1,29 @@
 /* eslint-disable jsdoc/require-jsdoc */
 import path from 'path';
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import {
+  createLegacyBranchesOnMajor,
   devBranchSync,
   latestBranchSync,
   latestPackagesSync,
   publishedPackageDirs,
+  refreshLegacyLockfiles,
   releasedPackages,
   runSteps,
-  syncRelease,
-} from './post-release-sync';
-import { RELEASE_LATEST } from '../constants';
+  setupPostReleaseSync,
+} from './common';
+import { RELEASE_LATEST } from '../../constants';
 
 const mocks = vi.hoisted(() => ({
   execFileSync: vi.fn(),
   getPackages: vi.fn(),
   createLegacyBranches: vi.fn(),
-  // steps are logged and reported by function name
-  refreshLegacyLockfiles: Object.defineProperty(vi.fn(), 'name', {
-    value: 'refreshLegacyLockfiles',
-  }),
+  refreshLegacyLockfiles: vi.fn(),
 }));
 
 vi.mock('child_process', () => ({ execFileSync: mocks.execFileSync }));
 vi.mock('@manypkg/get-packages', () => ({ getPackages: mocks.getPackages }));
-vi.mock('./legacy/create-legacy-branches', () => ({
+vi.mock('./create-legacy-branches', () => ({
   createLegacyBranches: mocks.createLegacyBranches,
   refreshLegacyLockfiles: mocks.refreshLegacyLockfiles,
 }));
@@ -32,7 +31,7 @@ vi.mock('./legacy/create-legacy-branches', () => ({
 const NEXTJS = '@sitecore-content-sdk/nextjs';
 const CORE = '@sitecore-content-sdk/core';
 const SHA = 'abcdef1234567890';
-const BRANCH = 'release/limited/nextjs-20261009120000';
+const BRANCH = 'release/product/nextjs-20261009120000';
 const released = [{ name: NEXTJS, version: '2.5.0' }];
 const ctx = { branch: BRANCH, releaseSha: SHA, published: released };
 
@@ -145,6 +144,15 @@ describe('latestBranchSync', () => {
     await latestBranchSync({ ...ctx, branch: 'dev' });
     expect(gitCommands()).toEqual([['fetch', 'origin', RELEASE_LATEST]]);
   });
+
+  it('creates release/latest at the release commit when it does not exist yet', async () => {
+    stubGit({ fetchFails: true });
+    await latestBranchSync({ ...ctx, branch: 'dev' });
+    expect(gitCommands()).toEqual([
+      ['fetch', 'origin', RELEASE_LATEST],
+      ['push', '-f', 'origin', `${SHA}:refs/heads/${RELEASE_LATEST}`],
+    ]);
+  });
 });
 
 describe('latestPackagesSync', () => {
@@ -239,7 +247,7 @@ describe('devBranchSync', () => {
   it('opens a PR to dev on conflicts', async () => {
     stubGit({ pick: 'conflict' });
     expect(await devBranchSync(ctx)).toBe('conflict-pr');
-    const syncBranch = 'chore/sync-release-limited-nextjs-20261009120000-to-dev';
+    const syncBranch = 'chore/sync-release-product-nextjs-20261009120000-to-dev';
     expect(gitCalls()).toContainEqual(['push', '-f', 'origin', `HEAD:refs/heads/${syncBranch}`]);
     expect(gitCalls()).not.toContainEqual(['push', 'origin', 'HEAD:dev']);
     expect(mocks.execFileSync).toHaveBeenCalledWith(
@@ -247,6 +255,57 @@ describe('devBranchSync', () => {
       expect.arrayContaining(['pr', 'create', '--head', syncBranch]),
       expect.anything()
     );
+  });
+
+  describe('when gh pr create fails', () => {
+    const syncBranch = 'chore/sync-release-product-nextjs-20261009120000-to-dev';
+    // gh exits 1 with its message on stderr
+    const stubGh = (stderr: string) => {
+      stubGit({ pick: 'conflict' });
+      const git = mocks.execFileSync.getMockImplementation()!;
+      mocks.execFileSync.mockImplementation((cmd: string, args: string[]) => {
+        if (cmd === 'gh')
+          throw Object.assign(new Error('Command failed: gh pr create'), { stderr });
+        return git(cmd, args);
+      });
+    };
+
+    it("keeps the re-run's PR when it already exists (the force-push updated it)", async () => {
+      stubGh(
+        `a pull request for branch "${syncBranch}" into branch "dev" already exists:\n` +
+          'https://github.com/Sitecore/content-sdk/pull/123'
+      );
+
+      expect(await devBranchSync(ctx)).toBe('conflict-pr');
+      expect(gitCalls()).toContainEqual(['push', '-f', 'origin', `HEAD:refs/heads/${syncBranch}`]);
+      expect(console.log).toHaveBeenCalledWith(expect.stringContaining('already exists (updated)'));
+      expect(console.log).not.toHaveBeenCalledWith(expect.stringContaining('opened'));
+    });
+
+    it.each([
+      ['authentication', 'HTTP 401: Bad credentials (https://api.github.com/graphql)'],
+      ['network', 'error connecting to api.github.com'],
+      ['no output', ''],
+    ])(
+      'fails the step on any other failure (%s), so the bump cannot silently miss dev',
+      async (_, stderr) => {
+        stubGh(stderr);
+        await expect(devBranchSync(ctx)).rejects.toThrow(
+          `Couldn't open the sync PR from ${syncBranch}: ${stderr || 'Error: Command failed'}`
+        );
+      }
+    );
+  });
+});
+
+describe('legacy branch steps', () => {
+  it('createLegacyBranchesOnMajor hands the published packages to createLegacyBranches', async () => {
+    await createLegacyBranchesOnMajor(ctx);
+    expect(mocks.createLegacyBranches).toHaveBeenCalledWith(released);
+  });
+
+  it('re-exports refreshLegacyLockfiles for the entry scripts', () => {
+    expect(refreshLegacyLockfiles).toBe(mocks.refreshLegacyLockfiles);
   });
 });
 
@@ -263,75 +322,100 @@ describe('runSteps', () => {
   });
 });
 
-describe('syncRelease', () => {
-  const order: string[] = [];
-  const releaseLatestPushes = () =>
-    gitCalls().filter(
-      ([cmd, ...rest]) => cmd === 'push' && rest.join(' ').includes(RELEASE_LATEST)
-    );
+describe('setupPostReleaseSync', () => {
+  const BASE = '1234567890abcdef';
+  const HEAD = 'feedfacefeedface';
+  const NEXTJS_MANIFEST = 'packages/nextjs/package.json';
+
+  // Stubs git and npm. `git rev-parse` echoes its ref (HEAD -> `HEAD`). `git show <ref>:<path>`:
+  // nextjs is 2.5.0 at the release commit `releaseRef` and 2.4.0 before it; the other packages
+  // don't change. `npm view`: nextjs's versions on npm.
+  function stubRelease({ releaseRef = SHA, onNpm = ['2.4.0'] } = {}) {
+    mocks.execFileSync.mockImplementation((cmd: string, args: string[]) => {
+      if (cmd === 'npm') return JSON.stringify({ versions: onNpm, 'dist-tags': {} });
+      if (cmd !== 'git') return '';
+      if (args[0] === 'rev-parse') return args[1] === 'HEAD' ? HEAD : args[1];
+      if (args[0] === 'show') {
+        const [ref, manifest] = args[1].split(':');
+        const changed = manifest === NEXTJS_MANIFEST && ref === releaseRef;
+        return JSON.stringify({ version: changed ? '2.5.0' : '2.4.0' });
+      }
+      return '';
+    });
+  }
+
+  // the refs whose package versions were read, without duplicates
+  const shownRefs = () => [
+    ...new Set(
+      gitCalls()
+        .filter(([cmd]) => cmd === 'show')
+        .map(([, spec]) => spec.split(':')[0])
+    ),
+  ];
 
   beforeEach(() => {
-    order.length = 0;
-    stubGit({ devVersion: '2.5.0' }); // dev already has the bump: no cherry-pick
-    mocks.createLegacyBranches.mockImplementation(async () => {
-      order.push(`legacy (release/latest pushes so far: ${releaseLatestPushes().length})`);
+    vi.stubEnv('GITHUB_REF_NAME', BRANCH);
+    vi.stubEnv('RELEASE_SHA', SHA);
+    vi.stubEnv('GITHUB_SHA', undefined);
+    vi.stubEnv('BASE_SHA', BASE);
+    vi.stubEnv('PUBLISHED_PACKAGES', undefined);
+    stubRelease({ onNpm: ['2.4.0', '2.5.0'] });
+  });
+
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
+  it('builds the sync context of the release', async () => {
+    expect(await setupPostReleaseSync()).toEqual({
+      branch: BRANCH,
+      releaseSha: SHA,
+      published: released,
     });
   });
 
-  it('creates legacy branches before release/latest moves to the release', async () => {
-    await syncRelease(BRANCH, SHA, released);
-    expect(order).toEqual(['legacy (release/latest pushes so far: 0)']);
-    expect(releaseLatestPushes()).toHaveLength(1);
+  it('fails without GITHUB_REF_NAME', async () => {
+    vi.stubEnv('GITHUB_REF_NAME', undefined);
+    await expect(setupPostReleaseSync()).rejects.toThrow('GITHUB_REF_NAME is not set.');
   });
 
-  it('keeps release/latest at the previous release when a legacy branch fails', async () => {
-    mocks.createLegacyBranches.mockRejectedValue(new Error('release/latest holds nextjs@3.0.0'));
-    await expect(syncRelease(BRANCH, SHA, released)).rejects.toThrow(
-      'createLegacyBranchesOnMajor: release/latest holds nextjs@3.0.0'
-    );
-    expect(releaseLatestPushes()).toEqual([]);
+  it('takes the release commit from RELEASE_SHA, then GITHUB_SHA, then HEAD', async () => {
+    const releaseSha = async () => (await setupPostReleaseSync())?.releaseSha;
+
+    expect(await releaseSha()).toBe(SHA);
+
+    vi.stubEnv('RELEASE_SHA', undefined);
+    vi.stubEnv('GITHUB_SHA', 'cafebabecafebabe');
+    stubRelease({ releaseRef: 'cafebabecafebabe', onNpm: ['2.5.0'] });
+    expect(await releaseSha()).toBe('cafebabecafebabe');
+
+    vi.stubEnv('GITHUB_SHA', undefined);
+    stubRelease({ releaseRef: HEAD, onNpm: ['2.5.0'] });
+    expect(await releaseSha()).toBe(HEAD);
   });
 
-  const stepNames = () =>
-    vi
-      .mocked(console.log)
-      .mock.calls.map(([line]) => String(line))
-      .filter((line) => line.startsWith('\n▶ '))
-      .map((line) => line.slice(3));
-
-  it('runs the steps of the branch prefix', async () => {
-    await syncRelease('dev', SHA, released);
-    expect(stepNames()).toEqual([
-      'createLegacyBranchesOnMajor',
-      'latestBranchSync',
-      'refreshLegacyLockfiles',
-    ]);
-    vi.mocked(console.log).mockClear();
-    await syncRelease('release/hotfix/20261013120000', SHA, released);
-    expect(stepNames()).toEqual(['latestPackagesSync', 'refreshLegacyLockfiles', 'devBranchSync']);
-    vi.mocked(console.log).mockClear();
-    await syncRelease('release/legacy/nextjs/v2', SHA, released);
-    expect(stepNames()).toEqual(['refreshLegacyLockfiles']);
+  it('diffs the versions against BASE_SHA', async () => {
+    await setupPostReleaseSync();
+    expect(shownRefs()).toEqual([BASE, SHA]);
   });
 
-  it('re-creates release/latest for a dev release it does not hold yet', async () => {
-    await syncRelease('dev', SHA, released);
-    expect(releaseLatestPushes()).toEqual([
-      ['push', '-f', 'origin', `${SHA}:refs/heads/${RELEASE_LATEST}`],
-    ]);
+  it.each([
+    ['unset', undefined],
+    ["a new branch's all-zero before", '0000000000000000000000000000000000000000'],
+  ])("diffs against the release commit's first parent when BASE_SHA is %s", async (_, base) => {
+    vi.stubEnv('BASE_SHA', base);
+    await setupPostReleaseSync();
+    expect(shownRefs()).toEqual([`${SHA}^1`, SHA]);
   });
 
-  it('does not roll release/latest back once it holds these versions or newer (re-run)', async () => {
-    for (const latestVersion of ['2.5.0', '2.6.0']) {
-      stubGit({ devVersion: '2.5.0', latestVersion });
-      await syncRelease('dev', SHA, released);
-      await syncRelease(BRANCH, SHA, released);
-    }
-    expect(releaseLatestPushes()).toEqual([]);
+  it("counts changesets/action's reported packages while npm doesn't list them yet", async () => {
+    vi.stubEnv('PUBLISHED_PACKAGES', JSON.stringify(released));
+    stubRelease({ onNpm: ['2.4.0'] });
+    expect((await setupPostReleaseSync())?.published).toEqual(released);
   });
 
-  it('never touches release/latest from other branches', async () => {
-    await syncRelease('release/legacy/nextjs/v2', SHA, released);
-    expect(releaseLatestPushes()).toEqual([]);
+  it('returns null when no package of the release is on npm', async () => {
+    stubRelease({ onNpm: ['2.4.0'] });
+    expect(await setupPostReleaseSync()).toBeNull();
   });
 });

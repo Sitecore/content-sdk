@@ -1,19 +1,20 @@
-name: Limited Release Prep
+name: Product Release Prep
 
-# Product-based limited release: pick a product from `.changeset/products.config.json` (keep the
-# `product` choices below in sync). The release ships that product with everything below it; the
+# Product-based limited release: pick a product from `.changeset/products.config.json` (nextjs/angular/more)
+# (keep the `product` choices below in sync) and publish it. The release ships that product with everything below it; the
 # other products' packages are left out by removing their changesets (no changesets `ignore`): they
 # keep their released version, so nothing may bump them and they must already be on npm. Packages
 # that need a release on their own go through the hotfix flow.
 #
 # The workflow:
-# 1. checks that every changeset names one package (pruning drops changesets naming a left-out
-#    package, so a multi-package one would lose its in-scope part);
-# 2. creates `release/limited/<product>-<timestamp>` from dev;
-# 3. builds the cascade release plan and fails when it would bump a left-out package (or one isn't
-#    on npm yet), then removes the left-out packages' changesets (they stay on dev);
-# 4. on failure: reports in the job summary, nothing pushed; otherwise commits and pushes the
-#    branch, which opens the limited release PR via publish.yml.
+# 1. creates `release/product/<product>-<timestamp>` from dev;
+# 2. runs prep-product-release.ts, which fails on composite changesets (more than one package:
+#    they can't be split between the released and the left-out packages; release them first from
+#    dev or a hotfix branch), on a left-out package not on npm yet, or when the cascade release
+#    plan would bump a left-out package; otherwise it removes the left-out packages' changesets
+#    (they stay on dev);
+# 3. on failure: reports in the job summary, nothing pushed; otherwise commits and pushes the
+#    branch, which opens the product release PR via publish_stable_release_prep.yml.
 # The prep commit is never cherry-picked back to dev; only the version bump is.
 on:
   workflow_dispatch:
@@ -30,7 +31,7 @@ permissions:
   contents: write
 
 jobs:
-  prep-limited-release:
+  prep-product-release:
     runs-on: ubuntu-latest
     if: github.ref_name == 'dev'
     env:
@@ -56,22 +57,20 @@ jobs:
           token: ${{ steps.generate-token.outputs.token }}
           install: update
 
-      - name: Verify one package per changeset
-        run: yarn csdk:split-changesets --check
-
-      - name: Create limited release branch
+      - name: Create product release branch
         id: prep
         env:
           PRODUCT: ${{ inputs.product }}
         run: |
           set -euo pipefail
-          BRANCH_NAME="release/limited/${PRODUCT}-$(date -u +%Y%m%d%H%M%S)"
+          BRANCH_NAME="release/product/${PRODUCT}-$(date -u +%Y%m%d%H%M%S)"
           echo "branch_name=$BRANCH_NAME" >> "$GITHUB_OUTPUT"
           git checkout -b "$BRANCH_NAME"
-          # Validates the release (left-out packages, release plan) before anything is pushed.
-          yarn csdk:prep-limited-release "$PRODUCT" 2>&1 | tee "$RUNNER_TEMP/prep-limited-release.log"
+          # Validates the release (composite changesets, left-out packages, release plan) before
+          # anything is pushed.
+          yarn csdk:prep-product-release "$PRODUCT" 2>&1 | tee "$RUNNER_TEMP/prep-product-release.log"
           git add -A .changeset
-          git commit -m "[release][ci] Limited release: $PRODUCT"
+          git commit -m "[release][ci] Product release: $PRODUCT"
           git push -u origin "$BRANCH_NAME"
 
       # Validation failed: the push is the prep step's last command, so nothing reached origin.
@@ -82,14 +81,15 @@ jobs:
           PRODUCT: ${{ inputs.product }}
         run: |
           {
-            echo "## ❌ Limited Release Aborted"
+            echo "## ❌ Product Release Aborted"
             echo ""
-            echo "The \`$PRODUCT\` limited release failed validation; branch \`$BRANCH_NAME\` was not pushed."
-            echo "Changes that would bump the other product's packages (e.g. a shared major cascading into"
-            echo "them) must ship in a full release from dev."
+            echo "The \`$PRODUCT\` product release failed validation; branch \`$BRANCH_NAME\` was not pushed."
+            echo "Composite changesets (more than one package) and changes that would bump the other"
+            echo "product's packages (e.g. a shared major cascading into them) must ship first, in a full"
+            echo "release from dev or a hotfix / feature release. The reason is in the log below."
             echo ""
             echo '```'
-            grep -v '^\s*$' "$RUNNER_TEMP/prep-limited-release.log" | tail -n 40 || true
+            grep -v '^\s*$' "$RUNNER_TEMP/prep-product-release.log" | tail -n 40 || true
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
 
@@ -99,7 +99,7 @@ jobs:
           PRODUCT: ${{ inputs.product }}
         run: |
           {
-            echo "## Limited Release Branch Prepared"
+            echo "## Product Release Branch Prepared"
             echo ""
             echo "| Property | Value |"
             echo "|----------|-------|"
@@ -107,5 +107,5 @@ jobs:
             echo "| **Product** | \`$PRODUCT\` |"
             echo ""
             echo "The other product's packages stay at their released version: their changesets were"
-            echo "removed from the branch (they stay on dev). The push opens the limited release PR."
+            echo "removed from the branch (they stay on dev). The push opens the product release PR."
           } >> "$GITHUB_STEP_SUMMARY"
