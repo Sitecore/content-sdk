@@ -8,7 +8,7 @@ import {
 import { SITE_KEY } from '@sitecore-content-sdk/content/site';
 import { SitecoreConfig } from '@sitecore-content-sdk/content/config';
 import { createGraphQLClientFactory } from '@sitecore-content-sdk/content/client';
-import { initContentSdk } from '@sitecore-content-sdk/core';
+import { initContentSdk, runWithContentSdkScope } from '@sitecore-content-sdk/core';
 import { analyticsPlugin, analyticsServerAdapter } from '@sitecore-content-sdk/analytics-core';
 import { BOT_DETECTION_COOKIE } from '@sitecore-content-sdk/analytics-core/internal';
 import {
@@ -267,63 +267,69 @@ export function createPersonalizeMiddleware(
       // Express req/res are http.IncomingMessage/ServerResponse at runtime; the minimal
       // Express interfaces don't declare that, so cast for the cookie-based server adapters.
       const { req: httpReq, res: httpRes } = toNodeAdapterPair(req as CsdkExpressRequest, res);
-      await initContentSdk({
-        config: {
-          contextId: options.contextId as string,
-          edgeUrl: options.edgeUrl,
-          siteName,
-        },
-        plugins: [
-          analyticsPlugin({
-            options: {
-              enableCookie: true,
-              cookieDomain: hostname,
-            },
-            // personalize middleware will only run on server for Angular and we explicitly use server adapters
-            adapter: analyticsServerAdapter(httpReq, httpRes),
-          }),
-          personalizeServerPlugin({
-            options: {
-              enablePersonalizeCookie: true,
-            },
-            adapter: personalizeServerAdapter(httpReq, httpRes),
-          }),
-        ],
+      // Run initialization and all reads of the core context in a request-scoped context,
+      // so concurrent requests on the same server cannot use each other's visitor data
+      const identifiedVariantIds = await runWithContentSdkScope(async () => {
+        await initContentSdk({
+          config: {
+            contextId: options.contextId as string,
+            edgeUrl: options.edgeUrl,
+            siteName,
+          },
+          plugins: [
+            analyticsPlugin({
+              options: {
+                enableCookie: true,
+                cookieDomain: hostname,
+              },
+              // personalize middleware will only run on server for Angular and we explicitly use server adapters
+              adapter: analyticsServerAdapter(httpReq, httpRes),
+            }),
+            personalizeServerPlugin({
+              options: {
+                enablePersonalizeCookie: true,
+              },
+              adapter: personalizeServerAdapter(httpReq, httpRes),
+            }),
+          ],
+        });
+
+        const geo = options.extractGeoDataCb ? await options.extractGeoDataCb(req) : undefined;
+        const params = getExperienceParams(
+          query,
+          (data.referrer as string) || (data.headers?.referer as string) || '',
+          options.getExtraUtmParams?.(req)
+        );
+        const executions = getPersonalizeExecutions(personalizeInfo, language, options.scope);
+        const variantIdsFound: string[] = [];
+
+        await Promise.all(
+          executions.map(async (execution) => {
+            debug.personalize('executing experience for %s %o', execution.friendlyId, params);
+            const personalization = (await personalize(
+              {
+                channel: options.channel || 'WEB',
+                currency: options.currency ?? 'USD',
+                friendlyId: execution.friendlyId,
+                params,
+                language,
+                pageVariantIds: execution.variantIds,
+                ...(geo && { geo }),
+              },
+              { timeout: options.cdpTimeout }
+            )) as { variantId?: string } | null;
+            const variantId = personalization?.variantId;
+            if (!variantId) return;
+            if (!execution.variantIds.includes(variantId)) {
+              debug.personalize('invalid variant %s', variantId);
+            } else {
+              variantIdsFound.push(variantId);
+            }
+          })
+        );
+
+        return variantIdsFound;
       });
-
-      const geo = options.extractGeoDataCb ? await options.extractGeoDataCb(req) : undefined;
-      const params = getExperienceParams(
-        query,
-        (data.referrer as string) || (data.headers?.referer as string) || '',
-        options.getExtraUtmParams?.(req)
-      );
-      const executions = getPersonalizeExecutions(personalizeInfo, language, options.scope);
-      const identifiedVariantIds: string[] = [];
-
-      await Promise.all(
-        executions.map(async (execution) => {
-          debug.personalize('executing experience for %s %o', execution.friendlyId, params);
-          const personalization = (await personalize(
-            {
-              channel: options.channel || 'WEB',
-              currency: options.currency ?? 'USD',
-              friendlyId: execution.friendlyId,
-              params,
-              language,
-              pageVariantIds: execution.variantIds,
-              ...(geo && { geo }),
-            },
-            { timeout: options.cdpTimeout }
-          )) as { variantId?: string } | null;
-          const variantId = personalization?.variantId;
-          if (!variantId) return;
-          if (!execution.variantIds.includes(variantId)) {
-            debug.personalize('invalid variant %s', variantId);
-          } else {
-            identifiedVariantIds.push(variantId);
-          }
-        })
-      );
 
       if (identifiedVariantIds.length === 0) {
         debug.personalize('skipped (no variant(s) identified)');

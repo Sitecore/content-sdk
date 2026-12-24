@@ -6,7 +6,7 @@ import chaiString from 'chai-string';
 import sinonChai from 'sinon-chai';
 import sinon, { spy } from 'sinon';
 import nextjs, { NextRequest, NextResponse } from 'next/server';
-import { GraphQLRequestClient } from '@sitecore-content-sdk/core';
+import { GraphQLRequestClient, getCoreContext, initContentSdk } from '@sitecore-content-sdk/core';
 import { BOT_DETECTION_COOKIE } from '@sitecore-content-sdk/analytics-core/internal';
 import { SiteResolver } from '@sitecore-content-sdk/content/site';
 import { CdpHelper } from '@sitecore-content-sdk/content/personalize';
@@ -1434,6 +1434,46 @@ describe('PersonalizeProxy', () => {
       // Verify proxy was created and personalizeService is initialized
       expect(proxy).to.not.be.undefined;
       expect(proxy['personalizeService']).to.not.be.null;
+    });
+  });
+
+  describe('concurrent requests', () => {
+    const delay = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
+
+    it('should personalize each request with its own core context', async () => {
+      const contextReads: Array<{ request: string; context: string }> = [];
+      const { proxy } = createProxy({
+        config: defaultConfig,
+        personalizeStub: sandbox.stub().callsFake(async ({ params }) => {
+          await delay(5);
+          contextReads.push({
+            request: params.utm.campaign,
+            context: getCoreContext().plugins.get('visitor')?.options?.id as string,
+          });
+          return { variantId: undefined };
+        }),
+      });
+      // Real initialization; visitor A waits (like an Edge call) while visitor B initializes
+      proxy['initPersonalizeServer'] = ({ request }: { request: NextRequest }) => {
+        const id = request.cookies.get('visitor')?.value as string;
+        return initContentSdk({
+          config: { contextId: defaultConfig.contextId as string, siteName },
+          plugins: [{ name: 'visitor', options: { id }, init: () => delay(id === 'A' ? 20 : 0) }],
+        });
+      };
+      const createVisitorRequest = (id: string) =>
+        createRequest({
+          cookieValues: { visitor: id },
+          nextUrl: { searchParams: { get: (key: string) => (key === 'utm_campaign' ? id : null) } },
+        });
+
+      await Promise.all([
+        proxy.handle(createVisitorRequest('A'), createResponse()),
+        proxy.handle(createVisitorRequest('B'), createResponse()),
+      ]);
+
+      expect(contextReads).to.have.length(2);
+      contextReads.forEach(({ request, context }) => expect(context).to.equal(request));
     });
   });
 });

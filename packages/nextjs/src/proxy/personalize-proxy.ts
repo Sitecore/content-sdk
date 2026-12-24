@@ -7,7 +7,7 @@ import {
   DEFAULT_VARIANT,
 } from '@sitecore-content-sdk/content/personalize';
 import { BOT_DETECTION_COOKIE } from '@sitecore-content-sdk/analytics-core/internal';
-import { initContentSdk } from '@sitecore-content-sdk/core';
+import { initContentSdk, runWithContentSdkScope } from '@sitecore-content-sdk/core';
 import { personalize } from '@sitecore-content-sdk/personalize';
 import { analyticsPlugin } from '@sitecore-content-sdk/analytics-core';
 import { personalizeServerPlugin } from '@sitecore-content-sdk/personalize';
@@ -209,38 +209,44 @@ export class PersonalizeProxy extends ProxyBase {
         return res;
       }
 
-      await this.initPersonalizeServer({
-        hostname,
-        siteName: site.name,
-        request: req,
-        response: res,
-      });
+      // Run initialization and all reads of the core context in a request-scoped context,
+      // so concurrent requests on the same instance cannot use each other's visitor data
+      const identifiedVariantIds = await runWithContentSdkScope(async () => {
+        await this.initPersonalizeServer({
+          hostname,
+          siteName: site.name,
+          request: req,
+          response: res,
+        });
 
-      const params = this.getExperienceParams(req);
-      const executions = this.getPersonalizeExecutions(personalizeInfo, language);
-      const identifiedVariantIds: string[] = [];
+        const params = this.getExperienceParams(req);
+        const executions = this.getPersonalizeExecutions(personalizeInfo, language);
+        const variantIdsFound: string[] = [];
 
-      await Promise.all(
-        executions.map((execution) =>
-          this.personalize({
-            friendlyId: execution.friendlyId,
-            variantIds: execution.variantIds,
-            params,
-            language,
-            timeout: cdpTimeout,
-            ...(geo && { geo }),
-          }).then((personalization) => {
-            const variantId = personalization.variantId;
-            if (variantId) {
-              if (!execution.variantIds.includes(variantId)) {
-                debug.personalize('invalid variant %s', variantId);
-              } else {
-                identifiedVariantIds.push(variantId);
+        await Promise.all(
+          executions.map((execution) =>
+            this.personalize({
+              friendlyId: execution.friendlyId,
+              variantIds: execution.variantIds,
+              params,
+              language,
+              timeout: cdpTimeout,
+              ...(geo && { geo }),
+            }).then((personalization) => {
+              const variantId = personalization.variantId;
+              if (variantId) {
+                if (!execution.variantIds.includes(variantId)) {
+                  debug.personalize('invalid variant %s', variantId);
+                } else {
+                  variantIdsFound.push(variantId);
+                }
               }
-            }
-          })
-        )
-      );
+            })
+          )
+        );
+
+        return variantIdsFound;
+      });
 
       if (identifiedVariantIds.length === 0) {
         debug.personalize('skipped (no variant(s) identified)');

@@ -6,6 +6,7 @@ import {
   PersonalizeService,
 } from '@sitecore-content-sdk/content/personalize';
 import { SITE_KEY } from '@sitecore-content-sdk/content/site';
+import type { getCoreContext, initContentSdk } from '@sitecore-content-sdk/core';
 import { EDITING_PARAMS_HEADER } from '../../editing/constants';
 import { LOADER_DATA_ENDPOINT } from '../constants';
 import { SC_PARAMS_HEADER } from '../../loaders/constants';
@@ -27,10 +28,15 @@ const {
   analyticsServerAdapterMock: vi.fn(),
 }));
 
-vi.mock('@sitecore-content-sdk/core', async (importOriginal) => ({
-  ...(await importOriginal<Record<string, unknown>>()),
-  initContentSdk: initContentSdkMock,
-}));
+vi.mock('@sitecore-content-sdk/core', async (importOriginal) => {
+  const original = await importOriginal<Record<string, unknown>>();
+  return {
+    ...original,
+    initContentSdk: initContentSdkMock,
+    // Exposed for tests that need the real initialization from the same module instance
+    originalInitContentSdk: original.initContentSdk,
+  };
+});
 vi.mock('@sitecore-content-sdk/personalize', () => ({
   personalize: personalizeMock,
   personalizeServerPlugin: personalizeServerPluginMock,
@@ -120,6 +126,37 @@ describe('createPersonalizeMiddleware', () => {
       componentVariantIds: [],
     });
     expect(next).toHaveBeenCalledTimes(1);
+  });
+
+  it('should personalize concurrent requests with their own core context', async () => {
+    const core = (await import('@sitecore-content-sdk/core')) as unknown as {
+      originalInitContentSdk: typeof initContentSdk;
+      getCoreContext: typeof getCoreContext;
+    };
+    const delay = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
+    // Real initialization; site-a waits (like an Edge call) while site-b initializes
+    initContentSdkMock.mockImplementation(({ config }) =>
+      core.originalInitContentSdk({
+        config,
+        plugins: [{ name: 'slow', init: () => delay(config.siteName === 'site-a' ? 20 : 0) }],
+      })
+    );
+    getPersonalizeInfo.mockResolvedValue({
+      pageId: 'page-1',
+      variantIds: ['variant-site-a', 'variant-site-b'],
+    });
+    personalizeMock.mockImplementation(async () => {
+      await delay(5);
+      return { variantId: `variant-${core.getCoreContext().config.siteName}` };
+    });
+    const reqA = createReq({ scParams: { siteName: 'site-a' } });
+    const reqB = createReq({ scParams: { siteName: 'site-b' } });
+    const middleware = createPersonalizeMiddleware(createOptions());
+
+    await Promise.all([middleware(reqA, createRes(), next), middleware(reqB, createRes(), next)]);
+
+    expect(reqA.scParams?.variantId).toBe('variant-site-a');
+    expect(reqB.scParams?.variantId).toBe('variant-site-b');
   });
 
   it('should populate req.scParams.componentVariantIds with identified component-level variants', async () => {

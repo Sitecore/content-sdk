@@ -1,4 +1,5 @@
 /* eslint-disable no-unused-expressions */
+import { AsyncLocalStorage } from 'node:async_hooks';
 import { expect } from 'chai';
 import sinon from 'sinon';
 import proxyquire from 'proxyquire';
@@ -206,6 +207,81 @@ describe('init-content-sdk', () => {
       expect(coreContext.plugins.size).to.equal(1);
       expect(coreContext.plugins.has('plugin-2')).to.be.true;
       expect(coreContext.plugins.has('plugin-1')).to.be.false;
+    });
+  });
+
+  describe('runWithContentSdkScope', () => {
+    let runWithContentSdkScope: typeof import('./init-content-sdk').runWithContentSdkScope;
+    const delay = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
+
+    const loadModule = () => {
+      const module = proxyquire('./init-content-sdk', {
+        './helpers': {
+          initPlugins: async (plugins: Map<string, Plugin>) => {
+            for (const plugin of plugins.values()) await plugin.init?.();
+          },
+          resolveCoreContextConfig: (config: unknown) => config,
+        },
+      });
+      initContentSdk = module.initContentSdk;
+      getCoreContext = module.getCoreContext;
+      runWithContentSdkScope = module.runWithContentSdkScope;
+    };
+
+    const initAndRead = (siteName: string, initDelay: number) =>
+      runWithContentSdkScope(async () => {
+        await initContentSdk({
+          config: { ...validConfig, siteName },
+          plugins: [{ name: 'slow-plugin', init: () => delay(initDelay) }],
+        });
+        await delay(5);
+        return getCoreContext().config.siteName;
+      });
+
+    it('should isolate the context of concurrent scopes', async () => {
+      loadModule();
+
+      const results = await Promise.all([initAndRead('site-a', 20), initAndRead('site-b', 0)]);
+
+      expect(results).to.deep.equal(['site-a', 'site-b']);
+    });
+
+    it('should use the global AsyncLocalStorage when provided by the runtime', async () => {
+      const globalWithAls = globalThis as { AsyncLocalStorage?: unknown };
+      const getBuiltinModule = sandbox.stub(process, 'getBuiltinModule');
+      globalWithAls.AsyncLocalStorage = AsyncLocalStorage;
+      try {
+        loadModule();
+
+        const results = await Promise.all([initAndRead('site-a', 20), initAndRead('site-b', 0)]);
+
+        expect(results).to.deep.equal(['site-a', 'site-b']);
+        expect(getBuiltinModule.called).to.be.false;
+      } finally {
+        delete globalWithAls.AsyncLocalStorage;
+      }
+    });
+
+    it('should not expose a scoped context outside of its scope', async () => {
+      loadModule();
+
+      await initContentSdk({ config: { ...validConfig, siteName: 'global-site' }, plugins: [] });
+      await initAndRead('scoped-site', 0);
+
+      expect(getCoreContext().config.siteName).to.equal('global-site');
+      await runWithContentSdkScope(async () => {
+        expect(() => getCoreContext()).to.throw(ERROR_MESSAGES.IE_002);
+      });
+    });
+
+    it('should fall back to the module-level context when AsyncLocalStorage is not available', async () => {
+      sandbox.stub(process, 'getBuiltinModule').returns(undefined);
+      loadModule();
+
+      const result = await initAndRead('site-a', 0);
+
+      expect(result).to.equal('site-a');
+      expect(getCoreContext().config.siteName).to.equal('site-a');
     });
   });
 });
