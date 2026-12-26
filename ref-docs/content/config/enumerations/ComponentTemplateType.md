@@ -6,7 +6,7 @@
 
 # Enumeration: ComponentTemplateType
 
-Defined in: [content/src/config/models.ts:96](https://github.com/Sitecore/content-sdk/blob/6afcb43ddaeb5f0df25dc81ae97ffb72c7c9ac3b/packages/content/src/config/models.ts#L96)
+Defined in: [content/src/config/models.ts:96](https://github.com/Sitecore/content-sdk/blob/7b5b37c12986e022365e2439ef7a2824d8f7a357/packages/content/src/config/models.ts#L96)
 
 **`Internal`**
 
@@ -18,7 +18,7 @@ Enumeration of default component templates
 
 > **BYOC**: `"byoc"`
 
-Defined in: [content/src/config/models.ts:97](https://github.com/Sitecore/content-sdk/blob/6afcb43ddaeb5f0df25dc81ae97ffb72c7c9ac3b/packages/content/src/config/models.ts#L97)
+Defined in: [content/src/config/models.ts:97](https://github.com/Sitecore/content-sdk/blob/7b5b37c12986e022365e2439ef7a2824d8f7a357/packages/content/src/config/models.ts#L97)
 
 ***
 
@@ -26,4 +26,4 @@ Defined in: [content/src/config/models.ts:97](https://github.com/Sitecore/conten
 
 > **DEFAULT**: `"default"`
 
-Defined in: [content/src/config/models.ts:98](https://github.com/Sitecore/content-sdk/blob/6afcb43ddaeb5f0df25dc81ae97ffb72c7c9ac3b/packages/content/src/config/models.ts#L98)
+Defined in: [content/src/config/models.ts:98](https://github.com/Sitecore/content-sdk/blob/7b5b37c12986e022365e2439ef7a2824d8f7a357/packages/content/src/config/models.ts#L98)

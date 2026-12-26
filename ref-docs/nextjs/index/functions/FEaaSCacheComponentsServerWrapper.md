@@ -8,7 +8,7 @@
 
 > **FEaaSCacheComponentsServerWrapper**(`props`): `Element`
 
-Defined in: [nextjs/src/components/FEaaSCacheComponentsServerWrapper.tsx:17](https://github.com/Sitecore/content-sdk/blob/6afcb43ddaeb5f0df25dc81ae97ffb72c7c9ac3b/packages/nextjs/src/components/FEaaSCacheComponentsServerWrapper.tsx#L17)
+Defined in: [nextjs/src/components/FEaaSCacheComponentsServerWrapper.tsx:17](https://github.com/Sitecore/content-sdk/blob/7b5b37c12986e022365e2439ef7a2824d8f7a357/packages/nextjs/src/components/FEaaSCacheComponentsServerWrapper.tsx#L17)
 
 FEaaS server component for Cache Components apps. Renders `FEaaSServerWrapper` at request time
 behind `<Suspense>`, so the rest of the page can be prerendered. Requires `cacheComponents: true`.
