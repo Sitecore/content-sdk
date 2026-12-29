@@ -187,9 +187,7 @@ export class EditingRenderMiddleware extends RenderMiddlewareBase {
       ...allowedQueryParams,
     };
 
-    res.setPreviewData(previewData, {
-      maxAge: 3,
-    });
+    res.setPreviewData(previewData);
 
     // Set Preview mode identifier cookie, if the page is rendered in Sitecore Preview mode
     if (mode === LayoutServicePageState.Preview) {
@@ -202,7 +200,15 @@ export class EditingRenderMiddleware extends RenderMiddlewareBase {
     // Restrict the page to be rendered only within the allowed origins
     res.setHeader('Content-Security-Policy', getCSPHeader());
 
-    const cookies = res.getHeader('Set-Cookie') as string[];
+    // setPreviewData is the only way to create Next.js preview cookies, and it writes them to `res`.
+    // We need them only for the internal page request below, so keep a copy to forward
+    // and remove them from the browser response right away (this also covers the error path).
+    const internalRequestCookies = res.getHeader('Set-Cookie') as string[];
+
+    if (internalRequestCookies && Array.isArray(internalRequestCookies)) {
+      const filteredCookies = cleanupNextPreviewCookies(internalRequestCookies);
+      filteredCookies && res.setHeader('Set-Cookie', filteredCookies);
+    }
 
     // Make actual render request for page route, passing on preview cookies as well as any approved query string parameters.
     // Note timestamp effectively disables caching the request (no amount of cache headers seemed to do it)
@@ -221,15 +227,9 @@ export class EditingRenderMiddleware extends RenderMiddlewareBase {
         requestUrl,
         propagatedQsParams,
         propagatedHeaders,
-        cookies,
+        internalRequestCookies,
         this.dataFetcher
       );
-
-      // remove preview cookies to not leak them to the browser
-      if (cookies && Array.isArray(cookies)) {
-        const filteredCookies = cleanupNextPreviewCookies(cookies);
-        filteredCookies && res.setHeader('Set-Cookie', filteredCookies);
-      }
 
       // Add authorization token cookie to the response to support navigation.
       res.setHeader('Set-Cookie', [
