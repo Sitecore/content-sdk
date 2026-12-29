@@ -8,7 +8,7 @@
 
 > **CollectedCapabilities** = `object`
 
-Defined in: [packages/core/src/tools/capabilities/index.ts:25](https://github.com/Sitecore/content-sdk/blob/7b5b37c12986e022365e2439ef7a2824d8f7a357/packages/core/src/tools/capabilities/index.ts#L25)
+Defined in: [packages/core/src/tools/capabilities/index.ts:25](https://github.com/Sitecore/content-sdk/blob/4b565a5b8467de47e52adab55b99fddc28e378d9/packages/core/src/tools/capabilities/index.ts#L25)
 
 **`Internal`**
 
@@ -18,7 +18,7 @@ Defined in: [packages/core/src/tools/capabilities/index.ts:25](https://github.co
 
 > **capabilities**: [`CSDKCapabilities`](../../../index/type-aliases/CSDKCapabilities.md)
 
-Defined in: [packages/core/src/tools/capabilities/index.ts:27](https://github.com/Sitecore/content-sdk/blob/7b5b37c12986e022365e2439ef7a2824d8f7a357/packages/core/src/tools/capabilities/index.ts#L27)
+Defined in: [packages/core/src/tools/capabilities/index.ts:27](https://github.com/Sitecore/content-sdk/blob/4b565a5b8467de47e52adab55b99fddc28e378d9/packages/core/src/tools/capabilities/index.ts#L27)
 
 ***
 
@@ -26,4 +26,4 @@ Defined in: [packages/core/src/tools/capabilities/index.ts:27](https://github.co
 
 > **packageName**: `string`
 
-Defined in: [packages/core/src/tools/capabilities/index.ts:26](https://github.com/Sitecore/content-sdk/blob/7b5b37c12986e022365e2439ef7a2824d8f7a357/packages/core/src/tools/capabilities/index.ts#L26)
+Defined in: [packages/core/src/tools/capabilities/index.ts:26](https://github.com/Sitecore/content-sdk/blob/4b565a5b8467de47e52adab55b99fddc28e378d9/packages/core/src/tools/capabilities/index.ts#L26)

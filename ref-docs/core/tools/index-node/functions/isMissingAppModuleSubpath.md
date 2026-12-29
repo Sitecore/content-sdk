@@ -8,7 +8,7 @@
 
 > **isMissingAppModuleSubpath**(`error`, `specifier`, `appPath?`): `boolean`
 
-Defined in: [packages/core/src/tools/framework-packages.ts:87](https://github.com/Sitecore/content-sdk/blob/7b5b37c12986e022365e2439ef7a2824d8f7a357/packages/core/src/tools/framework-packages.ts#L87)
+Defined in: [packages/core/src/tools/framework-packages.ts:87](https://github.com/Sitecore/content-sdk/blob/4b565a5b8467de47e52adab55b99fddc28e378d9/packages/core/src/tools/framework-packages.ts#L87)
 
 Reports whether an error means an optional package subpath is absent.
 

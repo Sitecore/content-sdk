@@ -8,7 +8,7 @@
 
 > **isValidISODateOnlyString**(`date`): `boolean`
 
-Defined in: [analytics-core/src/utils/validators/is-valid-iso-date-only-string.ts:7](https://github.com/Sitecore/content-sdk/blob/7b5b37c12986e022365e2439ef7a2824d8f7a357/packages/analytics-core/src/utils/validators/is-valid-iso-date-only-string.ts#L7)
+Defined in: [analytics-core/src/utils/validators/is-valid-iso-date-only-string.ts:7](https://github.com/Sitecore/content-sdk/blob/4b565a5b8467de47e52adab55b99fddc28e378d9/packages/analytics-core/src/utils/validators/is-valid-iso-date-only-string.ts#L7)
 
 **`Internal`**
 
