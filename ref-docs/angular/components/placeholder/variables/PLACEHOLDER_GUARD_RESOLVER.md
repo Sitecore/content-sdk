@@ -8,7 +8,7 @@
 
 > `const` **PLACEHOLDER\_GUARD\_RESOLVER**: `InjectionToken`\<[`PlaceholderGuardResolver`](../type-aliases/PlaceholderGuardResolver.md)\>
 
-Defined in: [packages/angular/src/components/placeholder/placeholder-tokens.ts:45](https://github.com/Sitecore/content-sdk/blob/6afcb43ddaeb5f0df25dc81ae97ffb72c7c9ac3b/packages/angular/src/components/placeholder/placeholder-tokens.ts#L45)
+Defined in: [packages/angular/src/components/placeholder/placeholder-tokens.ts:45](https://github.com/Sitecore/content-sdk/blob/7b5b37c12986e022365e2439ef7a2824d8f7a357/packages/angular/src/components/placeholder/placeholder-tokens.ts#L45)
 
 Optional hook to filter placeholder renderings before [ScPlaceholderComponent](../../classes/ScPlaceholderComponent.md)
 instantiates child components. Defaults to an identity pass-through.

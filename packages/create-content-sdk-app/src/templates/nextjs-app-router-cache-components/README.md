@@ -4,4 +4,6 @@ This starter matches the default **nextjs-app-router** template, with **Next.js 
 
 Use the **`nextjs-app-router`** template if you do not need Cache Components or tag revalidation wiring.
 
+This starter requires Next.js 16.5.3 or newer to render Sitecore-authored 404 pages in the initial HTML while returning an HTTP 404. Existing Cache Components apps should update their Next.js dependency and lockfile to 16.5.3 or newer, then apply the updated catch-all page, segment `not-found.tsx`, and `src/NotFoundContent.tsx` pattern.
+
 [SitecoreAI Content SDK Documentation](https://doc.sitecore.com/sai/en/developers/content-sdk/sitecore-content-sdk-for-sitecoreai.html)

@@ -8,7 +8,7 @@
 
 > **collectSitecoreTagsFromEdgeRevalidateRequestBody**(`body`, `options`): `string`[]
 
-Defined in: [content/src/cache/edge-revalidation.ts:147](https://github.com/Sitecore/content-sdk/blob/6afcb43ddaeb5f0df25dc81ae97ffb72c7c9ac3b/packages/content/src/cache/edge-revalidation.ts#L147)
+Defined in: [content/src/cache/edge-revalidation.ts:147](https://github.com/Sitecore/content-sdk/blob/7b5b37c12986e022365e2439ef7a2824d8f7a357/packages/content/src/cache/edge-revalidation.ts#L147)
 
 Maps an Experience Edge webhook JSON body to Content SDK cache tag strings.
 

@@ -8,7 +8,7 @@
 
 > **SitecoreConfig** = [`DeepRequired`](DeepRequired.md)\<[`SitecoreConfigInput`](SitecoreConfigInput.md)\>
 
-Defined in: [packages/core/src/sitecore-config.ts:232](https://github.com/Sitecore/content-sdk/blob/6afcb43ddaeb5f0df25dc81ae97ffb72c7c9ac3b/packages/core/src/sitecore-config.ts#L232)
+Defined in: [packages/core/src/sitecore-config.ts:232](https://github.com/Sitecore/content-sdk/blob/7b5b37c12986e022365e2439ef7a2824d8f7a357/packages/core/src/sitecore-config.ts#L232)
 
 Final Sitecore config type used at runtime.
 Every property is populated, either from sitecore.config or fallback values.
