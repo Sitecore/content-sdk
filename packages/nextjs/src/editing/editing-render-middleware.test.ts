@@ -1086,7 +1086,7 @@ describe('EditingRenderMiddleware', () => {
     expect(res.send).to.have.been.calledOnce;
   });
 
-  it('should set preview data with a lifetime that outlives the internal page request', async () => {
+  it('should set preview data without an expiry so it cannot run out during the internal page request', async () => {
     const req = mockRequest({ query });
     const res = mockResponse();
 
@@ -1099,7 +1099,7 @@ describe('EditingRenderMiddleware', () => {
 
     await handler(req, res);
 
-    expect(res.setPreviewData).to.have.been.calledWith(sinon.match.object, { maxAge: 60 });
+    expect(res.setPreviewData).to.have.been.calledOnceWithExactly(sinon.match.object);
   });
 
   it('should remove nextjs preview cookies from the response if internal request fails', async () => {

@@ -29,9 +29,6 @@ import {
 import type { AllowedQueryParams } from './types';
 import { EDITING_PARAMS_HEADER } from './constants';
 
-// Seconds. Must outlive PreviewProxy's layout fetch, or Next.js silently renders the page as published.
-const PREVIEW_DATA_MAX_AGE = 60;
-
 /**
  * Configuration for the Editing Render Middleware.
  * @public
@@ -190,9 +187,7 @@ export class EditingRenderMiddleware extends RenderMiddlewareBase {
       ...allowedQueryParams,
     };
 
-    res.setPreviewData(previewData, {
-      maxAge: PREVIEW_DATA_MAX_AGE,
-    });
+    res.setPreviewData(previewData);
 
     // Set Preview mode identifier cookie, if the page is rendered in Sitecore Preview mode
     if (mode === LayoutServicePageState.Preview) {
@@ -205,11 +200,13 @@ export class EditingRenderMiddleware extends RenderMiddlewareBase {
     // Restrict the page to be rendered only within the allowed origins
     res.setHeader('Content-Security-Policy', getCSPHeader());
 
-    const cookies = res.getHeader('Set-Cookie') as string[];
+    // setPreviewData is the only way to create Next.js preview cookies, and it writes them to `res`.
+    // We need them only for the internal page request below, so keep a copy to forward
+    // and remove them from the browser response right away (this also covers the error path).
+    const internalRequestCookies = res.getHeader('Set-Cookie') as string[];
 
-    // remove preview cookies to not leak them to the browser, including on the error path
-    if (cookies && Array.isArray(cookies)) {
-      const filteredCookies = cleanupNextPreviewCookies(cookies);
+    if (internalRequestCookies && Array.isArray(internalRequestCookies)) {
+      const filteredCookies = cleanupNextPreviewCookies(internalRequestCookies);
       filteredCookies && res.setHeader('Set-Cookie', filteredCookies);
     }
 
@@ -230,7 +227,7 @@ export class EditingRenderMiddleware extends RenderMiddlewareBase {
         requestUrl,
         propagatedQsParams,
         propagatedHeaders,
-        cookies,
+        internalRequestCookies,
         this.dataFetcher
       );
 
