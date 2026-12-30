@@ -1,5 +1,4 @@
-﻿import chalk from 'chalk';
-import {
+﻿import {
   LayoutServiceData,
   ComponentRendering,
   PlaceholdersData,
@@ -129,7 +128,7 @@ export class ComponentPropsService {
             req.rendering.componentName
           } (${uid}): ${error.message || error}`;
 
-          console.error(chalk.red(errLog));
+          console.error(errLog);
 
           componentProps[uid] = {
             error: error.message || errLog,

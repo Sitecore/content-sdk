@@ -9,6 +9,47 @@ import { SITECORE_CLI_MODE_ENV_VAR } from '../config-cli';
 const { ERROR_MESSAGES } = constants;
 
 /**
+ * Reads the environment variables used by {@link buildFallbackConfig} and {@link defineConfig}, each by name.
+ * Bundlers can only tell which variables a module depends on when `process.env` is not read as a whole;
+ * Next.js, for example, keeps `'use cache'` entries across deployments only for code whose env reads it can name.
+ * Add a variable here when `buildFallbackConfig` starts reading it.
+ * @returns {Record<string, string | undefined>} env-like record with the variables the config reads
+ * @internal
+ */
+export const readProcessEnv = (): Record<string, string | undefined> => {
+  if (typeof process === 'undefined') {
+    return {};
+  }
+
+  return {
+    CSDK_PUBLIC_DEFAULT_LANGUAGE: process.env.CSDK_PUBLIC_DEFAULT_LANGUAGE,
+    CSDK_PUBLIC_DEFAULT_SITE: process.env.CSDK_PUBLIC_DEFAULT_SITE,
+    CSDK_PUBLIC_PERSONALIZE_SCOPE: process.env.CSDK_PUBLIC_PERSONALIZE_SCOPE,
+    CSDK_PUBLIC_SITECORE_API_HOST: process.env.CSDK_PUBLIC_SITECORE_API_HOST,
+    CSDK_PUBLIC_SITECORE_API_KEY: process.env.CSDK_PUBLIC_SITECORE_API_KEY,
+    CSDK_PUBLIC_SITECORE_DEFAULT_SITE: process.env.CSDK_PUBLIC_SITECORE_DEFAULT_SITE,
+    CSDK_PUBLIC_SITECORE_EDGE_CONTEXT_ID: process.env.CSDK_PUBLIC_SITECORE_EDGE_CONTEXT_ID,
+    CSDK_PUBLIC_SITECORE_EDGE_PLATFORM_HOSTNAME: process.env.CSDK_PUBLIC_SITECORE_EDGE_PLATFORM_HOSTNAME,
+    NEXT_PUBLIC_PERSONALIZE_SCOPE: process.env.NEXT_PUBLIC_PERSONALIZE_SCOPE,
+    NEXT_PUBLIC_SITECORE_API_HOST: process.env.NEXT_PUBLIC_SITECORE_API_HOST,
+    NEXT_PUBLIC_SITECORE_API_KEY: process.env.NEXT_PUBLIC_SITECORE_API_KEY,
+    NODE_ENV: process.env.NODE_ENV,
+    PERSONALIZE_MIDDLEWARE_CDP_TIMEOUT: process.env.PERSONALIZE_MIDDLEWARE_CDP_TIMEOUT,
+    PERSONALIZE_MIDDLEWARE_EDGE_TIMEOUT: process.env.PERSONALIZE_MIDDLEWARE_EDGE_TIMEOUT,
+    SITECORE_API_HOST: process.env.SITECORE_API_HOST,
+    SITECORE_API_KEY: process.env.SITECORE_API_KEY,
+    SITECORE_DEFAULT_LANGUAGE: process.env.SITECORE_DEFAULT_LANGUAGE,
+    SITECORE_DEFAULT_SITE: process.env.SITECORE_DEFAULT_SITE,
+    SITECORE_EDGE_CLIENT_CONTEXT_ID: process.env.SITECORE_EDGE_CLIENT_CONTEXT_ID,
+    SITECORE_EDGE_CONTEXT_ID: process.env.SITECORE_EDGE_CONTEXT_ID,
+    SITECORE_EDITING_SECRET: process.env.SITECORE_EDITING_SECRET,
+    SITECORE_PERSONALIZE_SCOPE: process.env.SITECORE_PERSONALIZE_SCOPE,
+    [SITECORE_EDGE_PLATFORM_HOSTNAME_ENV]: process.env[SITECORE_EDGE_PLATFORM_HOSTNAME_ENV],
+    [SITECORE_CLI_MODE_ENV_VAR]: process.env[SITECORE_CLI_MODE_ENV_VAR],
+  };
+};
+
+/**
  * Default Sitecore config values sourced from an env-like record (e.g. `process.env` or
  * values mapped from an Angular `environment` object). Shared by {@link getFallbackConfig}
  * and framework-specific define-config wrappers.
@@ -96,7 +137,7 @@ export const buildFallbackConfig = (env: { [key: string]: string | undefined }):
  * @internal
  */
 export const getFallbackConfig = (): SitecoreConfig => {
-  return buildFallbackConfig(process.env);
+  return buildFallbackConfig(readProcessEnv());
 };
 
 /**
@@ -262,7 +303,7 @@ export const defineConfig = (
   config: SitecoreConfigInput = {},
   env?: Record<string, string | undefined>
 ): SitecoreConfig => {
-  const runtimeEnv = env || (typeof process !== 'undefined' ? process.env : {});
+  const runtimeEnv = env || readProcessEnv();
   const fallback = buildFallbackConfig(runtimeEnv);
   const resolvedConfig = resolveConfig(fallback, config);
 

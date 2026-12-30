@@ -1,7 +1,13 @@
 /* eslint-disable no-unused-expressions, @typescript-eslint/no-unused-expressions */
 import { expect } from 'chai';
 import { constants, DefaultRetryStrategy } from '@sitecore-content-sdk/core';
-import { buildFallbackConfig, deepMerge, defineConfig, getFallbackConfig } from './define-config';
+import {
+  buildFallbackConfig,
+  deepMerge,
+  defineConfig,
+  getFallbackConfig,
+  readProcessEnv,
+} from './define-config';
 import { SitecoreConfigInput } from './models';
 import { SITECORE_CLI_MODE_ENV_VAR } from '../config-cli';
 
@@ -95,6 +101,35 @@ describe('define-config', () => {
     expect((cfg.retries.retryStrategy as DefaultRetryStrategy)['statusCodes']).to.deep.equal([
       429, 502, 503, 504, 520, 521, 522, 523, 524,
     ]);
+  });
+
+  describe('readProcessEnv', () => {
+    it('includes every variable buildFallbackConfig reads', () => {
+      const read = new Set<string>();
+      const recordingEnv = new Proxy({} as Record<string, string | undefined>, {
+        get: (_target, key) => {
+          read.add(String(key));
+          return undefined;
+        },
+      });
+
+      buildFallbackConfig(recordingEnv);
+
+      expect(read.size).to.be.greaterThan(0);
+      expect(Object.keys(readProcessEnv())).to.include.members([...read]);
+    });
+
+    it('returns the current process.env values, including the CLI mode flag', () => {
+      process.env.SITECORE_EDGE_CONTEXT_ID = 'env-context';
+      process.env[SITECORE_CLI_MODE_ENV_VAR] = 'true';
+
+      const env = readProcessEnv();
+      expect(env.SITECORE_EDGE_CONTEXT_ID).to.equal('env-context');
+      expect(env[SITECORE_CLI_MODE_ENV_VAR]).to.equal('true');
+
+      delete process.env.SITECORE_EDGE_CONTEXT_ID;
+      delete process.env[SITECORE_CLI_MODE_ENV_VAR];
+    });
   });
 
   describe('getFallbackConfig', () => {
