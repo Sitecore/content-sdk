@@ -8,7 +8,7 @@
 
 > **BuildSitecoreDictionaryCacheTagParams** = `object`
 
-Defined in: [content/src/cache/cache-tags.ts:72](https://github.com/Sitecore/content-sdk/blob/4b565a5b8467de47e52adab55b99fddc28e378d9/packages/content/src/cache/cache-tags.ts#L72)
+Defined in: [content/src/cache/cache-tags.ts:72](https://github.com/Sitecore/content-sdk/blob/cd1fa313a04675802efe4a7a8935d6d698cda7d6/packages/content/src/cache/cache-tags.ts#L72)
 
 Parameters for [buildSitecoreDictionaryCacheTag](../functions/buildSitecoreDictionaryCacheTag.md).
 
@@ -18,7 +18,7 @@ Parameters for [buildSitecoreDictionaryCacheTag](../functions/buildSitecoreDicti
 
 > **locale**: `string`
 
-Defined in: [content/src/cache/cache-tags.ts:76](https://github.com/Sitecore/content-sdk/blob/4b565a5b8467de47e52adab55b99fddc28e378d9/packages/content/src/cache/cache-tags.ts#L76)
+Defined in: [content/src/cache/cache-tags.ts:76](https://github.com/Sitecore/content-sdk/blob/cd1fa313a04675802efe4a7a8935d6d698cda7d6/packages/content/src/cache/cache-tags.ts#L76)
 
 Locale segment.
 
@@ -28,6 +28,6 @@ Locale segment.
 
 > **site**: `string`
 
-Defined in: [content/src/cache/cache-tags.ts:74](https://github.com/Sitecore/content-sdk/blob/4b565a5b8467de47e52adab55b99fddc28e378d9/packages/content/src/cache/cache-tags.ts#L74)
+Defined in: [content/src/cache/cache-tags.ts:74](https://github.com/Sitecore/content-sdk/blob/cd1fa313a04675802efe4a7a8935d6d698cda7d6/packages/content/src/cache/cache-tags.ts#L74)
 
 Site name segment.
