@@ -1,6 +1,6 @@
 import { isDesignLibraryPreviewData } from '@sitecore-content-sdk/nextjs/editing';
-import { setCachedPageParams, getPageMetadata } from '@sitecore-content-sdk/nextjs';
-import { cache } from 'react';
+import { ErrorPage, setCachedPageParams, getPageMetadata } from '@sitecore-content-sdk/nextjs';
+import { cache, Suspense } from 'react';
 import { notFound } from 'next/navigation';
 import { draftMode, headers as nextHeaders } from 'next/headers';
 import { Metadata } from 'next';
@@ -12,8 +12,10 @@ import scConfig from 'sitecore.config';
 <% } -%>
 import client from 'src/lib/sitecore-client';
 import { getSitecorePage } from 'src/lib/cache/get-sitecore-page';
+import { getSitecoreErrorPage } from 'src/lib/cache/get-sitecore-error-page';
 import { BUILD_VALIDATION_SITE, isBuildValidationSite } from 'src/lib/sitecore-build-validation';
 import Layout from 'src/Layout';
+import NotFoundContent from 'src/NotFoundContent';
 import Providers from 'src/Providers';
 import { NextIntlClientProvider } from 'next-intl';
 import { setRequestLocale } from 'next-intl/server';
@@ -45,6 +47,11 @@ const getPageData = cache(async (site: string, locale: string, pathKey: string) 
   return page;
 });
 
+async function NotFoundStatus(): Promise<React.ReactNode> {
+  // Keep the throw in an async child so the authored fallback can render before Next handles the 404.
+  notFound();
+}
+
 export default async function Page({ params }: PageProps) {
   const { site, locale, path } = await params;
 
@@ -63,7 +70,13 @@ export default async function Page({ params }: PageProps) {
   // If the page is not found, return a 404
   if (!page) {
     setCachedPageParams({ site, locale });
-    notFound();
+    const notFoundPage = await getSitecoreErrorPage({ site, locale, code: ErrorPage.NotFound });
+
+    return (
+      <Suspense fallback={<NotFoundContent page={notFoundPage} />}>
+        <NotFoundStatus />
+      </Suspense>
+    );
   }
 
   return (

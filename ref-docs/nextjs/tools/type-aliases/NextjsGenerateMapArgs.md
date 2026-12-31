@@ -8,7 +8,7 @@
 
 > **NextjsGenerateMapArgs** = [`GenerateMapArgs`](GenerateMapArgs.md) & `object`
 
-Defined in: [nextjs/src/tools/generate-map.ts:77](https://github.com/Sitecore/content-sdk/blob/6afcb43ddaeb5f0df25dc81ae97ffb72c7c9ac3b/packages/nextjs/src/tools/generate-map.ts#L77)
+Defined in: [nextjs/src/tools/generate-map.ts:77](https://github.com/Sitecore/content-sdk/blob/cd1fa313a04675802efe4a7a8935d6d698cda7d6/packages/nextjs/src/tools/generate-map.ts#L77)
 
 Arguments for the Next.js generateMap function.
 

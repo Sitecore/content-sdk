@@ -8,7 +8,7 @@
 
 > **extractFiles**: (`args`) => (`__namedParameters`) => `Promise`\<`void`\> = `_extractFiles`
 
-Defined in: [content/src/tools/codegen/extract-files.ts:62](https://github.com/Sitecore/content-sdk/blob/6afcb43ddaeb5f0df25dc81ae97ffb72c7c9ac3b/packages/content/src/tools/codegen/extract-files.ts#L62)
+Defined in: [content/src/tools/codegen/extract-files.ts:62](https://github.com/Sitecore/content-sdk/blob/cd1fa313a04675802efe4a7a8935d6d698cda7d6/packages/content/src/tools/codegen/extract-files.ts#L62)
 
 Extracts components from the app folder and sends them to XMCloud.
 

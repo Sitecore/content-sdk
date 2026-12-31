@@ -8,7 +8,7 @@
 
 > **extractSitecoreEdgeContentId**(`identifier`): `string`
 
-Defined in: [content/src/cache/edge-revalidation.ts:37](https://github.com/Sitecore/content-sdk/blob/6afcb43ddaeb5f0df25dc81ae97ffb72c7c9ac3b/packages/content/src/cache/edge-revalidation.ts#L37)
+Defined in: [content/src/cache/edge-revalidation.ts:37](https://github.com/Sitecore/content-sdk/blob/cd1fa313a04675802efe4a7a8935d6d698cda7d6/packages/content/src/cache/edge-revalidation.ts#L37)
 
 Strips Experience Edge style suffixes from an `identifier` so the value can be used as an item id in cache tags.
 Handles `{GUID}`, `{GUID}-media`, `{GUID}-layout` style strings.

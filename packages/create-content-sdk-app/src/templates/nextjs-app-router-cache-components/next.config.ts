@@ -4,6 +4,13 @@ import createNextIntlPlugin from 'next-intl/plugin';
 const nextConfig: NextConfig = {
   // Enable Cache Components (`use cache`, `cacheTag`) in Next.js App Router.
   cacheComponents: true,
+  // Partial Prefetching is off for now.
+  // It makes links prefetch only the page shell: the parts of a route that are the same for every URL.
+  // Here the header, content and footer are all loaded from Sitecore per URL, so the shell is almost empty
+  // and visitors would wait for the page content after each click.
+  // It can also make the first visit to a missing page return 200 instead of 404.
+  // Next.js plans to always enable it, and remove this option, in the next major version.
+  partialPrefetching: false,
 
   // use this configuration to ensure that only images from the whitelisted domains
   // can be served from the Next.js Image Optimization API
