@@ -49,6 +49,15 @@ export type PersonalizeProxyConfig = ProxyBaseConfig &
     getExtraUtmParams?: (req: NextRequest) => Partial<ExperienceParams['utm']>;
     extractGeoDataCb?: (req?: NextRequest) => Promise<PersonalizeGeoData> | PersonalizeGeoData;
     /**
+     * Resolve the item route used to look up personalization when it differs from the URL.
+     * Return `undefined` to use the requested path. `pathname` has no locale prefix.
+     * Cache remote lookups, and pass the variants to `getPage` for the same item.
+     */
+    resolveItemPath?: (
+      req: NextRequest,
+      route: { pathname: string; language: string; siteName: string }
+    ) => Promise<string | undefined> | string | undefined;
+    /**
      * Skip personalize proxy for bot requests marked by the bot tracking proxy.
      * Default is `true`.
      */
@@ -182,8 +191,14 @@ export class PersonalizeProxy extends ProxyBase {
       if (!this.personalizeService) {
         return res;
       }
+      const itemPath =
+        (await this.config.resolveItemPath?.(req, {
+          pathname,
+          language,
+          siteName: site.name,
+        })) || pathname;
       const personalizeInfo = await this.personalizeService.getPersonalizeInfo(
-        pathname,
+        itemPath,
         language,
         site.name
       );

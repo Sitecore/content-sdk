@@ -270,6 +270,38 @@ describe('PersonalizeProxy', () => {
   });
 
   describe('Extensibility', () => {
+    it('should look up the path from resolveItemPath and rewrite the requested path', async () => {
+      const req = createRequest();
+      const res = createResponse();
+      const nextRewriteStub = sandbox.stub(nextjs.NextResponse, 'rewrite').returns(res);
+      const resolveItemPath = sandbox.stub().resolves('/bucket/2026/01/01/styleguide');
+      const { proxy, getPersonalizeInfo } = createProxy({
+        variantId: 'variant-2',
+        config: { ...defaultConfig, resolveItemPath },
+      });
+
+      const finalRes = await proxy.handle(req, res);
+
+      expect(
+        resolveItemPath.calledOnceWith(req, { pathname: '/styleguide', language: 'en', siteName })
+      ).to.be.true;
+      expect(getPersonalizeInfo.calledOnceWith('/bucket/2026/01/01/styleguide', 'en', siteName)).to
+        .be.true;
+      expect(finalRes.headers.get('x-sc-rewrite')).to.equal('/styleguide/_variantId_variant-2');
+      nextRewriteStub.restore();
+    });
+
+    it('should look up the requested path when resolveItemPath returns undefined', async () => {
+      const { proxy, getPersonalizeInfo } = createProxy({
+        personalizeInfo: null,
+        config: { ...defaultConfig, resolveItemPath: () => undefined },
+      });
+
+      await proxy.handle(createRequest(), createResponse());
+
+      expect(getPersonalizeInfo.calledOnceWith('/styleguide', 'en', siteName)).to.be.true;
+    });
+
     it('should apply custom experience params from getExtraUtmParams, when provided', async () => {
       const customParams = {
         campaign: 'custom_campaign',

@@ -75,6 +75,15 @@ export type PersonalizeMiddlewareOptions = BaseMiddlewareOptions &
     /** Extract geolocation data from the request */
     extractGeoDataCb?: (req: ExpressRequest) => Promise<PersonalizeGeoData> | PersonalizeGeoData;
     /**
+     * Resolve the item route used to look up personalization when it differs from the URL.
+     * Return `undefined` to use the requested path. `pathname` has no locale prefix.
+     * Cache remote lookups.
+     */
+    resolveItemPath?: (
+      req: ExpressRequest,
+      route: { pathname: string; language: string; siteName: string }
+    ) => Promise<string | undefined> | string | undefined;
+    /**
      * Skip personalization for bot requests marked by the bot tracking middleware. Default `true`.
      */
     skipForBot?: boolean;
@@ -239,8 +248,11 @@ export function createPersonalizeMiddleware(
       }
 
       // Get personalization info from Experience Edge
+      const itemPath =
+        (await options.resolveItemPath?.(req, { pathname: nonLocalePath, language, siteName })) ||
+        nonLocalePath;
       const personalizeInfo = await personalizeService.getPersonalizeInfo(
-        nonLocalePath,
+        itemPath,
         language,
         siteName
       );
