@@ -955,6 +955,11 @@ export type PersonalizeProxyConfig = ProxyBaseConfig & SitecoreConfig['api']['ed
     personalizeService?: PersonalizeService;
     getExtraUtmParams?: (req: NextRequest) => Partial<ExperienceParams['utm']>;
     extractGeoDataCb?: (req?: NextRequest) => Promise<PersonalizeGeoData> | PersonalizeGeoData;
+    resolveItemPath?: (req: NextRequest, route: {
+        pathname: string;
+        language: string;
+        siteName: string;
+    }) => Promise<string | undefined> | string | undefined;
     skipForBot?: boolean;
 };
 
