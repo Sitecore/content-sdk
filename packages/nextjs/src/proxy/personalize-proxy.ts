@@ -6,6 +6,7 @@ import {
   CdpHelper,
   DEFAULT_VARIANT,
 } from '@sitecore-content-sdk/content/personalize';
+import { breakDownPath } from '@sitecore-content-sdk/content/site';
 import { BOT_DETECTION_COOKIE } from '@sitecore-content-sdk/analytics-core/internal';
 import { initContentSdk } from '@sitecore-content-sdk/core';
 import { personalize } from '@sitecore-content-sdk/personalize';
@@ -191,12 +192,15 @@ export class PersonalizeProxy extends ProxyBase {
       if (!this.personalizeService) {
         return res;
       }
+      // App Router keeps the locale prefix in the pathname, but item routes don't include it
+      const headerLocale = this.getLanguageFromHeader(res);
+      const { nonLocalePath } = breakDownPath(headerLocale ? [headerLocale] : [], pathname);
       const itemPath =
         (await this.config.resolveItemPath?.(req, {
-          pathname,
+          pathname: nonLocalePath,
           language,
           siteName: site.name,
-        })) || pathname;
+        })) || nonLocalePath;
       const personalizeInfo = await this.personalizeService.getPersonalizeInfo(
         itemPath,
         language,

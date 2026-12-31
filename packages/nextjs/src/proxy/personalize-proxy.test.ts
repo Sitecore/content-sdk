@@ -269,6 +269,33 @@ describe('PersonalizeProxy', () => {
     expect(proxy.name).to.equal('PersonalizeProxy');
   });
 
+  describe('locale prefix', () => {
+    [
+      { pathname: '/zh-CN/styleguide', routePath: '/styleguide' },
+      { pathname: '/zh-CN', routePath: '/' },
+      { pathname: '/zh-CN-guide', routePath: '/zh-CN-guide' },
+    ].forEach(({ pathname, routePath }) => {
+      it(`should look up ${routePath} for ${pathname}`, async () => {
+        const req = createRequest({ nextUrl: { pathname } });
+        const res = createResponse();
+        res.headers.set('x-sc-locale', 'zh-CN');
+        const nextRewriteStub = sandbox.stub(nextjs.NextResponse, 'rewrite').returns(res);
+        const resolveItemPath = sandbox.stub();
+        const { proxy, getPersonalizeInfo } = createProxy({
+          variantId: 'variant-2',
+          config: { ...defaultConfig, resolveItemPath },
+        });
+
+        const finalRes = await proxy.handle(req, res);
+
+        expect(resolveItemPath.calledWith(req, sandbox.match({ pathname: routePath }))).to.be.true;
+        expect(getPersonalizeInfo.calledOnceWith(routePath, 'zh-CN')).to.be.true;
+        expect(finalRes.headers.get('x-sc-rewrite')).to.equal(`${pathname}/_variantId_variant-2`);
+        nextRewriteStub.restore();
+      });
+    });
+  });
+
   describe('Extensibility', () => {
     it('should look up the path from resolveItemPath and rewrite the requested path', async () => {
       const req = createRequest();
