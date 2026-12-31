@@ -1,4 +1,4 @@
-export { initContentSdk, getCoreContext } from './init-content-sdk';
+export { initContentSdk, getCoreContext, runWithContentSdkScope } from './init-content-sdk';
 export type {
   Plugin,
   PluginDependency,

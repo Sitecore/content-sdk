@@ -1,4 +1,4 @@
-import { initContentSdk } from '@sitecore-content-sdk/core';
+import { initContentSdk, runWithContentSdkScope } from '@sitecore-content-sdk/core';
 import { SitecoreConfig } from '@sitecore-content-sdk/content/config';
 import { SITE_KEY } from '@sitecore-content-sdk/content/site';
 import { analyticsPlugin, analyticsServerAdapter } from '@sitecore-content-sdk/analytics-core';
@@ -60,9 +60,9 @@ export function shouldSkipForLocalEnvironment(hostname: string): boolean {
  * `botPageView` event.
  *
  * Must run before the personalize middleware so the bot cookie is set before personalize reads it.
- * The `botPageView` dispatch is awaited (not backgrounded): `initContentSdk` writes the module-global
- * core context, and the SSR render re-inits it after `next()`, so awaiting sequences init + dispatch
- * before that happens. The extra latency lands on bot requests only.
+ * The `botPageView` dispatch is awaited (not backgrounded) so it completes before the SSR render.
+ * Initialization and dispatch run in a request-scoped Content SDK context, so concurrent requests
+ * cannot read each other's context. The extra latency lands on bot requests only.
  * @param {BotTrackingMiddlewareOptions} options bot tracking middleware options
  * @returns {ExpressMiddleware} Express middleware
  * @public
@@ -144,22 +144,25 @@ export function createBotTrackingMiddleware(
       // Express req/res are http.IncomingMessage/ServerResponse at runtime; cast for the cookie-based
       // server adapters.
       const { req: httpReq, res: httpRes } = toNodeAdapterPair(req, res);
-      await initContentSdk({
-        config: {
-          contextId: options.contextId,
-          edgeUrl: options.edgeUrl,
-          siteName,
-        },
-        plugins: [
-          analyticsPlugin({
-            options: { enableCookie: false },
-            adapter: analyticsServerAdapter(httpReq, httpRes),
-          }),
-          eventsPlugin(),
-        ],
-      });
+      // Request-scoped context, so concurrent requests cannot use each other's visitor data
+      await runWithContentSdkScope(async () => {
+        await initContentSdk({
+          config: {
+            contextId: options.contextId,
+            edgeUrl: options.edgeUrl,
+            siteName,
+          },
+          plugins: [
+            analyticsPlugin({
+              options: { enableCookie: false },
+              adapter: analyticsServerAdapter(httpReq, httpRes),
+            }),
+            eventsPlugin(),
+          ],
+        });
 
-      await botPageView({ page: path, language, userAgent });
+        await botPageView({ page: path, language, userAgent });
+      });
 
       debug.common('bot tracking end in %dms: %o', Date.now() - startTimestamp, {
         path: nonLocalePath,

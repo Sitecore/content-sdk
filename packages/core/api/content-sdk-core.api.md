@@ -520,6 +520,9 @@ export interface RetryStrategy {
     shouldRetry(error: GenericGraphQLClientError, attempt: number, retries: number): boolean;
 }
 
+// @public
+export function runWithContentSdkScope<T>(fn: () => T): T;
+
 // @internal
 export const secretsEqual: (received: unknown, expected?: string | null) => boolean;
 

@@ -1,5 +1,5 @@
 import { NextFetchEvent, NextRequest, NextResponse } from 'next/server';
-import { initContentSdk } from '@sitecore-content-sdk/core';
+import { initContentSdk, runWithContentSdkScope } from '@sitecore-content-sdk/core';
 import { SitecoreConfig } from '@sitecore-content-sdk/content/config';
 import { analyticsPlugin } from '@sitecore-content-sdk/analytics-core';
 import { eventsPlugin, botPageView } from '@sitecore-content-sdk/events';
@@ -97,30 +97,32 @@ export class BotTrackingProxy extends ProxyBase {
       const site = this.getSite(req, res);
       const language = this.getLanguage(req, res);
 
-      const botTracking = async () => {
-        await initContentSdk({
-          config: {
-            contextId: this.config.contextId,
-            edgeUrl: this.config.edgeUrl,
-            siteName: site.name,
-          },
-          plugins: [
-            analyticsPlugin({
-              options: {
-                enableCookie: false,
-              },
-              adapter: analyticsProxyAdapter(req, res),
-            }),
-            eventsPlugin(),
-          ],
-        });
+      // Request-scoped context: this may run in the background (waitUntil) concurrently with other requests
+      const botTracking = () =>
+        runWithContentSdkScope(async () => {
+          await initContentSdk({
+            config: {
+              contextId: this.config.contextId,
+              edgeUrl: this.config.edgeUrl,
+              siteName: site.name,
+            },
+            plugins: [
+              analyticsPlugin({
+                options: {
+                  enableCookie: false,
+                },
+                adapter: analyticsProxyAdapter(req, res),
+              }),
+              eventsPlugin(),
+            ],
+          });
 
-        await botPageView({
-          page: req.nextUrl.pathname,
-          language: language,
-          userAgent,
+          await botPageView({
+            page: req.nextUrl.pathname,
+            language: language,
+            userAgent,
+          });
         });
-      };
 
       res.cookies.set(BOT_DETECTION_COOKIE, '1', {
         secure: true,
