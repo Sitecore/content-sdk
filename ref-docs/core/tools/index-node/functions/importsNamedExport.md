@@ -8,7 +8,7 @@
 
 > **importsNamedExport**(`source`, `modulePattern`, `names`): `boolean`
 
-Defined in: [packages/core/src/tools/capabilities/filter-utils.ts:73](https://github.com/Sitecore/content-sdk/blob/7b5b37c12986e022365e2439ef7a2824d8f7a357/packages/core/src/tools/capabilities/filter-utils.ts#L73)
+Defined in: [packages/core/src/tools/capabilities/filter-utils.ts:73](https://github.com/Sitecore/content-sdk/blob/cd1fa313a04675802efe4a7a8935d6d698cda7d6/packages/core/src/tools/capabilities/filter-utils.ts#L73)
 
 **`Internal`**
 
