@@ -153,6 +153,29 @@ describe('createPersonalizeMiddleware', () => {
     expect(next).toHaveBeenCalledTimes(1);
   });
 
+  it('should look up the path from resolveItemPath, or the requested path when it returns undefined', async () => {
+    getPersonalizeInfo.mockResolvedValue(undefined);
+    const resolveItemPath = vi
+      .fn()
+      .mockResolvedValueOnce('/products/2026/01/01/shoes')
+      .mockResolvedValueOnce(undefined);
+    const middleware = createPersonalizeMiddleware(createOptions({ resolveItemPath }));
+    const req = createReq({ path: '/da/products/shoes', url: '/da/products/shoes' });
+
+    await middleware(req, createRes(), next);
+    await middleware(req, createRes(), next);
+
+    expect(resolveItemPath).toHaveBeenCalledWith(req, {
+      pathname: '/products/shoes',
+      language: 'da',
+      siteName: 'website',
+    });
+    expect(getPersonalizeInfo.mock.calls).toEqual([
+      ['/products/2026/01/01/shoes', 'da', 'website'],
+      ['/products/shoes', 'da', 'website'],
+    ]);
+  });
+
   it('should use defaultLanguage when path has no locale prefix', async () => {
     getPersonalizeInfo.mockResolvedValue(undefined);
     const req = createReq();
